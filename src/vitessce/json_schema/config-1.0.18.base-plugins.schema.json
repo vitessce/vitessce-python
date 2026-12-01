@@ -1197,8 +1197,7 @@
                             }
                           },
                           "required": [
-                            "obsSets",
-                            "refSpecUrl"
+                            "obsSets"
                           ],
                           "additionalProperties": false
                         },
@@ -1408,8 +1407,7 @@
                             }
                           },
                           "required": [
-                            "path",
-                            "refSpecUrl"
+                            "path"
                           ],
                           "additionalProperties": false
                         },
@@ -1604,8 +1602,7 @@
                             }
                           },
                           "required": [
-                            "path",
-                            "refSpecUrl"
+                            "path"
                           ],
                           "additionalProperties": false
                         },
@@ -1800,8 +1797,7 @@
                             }
                           },
                           "required": [
-                            "path",
-                            "refSpecUrl"
+                            "path"
                           ],
                           "additionalProperties": false
                         },
@@ -1996,8 +1992,7 @@
                             }
                           },
                           "required": [
-                            "path",
-                            "refSpecUrl"
+                            "path"
                           ],
                           "additionalProperties": false
                         },
@@ -2198,8 +2193,7 @@
                             }
                           },
                           "required": [
-                            "path",
-                            "refSpecUrl"
+                            "path"
                           ],
                           "additionalProperties": false
                         },
@@ -2414,8 +2408,7 @@
                             }
                           },
                           "required": [
-                            "path",
-                            "refSpecUrl"
+                            "path"
                           ],
                           "additionalProperties": false
                         },
@@ -2628,8 +2621,7 @@
                             }
                           },
                           "required": [
-                            "obsFeatureColumns",
-                            "refSpecUrl"
+                            "obsFeatureColumns"
                           ],
                           "additionalProperties": false
                         },
@@ -2821,8 +2813,7 @@
                             }
                           },
                           "required": [
-                            "path",
-                            "refSpecUrl"
+                            "path"
                           ],
                           "additionalProperties": false
                         },
@@ -3014,8 +3005,7 @@
                             }
                           },
                           "required": [
-                            "path",
-                            "refSpecUrl"
+                            "path"
                           ],
                           "additionalProperties": false
                         },
@@ -3207,8 +3197,7 @@
                             }
                           },
                           "required": [
-                            "path",
-                            "refSpecUrl"
+                            "path"
                           ],
                           "additionalProperties": false
                         },
@@ -3409,8 +3398,7 @@
                             }
                           },
                           "required": [
-                            "sampleSets",
-                            "refSpecUrl"
+                            "sampleSets"
                           ],
                           "additionalProperties": false
                         },
@@ -3612,8 +3600,7 @@
                             }
                           },
                           "required": [
-                            "path",
-                            "refSpecUrl"
+                            "path"
                           ],
                           "additionalProperties": false
                         },
@@ -3862,8 +3849,7 @@
                           "required": [
                             "metadataPath",
                             "pValueColumn",
-                            "foldChangeColumn",
-                            "refSpecUrl"
+                            "foldChangeColumn"
                           ],
                           "additionalProperties": false
                         },
@@ -4106,8 +4092,7 @@
                           },
                           "required": [
                             "metadataPath",
-                            "pValueColumn",
-                            "refSpecUrl"
+                            "pValueColumn"
                           ],
                           "additionalProperties": false
                         },
@@ -4368,8 +4353,7 @@
                             "interceptExpectedSampleColumn",
                             "effectExpectedSampleColumn",
                             "foldChangeColumn",
-                            "isCredibleEffectColumn",
-                            "refSpecUrl"
+                            "isCredibleEffectColumn"
                           ],
                           "additionalProperties": false
                         },
@@ -8400,9 +8384,6 @@
                               "type": "string"
                             }
                           },
-                          "required": [
-                            "refSpecUrl"
-                          ],
                           "additionalProperties": false
                         },
                         "url": {

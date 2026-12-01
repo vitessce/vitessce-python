@@ -1,4 +1,20 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#   "vitessce[all,notebook]",
+#   "scanpy",
+#   "numpy",
+#   "scipy",
+#   "igraph",
+#   "leidenalg",
+# ]
+#
+# [tool.uv.sources]
+# # Use the local (repository) version of vitessce.
+# vitessce = { path = "../../..", editable = true }
+# ///
 import argparse
+from pathlib import Path
 import scanpy as sc
 import numpy as np
 import scipy.cluster
@@ -10,6 +26,8 @@ from vitessce.data_utils import (
 
 
 def create_zarr(output_adata, output_img):
+    # Download raw data to data/raw, next to data/processed, regardless of the working directory.
+    sc.settings.datasetdir = Path(output_adata).parent.parent / "raw"
     adata = sc.datasets.visium_sge(sample_id="V1_Human_Lymph_Node", include_hires_tiff=True)
 
     # Reference: https://scanpy-tutorials.readthedocs.io/en/latest/spatial/basic-analysis.html

@@ -1,3 +1,9 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#   "jinja2",
+# ]
+# ///
 import os
 from os.path import join
 from jinja2 import Environment, FileSystemLoader

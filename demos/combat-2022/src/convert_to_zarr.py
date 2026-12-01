@@ -1,3 +1,16 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#   "vitessce[all,notebook]",
+#   "anndata",
+#   "numpy",
+#   "scipy",
+# ]
+#
+# [tool.uv.sources]
+# # Use the local (repository) version of vitessce.
+# vitessce = { path = "../../..", editable = true }
+# ///
 import argparse
 from anndata import read_h5ad
 import numpy as np

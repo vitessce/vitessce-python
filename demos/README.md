@@ -6,19 +6,37 @@ However, now that there are consensus single-cell file formats (e.g., h5ad) and 
 
 ### Setup
 
-Set up the `vitessce-python-demos` environment using conda.
+The demos use [uv](https://docs.astral.sh/uv/) for environment management, and must have `uv` on the `PATH`.
+
+The outer Snakemake environment is defined by the `demos` extra in the root `pyproject.toml`:
 
 ```sh
-cd demos
-conda env create -f environment.yml
-conda activate vitessce-python-demos
-pip install -e "..[dev]"
+uv sync --extra demos
+```
+
+Each processing script in `./{demo_dir}/src/` declares its own dependencies using [PEP 723 inline script metadata](https://peps.python.org/pep-0723/) and is run by the Snakemake rules with `uv run --script`, so uv creates an isolated (cached) environment per script. The scripts depend on the local (repository) version of `vitessce` via `[tool.uv.sources]`.
+
+To run a script manually:
+
+```sh
+uv run --script ./habib-2017/src/convert_to_zarr.py -i input.h5ad -o output.h5ad.zarr
 ```
 
 ### Run
 
+From within the `demos` directory:
+
 ```sh
-snakemake --cores all --rerun-triggers mtime
+uv run snakemake --cores all --rerun-triggers mtime
+```
+
+Use `--dry-run` to list the jobs without running them.
+
+Each demo is a Snakemake [module](https://snakemake.readthedocs.io/en/stable/snakefiles/modularization.html#modules) of the main `./Snakefile`, with rule names prefixed by the demo key (e.g., `habib_2017_convert_to_zarr`). Each demo can also be run on its own:
+
+```sh
+cd habib-2017
+uv run snakemake --cores all
 ```
 
 ### Serve data locally
@@ -36,9 +54,10 @@ To add a new demo, run
 ```
 
 Then,
-- Add a subworkflow entry to the main demos workflow in `./Snakefile`
+- Add the demo directory name to `DEMO_DIRS` and add a `module` and `use rule` entry to the main demos workflow in `./Snakefile` (the script prints these)
 - Specify the output filenames in the `output` list in `./{new_demo_dir}/config.yml`
 - Fill in the Snakefile in `./{new_demo_dir}/Snakefile`
+- Write the processing script(s) in `./{new_demo_dir}/src/`, declaring their dependencies in the PEP 723 `# /// script` block, and call them from rules via `uv run --script {params.script}`
 - Write a test Vitessce configuration in `./{new_demo_dir}/vitessce.template.json`
 - Test the demo by running the Vitessce frontend locally and navigating to `http://localhost:3000/?url=http://localhost:8000/{new_demo_dir}/vitessce.json`
 
@@ -56,7 +75,7 @@ To use the same configuration for both development (with localhost file URLs) an
 We can render the template to `vitessce.local.json` and `vitessce.remote.json` using the following commands:
 
 ```sh
-snakemake fill_templates -j 1
+uv run snakemake fill_templates -j 1
 ```
 
 Be sure to re-run after making changes to `vitessce.template.json`.
@@ -66,13 +85,13 @@ Be sure to re-run after making changes to `vitessce.template.json`.
 Local:
 
 ```sh
-python fill_template.py -d habib-2017 -t local > ./habib-2017/vitessce.local.json
+uv run --script fill_template.py -d habib-2017 -t local > ./habib-2017/vitessce.local.json
 ```
 
 Remote:
 
 ```sh
-python fill_template.py -d habib-2017 -t remote -v 0.0.33 > ./habib-2017/vitessce.remote.json
+uv run --script fill_template.py -d habib-2017 -t remote -v 0.0.33 > ./habib-2017/vitessce.remote.json
 ```
 
 ### Configure AWS and Google Cloud CLIs
@@ -88,5 +107,5 @@ Configure the Google Cloud CLI by running `gcloud auth login` ([reference](https
 ### Run and deploy
 
 ```sh
-snakemake --cores all --rerun-triggers mtime --config upload=true
+uv run snakemake --cores all --rerun-triggers mtime --config upload=true
 ```

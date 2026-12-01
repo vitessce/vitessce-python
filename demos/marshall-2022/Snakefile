@@ -1,5 +1,10 @@
 include: "../common.smk"
-configfile: "config.yml"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
 
 # https://doi.org/10.1016/j.isci.2022.104097
 
@@ -13,7 +18,7 @@ H5AD_URL = "https://datasets.cellxgene.cziscience.com/69ecc4ce-5bb2-4f2c-9ce7-15
 
 rule all:
     input:
-        [ (PROCESSED_DIR / f) for f in config['output'] ]
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ]
 
 rule convert_to_zarr:
     input:
@@ -24,7 +29,7 @@ rule convert_to_zarr:
         script=(SRC_DIR / "convert_to_zarr.py")
     shell:
         '''
-        python {params.script} \
+        uv run --script {params.script} \
             -i {input} \
             -o {output}
         '''

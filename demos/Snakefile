@@ -1,86 +1,93 @@
 from pathlib import Path, PosixPath
-import yaml
 import os
-from pprint import pprint
 
-# Remote providers should be used, but cloud files are
-# not working as outputs: https://github.com/snakemake/snakemake/issues/870
-# from snakemake.remote.S3 import RemoteProvider as S3RemoteProvider
-# from snakemake.remote.GS import RemoteProvider as GSRemoteProvider
-# S3 = S3RemoteProvider()
-# GS = GSRemoteProvider()
+include: "./common.smk"
 
 BUCKET_VERSION = "0.0.34"
 BUCKET_NAME = "vitessce-data"
 BUCKET = PosixPath(BUCKET_NAME) / BUCKET_VERSION / "main"
 
-include: "./common.smk"
+# Each demo lives in its own subdirectory with its own Snakefile.
+# Demos are imported as modules (Snakemake >= 8 removed the `subworkflow` directive).
+# The `prefix` makes all of a module's input/output paths relative to its
+# subdirectory, so each demo can also be run standalone from within its directory.
+# To add a demo, append its directory name here and add
+# a corresponding `module` + `use rule` block below.
+DEMO_DIRS = [
+    "combat-2022",
+    "habib-2017",
+    "human-lymph-node-10x-visium",
+    "kuppe-2022",
+    "marshall-2022",
+    "meta-2022-azimuth",
+]
 
-# All subworkflows listed here will be
-# executed as part of the 'all' rule
-# in this snakefile.
-subworkflow combat_2022:
-    workdir:
-        "combat-2022"
+module combat_2022:
+    snakefile: "combat-2022/Snakefile"
+    prefix: "combat-2022"
 
-subworkflow habib_2017:
-    workdir:
-        "habib-2017"
+use rule * from combat_2022 as combat_2022_*
 
-subworkflow human_lymph_node_10x_visium:
-    workdir:
-        "human-lymph-node-10x-visium"
+module habib_2017:
+    snakefile: "habib-2017/Snakefile"
+    prefix: "habib-2017"
 
-subworkflow kuppe_2022:
-    workdir:
-        "kuppe-2022"
+use rule * from habib_2017 as habib_2017_*
 
-subworkflow marshall_2022:
-    workdir:
-        "marshall-2022"
+module human_lymph_node_10x_visium:
+    snakefile: "human-lymph-node-10x-visium/Snakefile"
+    prefix: "human-lymph-node-10x-visium"
 
-subworkflow meta_2022_azimuth:
-    workdir:
-        "meta-2022-azimuth"
+use rule * from human_lymph_node_10x_visium as human_lymph_node_10x_visium_*
 
-# End subworkflow list.
+module kuppe_2022:
+    snakefile: "kuppe-2022/Snakefile"
+    prefix: "kuppe-2022"
 
-# Only access workflow._subworkflows after all
-# subworkflows have been defined above.
-SUBWORKFLOW_KEYS = workflow._subworkflows.keys()
-SUBWORKFLOW_DIRS = dict(zip(SUBWORKFLOW_KEYS, [ v._workdir for v in workflow._subworkflows.values() ]))
+use rule * from kuppe_2022 as kuppe_2022_*
 
-def get_subworkflow_outputs(subworkflow_key):
-    with open(Path(SUBWORKFLOW_DIRS[subworkflow_key]) / "config.yml") as f:
-        subworkflow_config = yaml.load(f, Loader=yaml.SafeLoader)
-        return subworkflow_config['output']
+module marshall_2022:
+    snakefile: "marshall-2022/Snakefile"
+    prefix: "marshall-2022"
+
+use rule * from marshall_2022 as marshall_2022_*
+
+module meta_2022_azimuth:
+    snakefile: "meta-2022-azimuth/Snakefile"
+    prefix: "meta-2022-azimuth"
+
+use rule * from meta_2022_azimuth as meta_2022_azimuth_*
+
+# End demo module list.
+
+
+def get_demo_outputs(demo_dir):
+    return load_demo_outputs(Path(workflow.basedir) / demo_dir)
+
+
+IN_FILES = [
+    str(Path(demo_dir) / PROCESSED_DIR / demo_output)
+    for demo_dir in DEMO_DIRS
+    for demo_output in get_demo_outputs(demo_dir)
+]
+OUT_FILES = [
+    str(BUCKET / demo_dir / demo_output)
+    for demo_dir in DEMO_DIRS
+    for demo_output in get_demo_outputs(demo_dir)
+]
+
 
 rule all:
+    default_target: True
     input:
-        in_files=[
-            [
-                globals()[subworkflow_key](str(PROCESSED_DIR / subworkflow_output))
-                for subworkflow_output
-                in get_subworkflow_outputs(subworkflow_key)
-            ]
-            for subworkflow_key
-            in SUBWORKFLOW_KEYS
-        ]
+        in_files=IN_FILES
     params:
         should_upload=config.get("upload"),
-        out_files=[
-            [
-                str(BUCKET / SUBWORKFLOW_DIRS[subworkflow_key] / subworkflow_output)
-                for subworkflow_output
-                in get_subworkflow_outputs(subworkflow_key)
-            ]
-            for subworkflow_key
-            in SUBWORKFLOW_KEYS
-        ]
+        out_files=OUT_FILES
     run:
-        if str2bool(params.should_upload):
+        if str2bool(str(params.should_upload)):
             print("Uploading")
-            for in_file, out_file in zip(input.in_files, flatten(params.out_files)):
+            for in_file, out_file in zip(input.in_files, params.out_files):
                 if os.path.isdir(in_file):
                     if is_aws(out_file):
                         shell(f"aws s3 sync {in_file} s3://{out_file}")
@@ -90,21 +97,25 @@ rule all:
                     shell(f"aws s3 cp {in_file} s3://{out_file}")
         else:
             print("Not uploading. To upload, use snakemake --config upload=true")
-            for in_file, out_file in zip(input.in_files, flatten(params.out_files)):
+            for in_file, out_file in zip(input.in_files, params.out_files):
                 if is_aws(out_file):
                     shell(f"echo \"{in_file} s3://{out_file}\"")
                 else:
                     shell(f"echo \"{in_file} gs://{out_file}\"")
 
+
 rule fill_templates:
     params:
-        subworkflow_dirs=[
-            SUBWORKFLOW_DIRS[subworkflow_key]
-            for subworkflow_key
-            in SUBWORKFLOW_KEYS
-        ]
-    run:
-        for subworkflow_dir in params.subworkflow_dirs:
-            if os.path.exists(os.path.join(subworkflow_dir, 'vitessce.template.json')):
-                shell(f"python fill_template.py -d {subworkflow_dir} -t local > {os.path.join(subworkflow_dir, 'vitessce.local.json')}")
-                shell(f"python fill_template.py -d {subworkflow_dir} -t remote -v {BUCKET_VERSION} > {os.path.join(subworkflow_dir, 'vitessce.remote.json')}")
+        demo_dirs=[
+            demo_dir
+            for demo_dir in DEMO_DIRS
+            if os.path.exists(os.path.join(demo_dir, "vitessce.template.json"))
+        ],
+        version=BUCKET_VERSION
+    shell:
+        '''
+        for demo_dir in {params.demo_dirs}; do
+            uv run --script fill_template.py -d "$demo_dir" -t local > "$demo_dir/vitessce.local.json"
+            uv run --script fill_template.py -d "$demo_dir" -t remote -v {params.version} > "$demo_dir/vitessce.remote.json"
+        done
+        '''

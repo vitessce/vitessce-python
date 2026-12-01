@@ -1,5 +1,10 @@
 include: "../common.smk"
-configfile: "config.yml"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
 
 # https://www.covid19cellatlas.org/index.healthy.html#habib17
 
@@ -8,7 +13,7 @@ H5AD_URL = "https://covid19.cog.sanger.ac.uk/habib17.processed.h5ad"
 # Rules
 rule all:
     input:
-        [ (PROCESSED_DIR / f) for f in config['output'] ]
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ]
 
 # Convert the raw AnnData .h5ad file to a processed AnnData .zarr store.
 rule convert_to_zarr:
@@ -20,7 +25,7 @@ rule convert_to_zarr:
         script=(SRC_DIR / "convert_to_zarr.py")
     shell:
         '''
-        python {params.script} \
+        uv run --script {params.script} \
             -i {input} \
             -o {output}
         '''

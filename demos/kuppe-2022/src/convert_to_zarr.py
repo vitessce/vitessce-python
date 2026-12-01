@@ -1,3 +1,17 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#   "vitessce[all,notebook]",
+#   "anndata",
+#   "numpy",
+#   "pandas",
+#   "imageio",
+# ]
+#
+# [tool.uv.sources]
+# # Use the local (repository) version of vitessce.
+# vitessce = { path = "../../..", editable = true }
+# ///
 import argparse
 import numpy as np
 import pandas as pd

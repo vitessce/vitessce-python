@@ -2,6 +2,9 @@ version = 1
 revision = 5
 requires-python = ">=3.12"
 
+[manifest]
+constraints = [{ name = "datrie", specifier = ">=0.8.3" }]
+
 [[package]]
 name = "aiobotocore"
 version = "2.23.1"
@@ -702,7 +705,7 @@ wheels = [
 
 [[package]]
 name = "datrie"
-version = "0.8.2"
+version = "0.8.3"
 source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/9d/fe/db74bd405d515f06657f11ad529878fd389576dca4812bea6f98d9b31574/datrie-0.8.2.tar.gz", hash = "sha256:525b08f638d5cf6115df6ccd818e5a01298cd230b2dac91c8ff2e6499d18765d", size = 63278, upload-time = "2020-03-26T03:31:53.681Z" }
 
@@ -3991,7 +3994,7 @@ requires-dist = [
     { name = "pyyaml", marker = "extra == 'demos'" },
     { name = "scanpy", marker = "extra == 'all'", specifier = ">=1.10.2" },
     { name = "scipy", specifier = ">=1.2.1" },
-    { name = "snakemake", marker = "extra == 'demos'" },
+    { name = "snakemake", marker = "extra == 'demos'", specifier = "<8" },
     { name = "spatialdata", marker = "extra == 'notebook'", specifier = "==0.7.3" },
     { name = "spatialquery", marker = "extra == 'sq'", specifier = "==0.0.4" },
     { name = "sphinx", marker = "extra == 'docs'", specifier = "==4.2.0" },
@@ -4206,11 +4209,11 @@ wheels = [
 
 [[package]]
 name = "yte"
-version = "1.5.4"
+version = "1.9.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
+    { name = "argparse-dataclass" },
     { name = "dpath" },
-    { name = "plac" },
     { name = "pyyaml" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/58/4b/3f89f96417e4e39c3f3e3f4a17d6233e81dc1e5cd5b5ed0a2498faedf690/yte-1.5.4.tar.gz", hash = "sha256:d2d77e53eafca74f58234fcd3fea28cc0a719e4f3784911511e35e86594bc880", size = 6352, upload-time = "2023-12-11T09:15:00.703Z" }

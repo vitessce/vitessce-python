@@ -14,7 +14,7 @@ from .sync_store import SyncStoreWrapper
 
 MAX_PORT_TRIES = 1000
 DEFAULT_PORT = 8000
-DEFAULT_JS_PACKAGE_VERSION = '4.1.3'
+DEFAULT_JS_PACKAGE_VERSION = '4.2.1'
 
 
 class BackgroundServer:
@@ -39,7 +39,11 @@ class BackgroundServer:
         assert self.server is not None
         try:
             self.server.should_exit = True
-            self.thread.join()
+            # During interpreter shutdown, daemon threads are frozen and can
+            # never finish, so joining them would hang forever
+            # (e.g. when VitessceWidget.__del__ -> close() runs at exit).
+            if not sys.is_finalizing():
+                self.thread.join(timeout=5)
         finally:
             self.server = None
             self.thread = None
@@ -175,20 +179,34 @@ const successfulImportMap = {
 };
 const importMap = {
   imports: {
-    "react": "https://esm.sh/react@18.2.0?dev",
+    "react": "https://esm.sh/react@19.2.6?dev",
     // needed when using custom_js_url
-    "react/jsx-runtime": "https://esm.sh/react@18.2.0/jsx-runtime?dev",
-    "react-dom": "https://esm.sh/react-dom@18.2.0?dev",
-    "react-dom/client": "https://esm.sh/react-dom@18.2.0/client?dev",
+    "react/jsx-runtime": "https://esm.sh/react@19.2.6/jsx-runtime?dev",
+    "react-dom": "https://esm.sh/react-dom@19.2.6?dev",
+    "react-dom/client": "https://esm.sh/react-dom@19.2.6/client?dev",
+    // needed for three-based views which dynamically import their three-related dependencies.
+    // The `external=` param makes esm.sh leave these as bare specifiers (resolved via this import map)
+    // rather than bundling/resolving its own copies, which would result in
+    // "Multiple instances of Three.js being imported" (and duplicate React/R3F instances).
+    // Note: @pmndrs/pointer-events imports three without declaring it as a dependency,
+    // so it must be externalized and mapped explicitly as well.
+    "three": "https://esm.sh/three@0.162.0?dev",
+    // Prefix mapping for subpath imports like "three/addons/loaders/GLTFLoader.js".
+    // Uses esm.sh path-style query params since query strings cannot be appended to prefix mappings.
+    "three/": "https://esm.sh/three@0.162.0&dev&external=three/",
+    "@react-three/fiber": "https://esm.sh/@react-three/fiber@^9.0.0?dev&external=react,react-dom,three",
+    "@react-three/drei": "https://esm.sh/@react-three/drei@^10.0.0?dev&external=react,react-dom,three,@react-three/fiber",
+    "@react-three/xr": "https://esm.sh/@react-three/xr@^6.0.0?dev&external=react,react-dom,three,@react-three/fiber,@react-three/drei,@pmndrs/pointer-events",
+    "@pmndrs/pointer-events": "https://esm.sh/@pmndrs/pointer-events@~6.6.32?dev&external=three"
   },
 };
 const fallbackImportMap = {
     imports: {
-        "react": "https://cdn.vitessce.io/react@18.2.0/index.js",
-        "react-dom": "https://cdn.vitessce.io/react-dom@18.2.0/index.js",
-        "react-dom/client": "https://cdn.vitessce.io/react-dom@18.2.0/es2022/client.mjs",
+        "react": "https://cdn.vitessce.io/react@19.2.6/index.js",
+        "react-dom": "https://cdn.vitessce.io/react-dom@19.2.6/index.js",
+        "react-dom/client": "https://cdn.vitessce.io/react-dom@19.2.6/es2022/client.mjs",
         // needed when using custom_js_url
-        "react/jsx-runtime": "https://esm.sh/react@18.2.0/jsx-runtime?dev",
+        "react/jsx-runtime": "https://esm.sh/react@19.2.6/jsx-runtime?dev",
         // Replaced with version-specific URL below.
         "vitessce": "https://cdn.vitessce.io/vitessce@VERSION/dist/index.min.js",
     },
@@ -196,9 +214,9 @@ const fallbackImportMap = {
 /*
 const fallbackDevImportMap = {
     imports: {
-        "react": "https://cdn.vitessce.io/react@18.2.0/index_dev.js",
-        "react-dom": "https://cdn.vitessce.io/react-dom@18.2.0/index_dev.js",
-        "react-dom/client": "https://cdn.vitessce.io/react-dom@18.2.0/es2022/client.development.mjs",
+        "react": "https://cdn.vitessce.io/react@19.2.6/index_dev.js",
+        "react-dom": "https://cdn.vitessce.io/react-dom@19.2.6/index_dev.js",
+        "react-dom/client": "https://cdn.vitessce.io/react-dom@19.2.6/es2022/client.development.mjs",
         // Replaced with version-specific URL below.
         "vitessce": "https://cdn.vitessce.io/@vitessce/dev@VERSION/dist/index.js",
     },

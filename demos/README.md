@@ -21,8 +21,6 @@ pip install -e "..[dev]"
 snakemake --cores all --rerun-triggers mtime
 ```
 
-> NOTE: You will need to refresh the cellxgene urls as they are valid only for a week - please see snakemake files for instructions.
-
 ### Serve data locally
 
 ```sh
@@ -68,13 +66,13 @@ Be sure to re-run after making changes to `vitessce.template.json`.
 Local:
 
 ```sh
-python fill_template.py -d codeluppi-2018 -t local > ./codeluppi-2018/vitessce.local.json
+python fill_template.py -d habib-2017 -t local > ./habib-2017/vitessce.local.json
 ```
 
 Remote:
 
 ```sh
-python fill_template.py -d codeluppi-2018 -t remote -v 0.0.33 > ./codeluppi-2018/vitessce.remote.json
+python fill_template.py -d habib-2017 -t remote -v 0.0.33 > ./habib-2017/vitessce.remote.json
 ```
 
 ### Configure AWS and Google Cloud CLIs

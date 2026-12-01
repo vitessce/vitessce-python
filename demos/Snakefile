@@ -19,21 +19,9 @@ include: "./common.smk"
 # All subworkflows listed here will be
 # executed as part of the 'all' rule
 # in this snakefile.
-subworkflow codeluppi_2018:
-    workdir:
-        "codeluppi-2018"
-
-subworkflow codeluppi_2018_via_zarr:
-    workdir:
-        "codeluppi-2018-via-zarr"
-        
 subworkflow combat_2022:
     workdir:
         "combat-2022"
-
-subworkflow eng_2019:
-    workdir:
-        "eng-2019"
 
 subworkflow habib_2017:
     workdir:
@@ -54,18 +42,6 @@ subworkflow marshall_2022:
 subworkflow meta_2022_azimuth:
     workdir:
         "meta-2022-azimuth"
-
-subworkflow satija_2020:
-    workdir:
-        "satija-2020"
-
-subworkflow sn_atac_seq_hubmap_2020:
-    workdir:
-        "sn-atac-seq-hubmap-2020"
-
-subworkflow wang_2018:
-    workdir:
-        "wang-2018"
 
 # End subworkflow list.
 

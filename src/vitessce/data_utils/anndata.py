@@ -75,10 +75,7 @@ def optimize_arr(arr):
     :returns: The new array.
     :rtype: np.array
     """
-    arr = to_dense(cast_arr(to_memory(arr)))
-    if isinstance(arr, np.matrix):
-        arr = np.array(arr)
-    return arr
+    return to_dense(cast_arr(to_memory(arr)))
 
 
 def optimize_adata(adata, obs_cols=None, obsm_keys=None, var_cols=None, varm_keys=None, layer_keys=None, remove_X=False, optimize_X=False, to_dense_X=False, to_sparse_X=False):
@@ -195,7 +192,9 @@ def to_dense(arr):
     :rtype: np.array
     """
     if issparse(arr):
-        return arr.todense()
+        return arr.toarray()
+    if isinstance(arr, np.matrix):
+        return np.asarray(arr)
     return arr
 
 

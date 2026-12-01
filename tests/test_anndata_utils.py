@@ -1,16 +1,19 @@
 import unittest
+import warnings
 
 from anndata import AnnData
 import pandas as pd
 import numpy as np
 from pathlib import Path
 from scipy.io import mmread
+from scipy.sparse import csr_matrix
 import zarr
 
 from vitessce.data_utils import (
     optimize_arr,
     optimize_adata,
     sort_var_axis,
+    to_dense,
     to_uint8,
     adata_to_multivec_zarr,
 )
@@ -68,6 +71,43 @@ class TestAnnDataUtils(unittest.TestCase):
         assert list(adata_optim.obsm.keys()) == ['X_umap']
         assert adata_optim.obsm['X_umap'].dtype.name == 'float32'
         assert adata_optim.obs.columns.values.tolist() == ['leiden']
+
+    def test_to_dense_returns_ndarray(self):
+        sparse_X = csr_matrix(self.adata.X)
+        dense_X = to_dense(sparse_X)
+        assert type(dense_X) is np.ndarray
+        assert not isinstance(dense_X, np.matrix)
+        np.testing.assert_array_equal(dense_X, self.adata.X)
+
+        mat_X = np.asmatrix(self.adata.X)
+        arr_X = to_dense(mat_X)
+        assert type(arr_X) is np.ndarray
+        assert not isinstance(arr_X, np.matrix)
+        np.testing.assert_array_equal(arr_X, self.adata.X)
+
+    def test_optimize_adata_to_dense_X_returns_ndarray(self):
+        sparse_adata = AnnData(
+            X=csr_matrix(self.adata.X),
+            obs=self.adata.obs.copy(),
+            var=self.adata.var.copy(),
+        )
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            adata_optim = optimize_adata(sparse_adata, to_dense_X=True)
+        matrix_warnings = [w for w in caught if "np.matrix" in str(w.message)]
+        assert matrix_warnings == []
+        assert type(adata_optim.X) is np.ndarray
+        np.testing.assert_array_equal(adata_optim.X, self.adata.X)
+
+    def test_to_uint8_sparse_norm(self):
+        sparse_X = csr_matrix(self.adata.X)
+        norm_obs = to_uint8(sparse_X, norm_along="obs")
+        assert type(norm_obs) is np.ndarray
+        assert norm_obs.tolist() == [[255, 0, 231], [248, 0, 255], [255, 0, 231], [245, 0, 255]]
+
+        norm_var = to_uint8(sparse_X, norm_along="var")
+        assert type(norm_var) is np.ndarray
+        np.testing.assert_almost_equal(norm_var.tolist(), [[255, 255, 246], [246, 0, 254], [0, 0, 0], [161, 33, 172]], decimal=0)
 
     def test_sort_var_axis(self):
         adata = self.adata

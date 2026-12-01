@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "vitessce"
-version = "3.9.9"
+version = "3.10.0"
 authors = [
   { name="Mark Keller", email="mark_keller@hms.harvard.edu" },
 ]
@@ -19,9 +19,6 @@ classifiers = [
   'Intended Audience :: Developers',
   'Intended Audience :: Science/Research',
   'Topic :: Multimedia :: Graphics',
-  'Programming Language :: Python :: 3.9',
-  'Programming Language :: Python :: 3.10',
-  'Programming Language :: Python :: 3.11',
   'Programming Language :: Python :: 3.12',
 ]
 dependencies = [
@@ -30,6 +27,7 @@ dependencies = [
   'black>=21.11b1',
   'numpy>=1.21.2',
   'zarr>=3.0.0',
+  'jsonschema>=4.0.0',
 ]
 
 [project.optional-dependencies]
@@ -131,17 +129,13 @@ override-dependencies = []
 constraint-dependencies = ["datrie>=0.8.3"]
 
 [tool.hatch.build]
-exclude = [".github", "docs", "demos", "binder"]
+exclude = [".github", ".claude", "docs", "demos", "binder"]
 
 [tool.hatch.metadata]
 allow-direct-references = true
 
 [project.urls]
 repository = "https://github.com/vitessce/vitessce-python"
-
-[tool.setuptools]
-packages = ["vitessce", "vitessce.data_utils", "vitessce.widget_plugins"]
-package-dir = {"" = "src"}
 
 # Reference: https://stackoverflow.com/a/50156706
 [tool.pytest.ini_options]

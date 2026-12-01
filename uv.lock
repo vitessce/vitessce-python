@@ -3893,10 +3893,11 @@ wheels = [
 
 [[package]]
 name = "vitessce"
-version = "3.9.8"
+version = "3.10.0"
 source = { editable = "." }
 dependencies = [
     { name = "black" },
+    { name = "jsonschema" },
     { name = "numpy" },
     { name = "pandas" },
     { name = "scipy" },
@@ -3975,6 +3976,7 @@ requires-dist = [
     { name = "black", specifier = ">=21.11b1" },
     { name = "generate-tiff-offsets", marker = "extra == 'all'", specifier = ">=0.1.9" },
     { name = "jinja2", marker = "extra == 'docs'" },
+    { name = "jsonschema", specifier = ">=4.0.0" },
     { name = "jupyter-server-proxy", marker = "extra == 'all'", specifier = ">=1.5.2" },
     { name = "kerchunk", marker = "extra == 'all'", specifier = ">=0.2.6" },
     { name = "marimo", marker = "extra == 'notebook'" },

@@ -1,0 +1,199 @@
+{
+  "version": "1.0.18",
+  "name": "10x Multiome PBMC (granulocytes removed, 10k)",
+  "description": "10x Genomics Single Cell Multiome ATAC + Gene Expression of human PBMCs (Cell Ranger ARC 2.0.0); RNA expression, ATAC gene activity, and pseudobulk ATAC profiles per cell type",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "10x Multiome",
+      "files": [
+        {
+          "fileType": "anndata.zarr",
+          "url": "{{ base_url }}/pbmc_multiome_10x.h5mu.zarr/mod/rna",
+          "options": {
+            "obsEmbedding": [
+              {
+                "path": "obsm/X_umap",
+                "embeddingType": "RNA UMAP"
+              }
+            ],
+            "obsSets": [
+              {
+                "name": "Cell Type",
+                "path": "obs/cell_type"
+              },
+              {
+                "name": "RNA Leiden",
+                "path": "obs/leiden"
+              },
+              {
+                "name": "ATAC Leiden",
+                "path": "obs/leiden_atac"
+              }
+            ],
+            "obsFeatureMatrix": {
+              "path": "X"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "cell",
+            "featureType": "gene",
+            "featureValueType": "expression"
+          }
+        },
+        {
+          "fileType": "anndata.zarr",
+          "url": "{{ base_url }}/pbmc_multiome_10x.h5mu.zarr/mod/atac",
+          "options": {
+            "obsEmbedding": [
+              {
+                "path": "obsm/X_umap",
+                "embeddingType": "ATAC UMAP"
+              }
+            ],
+            "obsFeatureMatrix": {
+              "path": "X"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "cell",
+            "featureType": "gene activity",
+            "featureValueType": "accessibility"
+          }
+        },
+        {
+          "fileType": "genomic-profiles.zarr",
+          "url": "{{ base_url }}/pbmc_multiome_10x.genomic-profiles.zarr"
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "obsType": {
+      "A": "cell"
+    },
+    "embeddingType": {
+      "RNA": "RNA UMAP",
+      "ATAC": "ATAC UMAP"
+    },
+    "featureType": {
+      "RNA": "gene",
+      "ATAC": "gene activity"
+    },
+    "featureValueType": {
+      "RNA": "expression",
+      "ATAC": "accessibility"
+    },
+    "featureSelection": {
+      "RNA": null,
+      "ATAC": null
+    },
+    "obsColorEncoding": {
+      "RNA": "cellSetSelection",
+      "ATAC": "cellSetSelection"
+    }
+  },
+  "layout": [
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "embeddingType": "RNA",
+        "featureType": "RNA",
+        "featureValueType": "RNA",
+        "featureSelection": "RNA",
+        "obsColorEncoding": "RNA"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 4
+    },
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "embeddingType": "ATAC",
+        "featureType": "ATAC",
+        "featureValueType": "ATAC",
+        "featureSelection": "ATAC",
+        "obsColorEncoding": "ATAC"
+      },
+      "x": 6,
+      "y": 0,
+      "w": 6,
+      "h": 4
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A"
+      },
+      "x": 0,
+      "y": 4,
+      "w": 4,
+      "h": 4
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "RNA",
+        "featureValueType": "RNA",
+        "featureSelection": "RNA",
+        "obsColorEncoding": "RNA"
+      },
+      "x": 4,
+      "y": 4,
+      "w": 4,
+      "h": 4
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "ATAC",
+        "featureValueType": "ATAC",
+        "featureSelection": "ATAC",
+        "obsColorEncoding": "ATAC"
+      },
+      "x": 8,
+      "y": 4,
+      "w": 4,
+      "h": 4
+    },
+    {
+      "component": "genomicProfiles",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "props": {
+        "assembly": "hg38"
+      },
+      "x": 0,
+      "y": 8,
+      "w": 8,
+      "h": 4
+    },
+    {
+      "component": "obsSetSizes",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A"
+      },
+      "x": 8,
+      "y": 8,
+      "w": 4,
+      "h": 4
+    }
+  ],
+  "initStrategy": "auto"
+}

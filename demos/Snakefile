@@ -14,12 +14,46 @@ BUCKET = PosixPath(BUCKET_NAME) / BUCKET_VERSION / "main"
 # To add a demo, append its directory name here and add
 # a corresponding `module` + `use rule` block below.
 DEMO_DIRS = [
+    "anndata-chromium-pbmc",
+    "anndata-parse-pbmc",
     "combat-2022",
     "habib-2017",
     "human-lymph-node-10x-visium",
     "kuppe-2022",
     "marshall-2022",
     "meta-2022-azimuth",
+    "mudata-cite-seq-pbmc",
+    "mudata-pbmc-multiome-10x",
+    "mudata-snareseq2-lung-hubmap",
+    "ome-zarr-lightsheet-hubmap-spleen",
+    "spatialdata-atera-kidney",
+    "spatialdata-aviti24-teton-hela-tnfa",
+    "spatialdata-codex-hubmap-large-intestine",
+    "spatialdata-cosmx-nsclc",
+    "spatialdata-dbit-seq-mouse-embryo",
+    "spatialdata-geomx-mouse-embryo",
+    "spatialdata-merfish-zhuang-abca-4",
+    "spatialdata-merscope-mouse-brain",
+    "spatialdata-mibi-hubmap-uterus",
+    "spatialdata-slide-seq-hubmap-kidney",
+    "spatialdata-spatial-atac-rna-mouse-brain",
+    "spatialdata-spatial-cut-and-tag-rna-mouse-brain",
+    "spatialdata-stellaromics-pyxa-small",
+    "spatialdata-visium",
+    "spatialdata-visium-hd-3.0.0",
+    "spatialdata-visium-hd-4.0.1",
+    "spatialdata-xenium-rep1",
+]
+
+# Demos that are registered as modules (so their rules can be run explicitly,
+# e.g. `snakemake <module>_all`) but are excluded from the default `all` target:
+# - spatialdata-illumina-stratamap-mouse-kidney: the raw data must be downloaded manually
+#   (the Illumina demo dataset is behind a registration form).
+# - spatialdata-maldi-msi-timstof-mouse-brain: Thyra can only read Bruker timsTOF .d data
+#   on Linux/Windows, and the raw download is ~19 GB.
+MANUAL_DEMO_DIRS = [
+    "spatialdata-illumina-stratamap-mouse-kidney",
+    "spatialdata-maldi-msi-timstof-mouse-brain",
 ]
 
 module combat_2022:
@@ -57,6 +91,156 @@ module meta_2022_azimuth:
     prefix: "meta-2022-azimuth"
 
 use rule * from meta_2022_azimuth as meta_2022_azimuth_*
+
+module spatialdata_visium:
+    snakefile: "spatialdata-visium/Snakefile"
+    prefix: "spatialdata-visium"
+
+use rule * from spatialdata_visium as spatialdata_visium_*
+
+module spatialdata_visium_hd_3_0_0:
+    snakefile: "spatialdata-visium-hd-3.0.0/Snakefile"
+    prefix: "spatialdata-visium-hd-3.0.0"
+
+use rule * from spatialdata_visium_hd_3_0_0 as spatialdata_visium_hd_3_0_0_*
+
+module spatialdata_visium_hd_4_0_1:
+    snakefile: "spatialdata-visium-hd-4.0.1/Snakefile"
+    prefix: "spatialdata-visium-hd-4.0.1"
+
+use rule * from spatialdata_visium_hd_4_0_1 as spatialdata_visium_hd_4_0_1_*
+
+module spatialdata_xenium_rep1:
+    snakefile: "spatialdata-xenium-rep1/Snakefile"
+    prefix: "spatialdata-xenium-rep1"
+
+use rule * from spatialdata_xenium_rep1 as spatialdata_xenium_rep1_*
+
+module anndata_chromium_pbmc:
+    snakefile: "anndata-chromium-pbmc/Snakefile"
+    prefix: "anndata-chromium-pbmc"
+
+use rule * from anndata_chromium_pbmc as anndata_chromium_pbmc_*
+
+module anndata_parse_pbmc:
+    snakefile: "anndata-parse-pbmc/Snakefile"
+    prefix: "anndata-parse-pbmc"
+
+use rule * from anndata_parse_pbmc as anndata_parse_pbmc_*
+
+module mudata_cite_seq_pbmc:
+    snakefile: "mudata-cite-seq-pbmc/Snakefile"
+    prefix: "mudata-cite-seq-pbmc"
+
+use rule * from mudata_cite_seq_pbmc as mudata_cite_seq_pbmc_*
+
+module mudata_pbmc_multiome_10x:
+    snakefile: "mudata-pbmc-multiome-10x/Snakefile"
+    prefix: "mudata-pbmc-multiome-10x"
+
+use rule * from mudata_pbmc_multiome_10x as mudata_pbmc_multiome_10x_*
+
+module mudata_snareseq2_lung_hubmap:
+    snakefile: "mudata-snareseq2-lung-hubmap/Snakefile"
+    prefix: "mudata-snareseq2-lung-hubmap"
+
+use rule * from mudata_snareseq2_lung_hubmap as mudata_snareseq2_lung_hubmap_*
+
+module ome_zarr_lightsheet_hubmap_spleen:
+    snakefile: "ome-zarr-lightsheet-hubmap-spleen/Snakefile"
+    prefix: "ome-zarr-lightsheet-hubmap-spleen"
+
+use rule * from ome_zarr_lightsheet_hubmap_spleen as ome_zarr_lightsheet_hubmap_spleen_*
+
+module spatialdata_atera_kidney:
+    snakefile: "spatialdata-atera-kidney/Snakefile"
+    prefix: "spatialdata-atera-kidney"
+
+use rule * from spatialdata_atera_kidney as spatialdata_atera_kidney_*
+
+module spatialdata_aviti24_teton_hela_tnfa:
+    snakefile: "spatialdata-aviti24-teton-hela-tnfa/Snakefile"
+    prefix: "spatialdata-aviti24-teton-hela-tnfa"
+
+use rule * from spatialdata_aviti24_teton_hela_tnfa as spatialdata_aviti24_teton_hela_tnfa_*
+
+module spatialdata_codex_hubmap_large_intestine:
+    snakefile: "spatialdata-codex-hubmap-large-intestine/Snakefile"
+    prefix: "spatialdata-codex-hubmap-large-intestine"
+
+use rule * from spatialdata_codex_hubmap_large_intestine as spatialdata_codex_hubmap_large_intestine_*
+
+module spatialdata_cosmx_nsclc:
+    snakefile: "spatialdata-cosmx-nsclc/Snakefile"
+    prefix: "spatialdata-cosmx-nsclc"
+
+use rule * from spatialdata_cosmx_nsclc as spatialdata_cosmx_nsclc_*
+
+module spatialdata_dbit_seq_mouse_embryo:
+    snakefile: "spatialdata-dbit-seq-mouse-embryo/Snakefile"
+    prefix: "spatialdata-dbit-seq-mouse-embryo"
+
+use rule * from spatialdata_dbit_seq_mouse_embryo as spatialdata_dbit_seq_mouse_embryo_*
+
+module spatialdata_geomx_mouse_embryo:
+    snakefile: "spatialdata-geomx-mouse-embryo/Snakefile"
+    prefix: "spatialdata-geomx-mouse-embryo"
+
+use rule * from spatialdata_geomx_mouse_embryo as spatialdata_geomx_mouse_embryo_*
+
+module spatialdata_illumina_stratamap_mouse_kidney:
+    snakefile: "spatialdata-illumina-stratamap-mouse-kidney/Snakefile"
+    prefix: "spatialdata-illumina-stratamap-mouse-kidney"
+
+use rule * from spatialdata_illumina_stratamap_mouse_kidney as spatialdata_illumina_stratamap_mouse_kidney_*
+
+module spatialdata_maldi_msi_timstof_mouse_brain:
+    snakefile: "spatialdata-maldi-msi-timstof-mouse-brain/Snakefile"
+    prefix: "spatialdata-maldi-msi-timstof-mouse-brain"
+
+use rule * from spatialdata_maldi_msi_timstof_mouse_brain as spatialdata_maldi_msi_timstof_mouse_brain_*
+
+module spatialdata_merfish_zhuang_abca_4:
+    snakefile: "spatialdata-merfish-zhuang-abca-4/Snakefile"
+    prefix: "spatialdata-merfish-zhuang-abca-4"
+
+use rule * from spatialdata_merfish_zhuang_abca_4 as spatialdata_merfish_zhuang_abca_4_*
+
+module spatialdata_merscope_mouse_brain:
+    snakefile: "spatialdata-merscope-mouse-brain/Snakefile"
+    prefix: "spatialdata-merscope-mouse-brain"
+
+use rule * from spatialdata_merscope_mouse_brain as spatialdata_merscope_mouse_brain_*
+
+module spatialdata_mibi_hubmap_uterus:
+    snakefile: "spatialdata-mibi-hubmap-uterus/Snakefile"
+    prefix: "spatialdata-mibi-hubmap-uterus"
+
+use rule * from spatialdata_mibi_hubmap_uterus as spatialdata_mibi_hubmap_uterus_*
+
+module spatialdata_slide_seq_hubmap_kidney:
+    snakefile: "spatialdata-slide-seq-hubmap-kidney/Snakefile"
+    prefix: "spatialdata-slide-seq-hubmap-kidney"
+
+use rule * from spatialdata_slide_seq_hubmap_kidney as spatialdata_slide_seq_hubmap_kidney_*
+
+module spatialdata_spatial_atac_rna_mouse_brain:
+    snakefile: "spatialdata-spatial-atac-rna-mouse-brain/Snakefile"
+    prefix: "spatialdata-spatial-atac-rna-mouse-brain"
+
+use rule * from spatialdata_spatial_atac_rna_mouse_brain as spatialdata_spatial_atac_rna_mouse_brain_*
+
+module spatialdata_spatial_cut_and_tag_rna_mouse_brain:
+    snakefile: "spatialdata-spatial-cut-and-tag-rna-mouse-brain/Snakefile"
+    prefix: "spatialdata-spatial-cut-and-tag-rna-mouse-brain"
+
+use rule * from spatialdata_spatial_cut_and_tag_rna_mouse_brain as spatialdata_spatial_cut_and_tag_rna_mouse_brain_*
+
+module spatialdata_stellaromics_pyxa_small:
+    snakefile: "spatialdata-stellaromics-pyxa-small/Snakefile"
+    prefix: "spatialdata-stellaromics-pyxa-small"
+
+use rule * from spatialdata_stellaromics_pyxa_small as spatialdata_stellaromics_pyxa_small_*
 
 # End demo module list.
 
@@ -108,7 +292,7 @@ rule fill_templates:
     params:
         demo_dirs=[
             demo_dir
-            for demo_dir in DEMO_DIRS
+            for demo_dir in DEMO_DIRS + MANUAL_DEMO_DIRS
             if os.path.exists(os.path.join(demo_dir, "vitessce.template.json"))
         ],
         version=BUCKET_VERSION

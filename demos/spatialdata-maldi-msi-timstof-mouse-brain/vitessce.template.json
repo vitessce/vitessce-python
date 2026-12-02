@@ -1,0 +1,188 @@
+{
+  "version": "1.0.18",
+  "name": "MALDI-MSI sagittal mouse brain (Bruker timsTOF)",
+  "description": "MALDI mass spectrometry imaging from Zenodo 10.5281/zenodo.18326569, converted with Thyra, with the 100 most intense peaks of the average spectrum and k-means clusters of pixels",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "MALDI-MSI",
+      "files": [
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/maldi_msi_mouse_brain.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/msi_peaks/X"
+            },
+            "image": {
+              "path": "images/background_image",
+              "coordinateSystem": "global"
+            },
+            "obsSegmentations": {
+              "path": "labels/pixel_labels",
+              "tablePath": "tables/msi_peaks",
+              "coordinateSystem": "global"
+            },
+            "obsSets": {
+              "tablePath": "tables/msi_peaks",
+              "obsSets": [
+                {
+                  "name": "K-means clusters",
+                  "path": "tables/msi_peaks/obs/kmeans"
+                }
+              ]
+            }
+          },
+          "coordinationValues": {
+            "obsType": "pixel",
+            "featureType": "peak",
+            "featureValueType": "intensity"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "obsType": {
+      "A": "pixel"
+    },
+    "featureType": {
+      "A": "peak"
+    },
+    "featureValueType": {
+      "A": "intensity"
+    },
+    "imageLayer": {
+      "init_A_image_0": "__dummy__"
+    },
+    "segmentationLayer": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "segmentationChannel": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "spatialChannelOpacity": {
+      "init_A_obsSegmentations_0": 0.75
+    },
+    "obsColorEncoding": {
+      "A": "cellSetSelection"
+    },
+    "metaCoordinationScopes": {
+      "init_A_image_0": {
+        "imageLayer": [
+          "init_A_image_0"
+        ]
+      },
+      "init_A_obsSegmentations_0": {
+        "segmentationLayer": [
+          "init_A_obsSegmentations_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_A_image_0": {},
+      "init_A_obsSegmentations_0": {
+        "segmentationLayer": {
+          "segmentationChannel": {
+            "init_A_obsSegmentations_0": [
+              "init_A_obsSegmentations_0"
+            ]
+          }
+        },
+        "segmentationChannel": {
+          "obsType": {
+            "init_A_obsSegmentations_0": "A"
+          },
+          "featureType": {
+            "init_A_obsSegmentations_0": "A"
+          },
+          "featureValueType": {
+            "init_A_obsSegmentations_0": "A"
+          },
+          "spatialChannelOpacity": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "obsColorEncoding": {
+            "init_A_obsSegmentations_0": "A"
+          }
+        }
+      }
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 8,
+      "h": 12
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "x": 8,
+      "y": 0,
+      "w": 4,
+      "h": 4
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 8,
+      "y": 4,
+      "w": 4,
+      "h": 4
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 8,
+      "y": 8,
+      "w": 4,
+      "h": 4
+    }
+  ],
+  "initStrategy": "auto"
+}

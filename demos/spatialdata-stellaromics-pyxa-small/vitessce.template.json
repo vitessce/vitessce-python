@@ -1,0 +1,230 @@
+{
+  "version": "1.0.18",
+  "name": "Stellaromics Pyxa (small demo region)",
+  "description": "3D in situ transcriptomics from the Stellaromics/demo Hugging Face dataset (small/), read with the spatialdata-io pyxa reader, with Leiden clusters and morton-sorted transcripts",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "Stellaromics Pyxa",
+      "files": [
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/stellaromics_pyxa_small.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/rna/X"
+            },
+            "image": {
+              "path": "images/mosaic_image",
+              "coordinateSystem": "global"
+            },
+            "obsSegmentations": {
+              "path": "shapes/cell_boundaries",
+              "tablePath": "tables/rna",
+              "coordinateSystem": "global"
+            },
+            "obsSets": {
+              "tablePath": "tables/rna",
+              "obsSets": [
+                {
+                  "name": "Leiden clusters",
+                  "path": "tables/rna/obs/leiden"
+                }
+              ]
+            },
+            "obsEmbedding": [
+              {
+                "path": "tables/rna/obsm/X_umap",
+                "dims": [0, 1],
+                "embeddingType": "UMAP"
+              }
+            ]
+          },
+          "coordinationValues": {
+            "obsType": "cell",
+            "featureType": "gene"
+          }
+        },
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/stellaromics_pyxa_small.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/rna/X"
+            },
+            "obsPoints": {
+              "path": "points/transcripts_with_morton_codes",
+              "tablePath": "tables/rna",
+              "coordinateSystem": "global"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "point",
+            "featureType": "gene"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "embeddingType": {
+      "A": "UMAP"
+    },
+    "obsType": {
+      "init_A_obsSegmentations_0": "cell",
+      "init_A_obsPoints_0": "point",
+      "A": "cell"
+    },
+    "imageLayer": {
+      "init_A_image_0": "__dummy__"
+    },
+    "segmentationLayer": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "segmentationChannel": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "pointLayer": {
+      "init_A_obsPoints_0": "__dummy__"
+    },
+    "spatialChannelOpacity": {
+      "init_A_obsSegmentations_0": 0.5
+    },
+    "obsColorEncoding": {
+      "init_A_obsSegmentations_0": "cellSetSelection",
+      "A": "cellSetSelection"
+    },
+    "metaCoordinationScopes": {
+      "init_A_image_0": {
+        "imageLayer": [
+          "init_A_image_0"
+        ]
+      },
+      "init_A_obsSegmentations_0": {
+        "segmentationLayer": [
+          "init_A_obsSegmentations_0"
+        ]
+      },
+      "init_A_obsPoints_0": {
+        "pointLayer": [
+          "init_A_obsPoints_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_A_image_0": {},
+      "init_A_obsSegmentations_0": {
+        "segmentationLayer": {
+          "segmentationChannel": {
+            "init_A_obsSegmentations_0": [
+              "init_A_obsSegmentations_0"
+            ]
+          }
+        },
+        "segmentationChannel": {
+          "obsType": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "spatialChannelOpacity": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "obsColorEncoding": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          }
+        }
+      },
+      "init_A_obsPoints_0": {
+        "pointLayer": {
+          "obsType": {
+            "init_A_obsPoints_0": "init_A_obsPoints_0"
+          }
+        }
+      }
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0",
+          "init_A_obsPoints_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0",
+          "init_A_obsPoints_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 12
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0",
+          "init_A_obsPoints_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0",
+          "init_A_obsPoints_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 6,
+      "y": 0,
+      "w": 3,
+      "h": 6
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 9,
+      "y": 0,
+      "w": 3,
+      "h": 6
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 6,
+      "y": 6,
+      "w": 3,
+      "h": 6
+    },
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "embeddingType": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 9,
+      "y": 6,
+      "w": 3,
+      "h": 6
+    }
+  ],
+  "initStrategy": "auto"
+}

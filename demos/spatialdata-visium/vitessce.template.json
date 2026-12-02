@@ -1,0 +1,136 @@
+{
+  "version": "1.0.18",
+  "name": "Visium mouse brain",
+  "description": "SpatialData sandbox dataset visium, section ST8059048",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "Visium",
+      "files": [
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/visium.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/table/X",
+              "region": "ST8059048"
+            },
+            "obsSpots": {
+              "path": "shapes/ST8059048",
+              "tablePath": "tables/table",
+              "region": "ST8059048",
+              "coordinateSystem": "ST8059048"
+            },
+            "image": {
+              "path": "images/ST8059048_hires_image",
+              "coordinateSystem": "ST8059048"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "spot"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "imageLayer": {
+      "init_A_image_0": "__dummy__"
+    },
+    "photometricInterpretation": {
+      "init_A_image_0": "RGB"
+    },
+    "metaCoordinationScopes": {
+      "init_A_image_0": {
+        "imageLayer": [
+          "init_A_image_0"
+        ]
+      },
+      "init_A_obsSpots_0": {
+        "spotLayer": [
+          "init_A_obsSpots_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_A_image_0": {
+        "imageLayer": {
+          "photometricInterpretation": {
+            "init_A_image_0": "init_A_image_0"
+          }
+        }
+      },
+      "init_A_obsSpots_0": {
+        "spotLayer": {
+          "obsColorEncoding": {
+            "init_A_obsSpots_0": "init_A_obsSpots_0"
+          }
+        }
+      }
+    },
+    "spotLayer": {
+      "init_A_obsSpots_0": "__dummy__"
+    },
+    "obsColorEncoding": {
+      "init_A_obsSpots_0": "geneSelection"
+    },
+    "obsType": {
+      "A": "spot"
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSpots_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSpots_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 12
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A"
+      },
+      "x": 6,
+      "y": 0,
+      "w": 6,
+      "h": 6
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSpots_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSpots_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 6,
+      "y": 6,
+      "w": 6,
+      "h": 6
+    }
+  ],
+  "initStrategy": "auto"
+}

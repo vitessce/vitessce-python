@@ -1,0 +1,56 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+
+# Element Biosciences AVITI24 (Teton CytoProfiling) of HeLa cells stimulated with TNF-alpha
+# (and TNF receptor / pathway variants) over a 0-240 minute time course, in 48 wells.
+# - Source: Zenodo record 17394327,
+#   "High-Throughput Multiomics Profiling of Model Systems Using the AVITI24 Platform (Lopez et al.)"
+#   https://zenodo.org/records/17394327 (DOI: 10.5281/zenodo.17394327), deposited by Element Biosciences.
+#   The record states that the data will also be mirrored to GEO.
+# - License: CC-BY-4.0.
+# - Element's own Teton datasets (e.g., https://www.elementbiosciences.com/resources) need registration,
+#   so we use this open deposit instead.
+# The record is a single 10 GB zip (mostly bulk RNA-seq FASTQ files). We only download the
+# AVITI24 RawCellStats parquet member (~520 MB) using HTTP range requests.
+# The deposit has per-cell counts and morphology features, but no images or segmentations.
+ZIP_URL = "https://zenodo.org/api/records/17394327/files/GEO_submission.zip/content"
+ZIP_MEMBER = "GEO_submission/Teton/RawCellStats_ACE_3678.parquet"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ]
+
+# Convert the RawCellStats table to SpatialData (cells as circles, counts and morphology tables).
+rule convert_to_spatialdata:
+    input:
+        (RAW_DIR / "RawCellStats_ACE_3678.parquet")
+    output:
+        directory(PROCESSED_DIR / "aviti24_teton_hela_tnfa.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "convert_to_spatialdata.py")
+    shell:
+        '''
+        uv run --script {params.script} \
+            -i {input} \
+            -o {output}
+        '''
+
+rule download_data:
+    output:
+        (RAW_DIR / "RawCellStats_ACE_3678.parquet")
+    params:
+        script=(SRC_DIR / "download_zip_member.py"),
+        zip_url=ZIP_URL,
+        zip_member=ZIP_MEMBER
+    shell:
+        '''
+        uv run --script {params.script} \
+            -u "{params.zip_url}" \
+            -m "{params.zip_member}" \
+            -o {output}
+        '''

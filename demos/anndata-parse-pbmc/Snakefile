@@ -1,0 +1,56 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+
+# Parse Biosciences Evercode Whole Transcriptome (split-pool combinatorial
+# barcoding) of human PBMCs from four healthy donors (D1-D4), ~10k cells.
+# Dataset: "Performance of Evercode WT in human immune cells (PBMCs)", WT v1 files
+# (output of the Parse split-pipe: DGE.mtx, all_genes.csv, cell_metadata.csv).
+#   https://www.parsebiosciences.com/datasets/pbmc/performance-of-evercode-wt-in-human-immune-cells-pbmcs/
+# Related preprint: https://doi.org/10.1101/2022.08.27.505512
+# License: CC BY 4.0 (per the Parse dataset page).
+# The files below are the original Parse Biosciences CDN downloads (no mirror,
+# no form/login required). Newer Parse PBMC datasets (WT v3/v4, 1M PBMC, 10M PBMC)
+# are only available via the Trailmaker platform (free account) or a contact form.
+PARSE_BASE_URL = "https://cdn.parsebiosciences.com/pbmc/v1"
+RAW_FILES = ["DGE.mtx", "all_genes.csv", "cell_metadata.csv"]
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ]
+
+# QC, normalize, HVG, PCA, UMAP, Leiden, marker genes, then write AnnData-Zarr.
+rule process:
+    input:
+        mtx=(RAW_DIR / "DGE.mtx"),
+        genes=(RAW_DIR / "all_genes.csv"),
+        cells=(RAW_DIR / "cell_metadata.csv")
+    output:
+        directory(PROCESSED_DIR / "parse_pbmc_wt_v1.h5ad.zarr")
+    params:
+        script=(SRC_DIR / "process_parse.py")
+    shell:
+        '''
+        uv run --script {params.script} \
+            -m {input.mtx} \
+            -g {input.genes} \
+            -c {input.cells} \
+            -o {output}
+        '''
+
+# Download the split-pipe output files (DGE.mtx is ~200 MB).
+rule download_data:
+    output:
+        (RAW_DIR / "{filename}")
+    wildcard_constraints:
+        filename="|".join(RAW_FILES).replace(".", r"\.")
+    params:
+        file_url=lambda w: f"{PARSE_BASE_URL}/{w.filename}"
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''

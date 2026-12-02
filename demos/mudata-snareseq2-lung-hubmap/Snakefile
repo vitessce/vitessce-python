@@ -1,0 +1,56 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+
+# SNARE-seq2 (joint single-nucleus RNA + ATAC) from the HuBMAP Data Portal.
+# Dataset: HBM582.RKVK.974, "SNARE-seq2 [Salmon + ArchR + Muon] data from the lung (left)
+# of a 23.8-year-old white male" (540 nuclei), University of California San Diego TMC / LAPMAP.
+# - Portal page: https://portal.hubmapconsortium.org/browse/dataset/cd0996bebdc726bd2a8bf418ba6ed845
+# - DOI of the raw dataset collection: see the portal page (HuBMAP registers DOIs as https://doi.org/10.35079/<HuBMAP ID>).
+# - Other public SNARE-seq2 datasets: https://portal.hubmapconsortium.org/search/datasets?dataset_type=SNARE-seq2.SNARE-seq2,SNARE-seq2.SNARE-seq2+[Salmon+%2B+ArchR+%2B+Muon]
+#   (the others have more nuclei but their secondary_analysis.h5mu files are 3-19 GB).
+# - Processed outputs are public on the HuBMAP assets server (no login needed).
+#   Data use: HuBMAP data sharing policy, https://hubmapconsortium.org/policies/
+# Note: assets.hubmapconsortium.org returns 403 to the default curl User-Agent,
+# so we send a descriptive User-Agent instead.
+HUBMAP_UUID = "cd0996bebdc726bd2a8bf418ba6ed845"
+HUBMAP_ID = "HBM582.RKVK.974"
+H5MU_URL = f"https://assets.hubmapconsortium.org/{HUBMAP_UUID}/secondary_analysis.h5mu"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ]
+
+# Convert the HuBMAP secondary analysis MuData to a MuData-Zarr store and a genomic-profiles (multivec) Zarr store.
+rule process_snareseq2:
+    input:
+        (RAW_DIR / f"{HUBMAP_ID}_secondary_analysis.h5mu")
+    output:
+        mudata=directory(PROCESSED_DIR / "snareseq2_lung.h5mu.zarr"),
+        profiles=directory(PROCESSED_DIR / "snareseq2_lung.genomic-profiles.zarr"),
+    params:
+        script=(SRC_DIR / "process_snareseq2.py"),
+        hubmap_id=HUBMAP_ID,
+    shell:
+        '''
+        uv run --script {params.script} \
+            -i {input} \
+            --hubmap_id {params.hubmap_id} \
+            --output_mudata {output.mudata} \
+            --output_profiles {output.profiles}
+        '''
+
+# Download the HuBMAP secondary analysis MuData (2.8 GB).
+rule download_data:
+    output:
+        (RAW_DIR / f"{HUBMAP_ID}_secondary_analysis.h5mu")
+    params:
+        file_url=H5MU_URL
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -A "vitessce-demos" -o {output} "{params.file_url}"
+        '''

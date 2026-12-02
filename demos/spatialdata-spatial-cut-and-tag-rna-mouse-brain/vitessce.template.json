@@ -1,0 +1,443 @@
+{
+  "version": "1.0.18",
+  "name": "Spatial CUT&Tag-RNA-seq mouse brain, H3K27me3 (Zhang et al. 2023)",
+  "description": "H3K27me3 CUT&Tag gene scores and RNA co-profiled in 20 um pixels of P22 mouse brain (GEO GSE205055, samples GSM6704978 and GSM6753044)",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "Spatial CUT&Tag-RNA-seq mouse brain, H3K27me3 (Zhang et al. 2023)",
+      "files": [
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/spatial_cut_and_tag_rna_mouse_brain_h3k27me3.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/rna/X",
+              "region": "pixels"
+            },
+            "obsSets": {
+              "obsSets": [
+                {
+                  "name": "Leiden (RNA)",
+                  "path": "tables/rna/obs/rna_leiden"
+                },
+                {
+                  "name": "Leiden (H3K27me3)",
+                  "path": "tables/rna/obs/cut_and_tag_leiden"
+                }
+              ],
+              "tablePath": "tables/rna",
+              "region": "pixels"
+            },
+            "image": {
+              "path": "images/tissue_image",
+              "coordinateSystem": "global"
+            },
+            "obsSegmentations": {
+              "path": "shapes/pixels",
+              "tablePath": "tables/rna",
+              "coordinateSystem": "global"
+            },
+            "obsEmbedding": [
+              {
+                "path": "tables/rna/obsm/X_umap_rna",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "UMAP (RNA)"
+              },
+              {
+                "path": "tables/rna/obsm/X_umap_cut_and_tag",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "UMAP (H3K27me3)"
+              }
+            ]
+          },
+          "coordinationValues": {
+            "obsType": "pixel",
+            "featureType": "gene",
+            "featureValueType": "expression"
+          }
+        },
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/spatial_cut_and_tag_rna_mouse_brain_h3k27me3.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/cut_and_tag/X",
+              "region": "pixels"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "pixel",
+            "featureType": "geneScore",
+            "featureValueType": "score"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "spatialZoom": {
+      "A": null
+    },
+    "spatialTargetX": {
+      "A": null
+    },
+    "spatialTargetY": {
+      "A": null
+    },
+    "imageLayer": {
+      "A": null,
+      "init_rna_0": "__dummy__",
+      "init_cut_and_tag_0": "__dummy__"
+    },
+    "obsColorEncoding": {
+      "A": "geneSelection",
+      "B": "geneSelection",
+      "C": "cellSetSelection"
+    },
+    "featureSelection": {
+      "A": [
+        "Mbp"
+      ],
+      "B": [
+        "Hoxa9"
+      ]
+    },
+    "featureType": {
+      "A": "gene",
+      "B": "geneScore"
+    },
+    "featureValueType": {
+      "A": "expression",
+      "B": "score"
+    },
+    "photometricInterpretation": {
+      "init_rna_0": "RGB",
+      "init_cut_and_tag_0": "RGB"
+    },
+    "spatialLayerOpacity": {
+      "init_rna_0": 1.0,
+      "init_rna_1": 1.0,
+      "init_cut_and_tag_0": 1.0,
+      "init_cut_and_tag_1": 1.0
+    },
+    "segmentationLayer": {
+      "init_rna_0": "__dummy__",
+      "init_cut_and_tag_0": "__dummy__"
+    },
+    "segmentationChannel": {
+      "init_rna_0": "__dummy__",
+      "init_cut_and_tag_0": "__dummy__"
+    },
+    "obsType": {
+      "init_rna_0": "pixel",
+      "init_cut_and_tag_0": "pixel",
+      "A": "pixel"
+    },
+    "spatialChannelOpacity": {
+      "init_rna_0": 0.8,
+      "init_cut_and_tag_0": 0.8
+    },
+    "spatialSegmentationFilled": {
+      "init_rna_0": true,
+      "init_cut_and_tag_0": true
+    },
+    "spatialChannelVisible": {
+      "init_rna_0": true,
+      "init_cut_and_tag_0": true
+    },
+    "metaCoordinationScopes": {
+      "init_rna_0": {
+        "imageLayer": [
+          "init_rna_0"
+        ],
+        "segmentationLayer": [
+          "init_rna_0"
+        ]
+      },
+      "init_cut_and_tag_0": {
+        "imageLayer": [
+          "init_cut_and_tag_0"
+        ],
+        "segmentationLayer": [
+          "init_cut_and_tag_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_rna_0": {
+        "imageLayer": {
+          "photometricInterpretation": {
+            "init_rna_0": "init_rna_0"
+          },
+          "spatialLayerOpacity": {
+            "init_rna_0": "init_rna_0"
+          }
+        },
+        "segmentationLayer": {
+          "spatialLayerOpacity": {
+            "init_rna_0": "init_rna_1"
+          },
+          "segmentationChannel": {
+            "init_rna_0": [
+              "init_rna_0"
+            ]
+          }
+        },
+        "segmentationChannel": {
+          "obsType": {
+            "init_rna_0": "init_rna_0"
+          },
+          "featureType": {
+            "init_rna_0": "A"
+          },
+          "featureValueType": {
+            "init_rna_0": "A"
+          },
+          "featureSelection": {
+            "init_rna_0": "A"
+          },
+          "obsColorEncoding": {
+            "init_rna_0": "A"
+          },
+          "spatialChannelOpacity": {
+            "init_rna_0": "init_rna_0"
+          },
+          "spatialSegmentationFilled": {
+            "init_rna_0": "init_rna_0"
+          },
+          "spatialChannelVisible": {
+            "init_rna_0": "init_rna_0"
+          }
+        }
+      },
+      "init_cut_and_tag_0": {
+        "imageLayer": {
+          "photometricInterpretation": {
+            "init_cut_and_tag_0": "init_cut_and_tag_0"
+          },
+          "spatialLayerOpacity": {
+            "init_cut_and_tag_0": "init_cut_and_tag_0"
+          }
+        },
+        "segmentationLayer": {
+          "spatialLayerOpacity": {
+            "init_cut_and_tag_0": "init_cut_and_tag_1"
+          },
+          "segmentationChannel": {
+            "init_cut_and_tag_0": [
+              "init_cut_and_tag_0"
+            ]
+          }
+        },
+        "segmentationChannel": {
+          "obsType": {
+            "init_cut_and_tag_0": "init_cut_and_tag_0"
+          },
+          "featureType": {
+            "init_cut_and_tag_0": "B"
+          },
+          "featureValueType": {
+            "init_cut_and_tag_0": "B"
+          },
+          "featureSelection": {
+            "init_cut_and_tag_0": "B"
+          },
+          "obsColorEncoding": {
+            "init_cut_and_tag_0": "B"
+          },
+          "spatialChannelOpacity": {
+            "init_cut_and_tag_0": "init_cut_and_tag_0"
+          },
+          "spatialSegmentationFilled": {
+            "init_cut_and_tag_0": "init_cut_and_tag_0"
+          },
+          "spatialChannelVisible": {
+            "init_cut_and_tag_0": "init_cut_and_tag_0"
+          }
+        }
+      }
+    },
+    "embeddingType": {
+      "A": "UMAP (RNA)",
+      "B": "UMAP (H3K27me3)"
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_rna_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_rna_0"
+        ],
+        "spatialZoom": "A",
+        "spatialTargetX": "A",
+        "spatialTargetY": "A",
+        "obsType": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 3,
+      "h": 6,
+      "props": {
+        "title": "Spatial (RNA)"
+      }
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_rna_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_rna_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 3,
+      "y": 0,
+      "w": 3,
+      "h": 3,
+      "props": {
+        "title": "Layers (RNA)"
+      }
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "featureType": "A",
+        "featureValueType": "A",
+        "featureSelection": "A",
+        "obsColorEncoding": "A",
+        "obsType": "A"
+      },
+      "x": 3,
+      "y": 3,
+      "w": 3,
+      "h": 3,
+      "props": {
+        "title": "RNA features"
+      },
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_cut_and_tag_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_cut_and_tag_0"
+        ],
+        "spatialZoom": "A",
+        "spatialTargetX": "A",
+        "spatialTargetY": "A",
+        "obsType": "A"
+      },
+      "x": 6,
+      "y": 0,
+      "w": 3,
+      "h": 6,
+      "props": {
+        "title": "Spatial (H3K27me3 gene score)"
+      }
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_cut_and_tag_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_cut_and_tag_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 9,
+      "y": 0,
+      "w": 3,
+      "h": 3,
+      "props": {
+        "title": "Layers (H3K27me3 gene score)"
+      }
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "featureType": "B",
+        "featureValueType": "B",
+        "featureSelection": "B",
+        "obsColorEncoding": "B",
+        "obsType": "A"
+      },
+      "x": 9,
+      "y": 3,
+      "w": 3,
+      "h": 3,
+      "props": {
+        "title": "H3K27me3 gene score features"
+      },
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsColorEncoding": "C",
+        "obsType": "A"
+      },
+      "x": 8,
+      "y": 6,
+      "w": 4,
+      "h": 6,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "embeddingType": "A",
+        "obsColorEncoding": "C",
+        "obsType": "A"
+      },
+      "x": 0,
+      "y": 6,
+      "w": 4,
+      "h": 6,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "embeddingType": "B",
+        "obsColorEncoding": "C",
+        "obsType": "A"
+      },
+      "x": 4,
+      "y": 6,
+      "w": 4,
+      "h": 6,
+      "coordinationScopesBy": {}
+    }
+  ],
+  "initStrategy": "auto"
+}

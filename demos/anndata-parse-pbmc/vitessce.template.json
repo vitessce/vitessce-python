@@ -1,0 +1,117 @@
+{
+  "version": "1.0.15",
+  "name": "Parse Biosciences Evercode WT PBMCs",
+  "description": "Parse Biosciences Evercode Whole Transcriptome (WT v1, split-pool combinatorial barcoding) of ~10k PBMCs from four healthy donors. Processed with Scanpy (QC, normalization, HVG, PCA, UMAP, Leiden clustering, marker genes).",
+  "datasets": [{
+    "uid": "parse-pbmc",
+    "name": "Parse PBMC",
+    "files": [{
+      "fileType": "anndata.zarr",
+      "url": "{{ base_url }}/parse_pbmc_wt_v1.h5ad.zarr",
+      "coordinationValues": {
+        "obsType": "cell",
+        "featureType": "gene",
+        "featureValueType": "expression",
+        "embeddingType": "UMAP"
+      },
+      "options": {
+        "obsFeatureMatrix": {
+          "path": "X"
+        },
+        "obsEmbedding": {
+          "path": "obsm/X_umap"
+        },
+        "obsSets": [
+          {
+            "name": "Leiden Cluster",
+            "path": "obs/leiden"
+          },
+          {
+            "name": "Donor",
+            "path": "obs/sample"
+          }
+        ]
+      }
+    }]
+  }],
+  "initStrategy": "auto",
+  "coordinationSpace": {
+    "embeddingType": {
+      "UMAP": "UMAP"
+    },
+    "obsType": {
+      "A": "cell"
+    },
+    "featureType": {
+      "A": "gene"
+    },
+    "featureValueType": {
+      "A": "expression"
+    }
+  },
+  "layout": [
+    {
+      "component": "scatterplot",
+      "h": 6, "w": 5, "x": 0, "y": 0,
+      "coordinationScopes": {
+        "embeddingType": "UMAP",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "uid": "A"
+    },
+    {
+      "component": "obsSets",
+      "h": 3, "w": 3, "x": 5, "y": 0,
+      "coordinationScopes": {
+        "obsType": "A"
+      },
+      "uid": "B"
+    },
+    {
+      "component": "obsSetSizes",
+      "h": 3, "w": 4, "x": 8, "y": 0,
+      "coordinationScopes": {
+        "obsType": "A"
+      },
+      "uid": "C"
+    },
+    {
+      "component": "featureList",
+      "h": 3, "w": 3, "x": 5, "y": 3,
+      "coordinationScopes": {
+        "featureType": "A"
+      },
+      "uid": "D"
+    },
+    {
+      "component": "obsSetFeatureValueDistribution",
+      "h": 3, "w": 4, "x": 8, "y": 3,
+      "coordinationScopes": {
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "uid": "E"
+    },
+    {
+      "component": "heatmap",
+      "h": 4, "w": 9, "x": 0, "y": 6,
+      "coordinationScopes": {
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "props": {
+        "transpose": true
+      },
+      "uid": "F"
+    },
+    {
+      "component": "description",
+      "h": 4, "w": 3, "x": 9, "y": 6,
+      "uid": "G"
+    }
+  ]
+}

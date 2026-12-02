@@ -9,6 +9,10 @@ DATA_DIR = Path("data")
 RAW_DIR = DATA_DIR / "raw"
 PROCESSED_DIR = DATA_DIR / "processed"
 
+# Base URL for the SpatialData example datasets.
+# Reference: https://spatialdata.scverse.org/en/stable/tutorials/notebooks/datasets/README.html
+SPATIALDATA_SANDBOX_URL = "https://exampledata.scverse.org/spatialdata/spatialdata-sandbox"
+
 
 # Helper functions
 def str2bool(v):

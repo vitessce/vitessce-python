@@ -1,0 +1,79 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+
+# Bruker (NanoString) GeoMx DSP: Spatial Organ Atlas (SOA) "Mouse Embryonic Development" dataset,
+# Mouse Whole Transcriptome Atlas (WTA), fixed-frozen C57BL/6 embryos, 5 um sagittal sections.
+# This demo uses one E11 scan (mu_dev_E11_004: 52 ROIs/AOIs, 4-channel morphology image:
+# SYTO 13 (DNA), autofluorescence, beta3-tubulin, p63).
+# Source (original, NanoString/Bruker public S3 bucket; downloadable without an account or form):
+#   Product page: https://nanostring.com/products/geomx-digital-spatial-profiler/spatial-organ-atlas/
+#   https://external-soa-downloads-p-1.s3.us-west-2.amazonaws.com/README_mu_dev.docx (file format descriptions)
+#   https://external-soa-downloads-p-1.s3.us-west-2.amazonaws.com/mu_dev_md5sums.txt
+#   https://external-soa-downloads-p-1.s3.us-west-2.amazonaws.com/mu_dev_count_results.tar.gz (237 MB; Q3-normalized AOI x gene counts + segment properties)
+#   https://external-soa-downloads-p-1.s3.us-west-2.amazonaws.com/mu_dev_E11_image_files.tar.gz (1.7 GB; OME-TIFFs with ROI/AOI shapes in the OME-XML)
+# The same bucket is used by the Bioconductor SpatialOmicsOverlay package (downloadMouseBrainImage).
+# License: not stated in the README; NanoString provides the SOA as a public demo dataset.
+SCAN = "mu_dev_E11_004"
+SOA_BUCKET_URL = "https://external-soa-downloads-p-1.s3.us-west-2.amazonaws.com"
+# The OME-XML labels the non-DNA channels as "Custom"; the marker names are from README_mu_dev.docx.
+CHANNEL_NAMES = "DNA (SYTO 13),Autofluorescence (Cy3),beta3-tubulin (Alexa 594),p63 (Cy5)"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ]
+
+rule convert_to_spatialdata:
+    input:
+        image=(RAW_DIR / "mu_dev_E11_image_files" / f"{SCAN}.ome.tiff"),
+        counts=(RAW_DIR / "mu_dev_count_results" / "Export4_NormalizationQ3.xlsx")
+    output:
+        directory(PROCESSED_DIR / "geomx_mouse_embryo_e11.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "convert_to_spatialdata.py"),
+        scan=SCAN,
+        channel_names=CHANNEL_NAMES
+    shell:
+        '''
+        uv run --script {params.script} -i {input.image} -c {input.counts} -s {params.scan} -o {output} --channel_names "{params.channel_names}"
+        '''
+
+rule extract_image:
+    input:
+        (RAW_DIR / "mu_dev_E11_image_files.tar.gz")
+    output:
+        (RAW_DIR / "mu_dev_E11_image_files" / f"{SCAN}.ome.tiff")
+    params:
+        member=f"mu_dev_E11_image_files/{SCAN}.ome.tiff"
+    shell:
+        '''
+        tar -xzf {input} -C "$(dirname {input})" {params.member}
+        touch {output}
+        '''
+
+rule extract_counts:
+    input:
+        (RAW_DIR / "mu_dev_count_results.tar.gz")
+    output:
+        (RAW_DIR / "mu_dev_count_results" / "Export4_NormalizationQ3.xlsx")
+    shell:
+        '''
+        tar -xzf {input} -C "$(dirname {input})" mu_dev_count_results/Export4_NormalizationQ3.xlsx
+        touch {output}
+        '''
+
+rule download_data:
+    output:
+        (RAW_DIR / "{filename}.tar.gz")
+    params:
+        file_url=lambda w: f"{SOA_BUCKET_URL}/{w.filename}.tar.gz"
+    wildcard_constraints:
+        filename="mu_dev_count_results|mu_dev_E11_image_files"
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''

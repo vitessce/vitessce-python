@@ -1,0 +1,52 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+
+# CITE-seq-style paired RNA + surface protein (antibody-derived tag) profiling
+# of human PBMCs: four probe-barcoded PBMC samples stained with the TotalSeq-C
+# Human Universal Cocktail v2.0 and profiled with 10x GEM-X Flex v2
+# (Cell Ranger 10.0.0, 12,242 cells, 18,132 genes, 184 antibodies).
+# Dataset: "16k Human PBMCs, TotalSeq-C 4-plex (Flex v2)", 10x Genomics.
+#   https://www.10xgenomics.com/datasets/Flexv2_16k_Human_PBMCs_TotalseqC_4plex
+# License: CC BY 4.0.
+# The file below is the original 10x Genomics download ("Multiplex" filtered
+# feature-barcode matrix with the called cells of all four samples).
+# This is the same source data as the Celldega mirror (pre-built MuData h5mu):
+#   https://huggingface.co/datasets/broadinstitute/Celldega_Supporting_Data/blob/main/Flex_16k_PBMC_CITE-seq/Flex_16k_PBMC_CITE-seq.h5mu
+# whose pre-processing notebook is the basis for the RNA/protein split and
+# probe-barcode-to-sample assignment in src/process_cite_seq.py.
+H5_URL = "https://cf.10xgenomics.com/samples/cell-exp/10.0.0/16k_Human_PBMCs_TotalseqC_4plex_Multiplex/16k_Human_PBMCs_TotalseqC_4plex_Multiplex_filtered_feature_bc_matrix.h5"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ]
+
+# Split into RNA and protein modalities, process each, and write MuData-Zarr.
+rule process:
+    input:
+        (RAW_DIR / "16k_Human_PBMCs_TotalseqC_4plex_Multiplex_filtered_feature_bc_matrix.h5")
+    output:
+        directory(PROCESSED_DIR / "flex_pbmc_cite_seq.h5mu.zarr")
+    params:
+        script=(SRC_DIR / "process_cite_seq.py")
+    shell:
+        '''
+        uv run --script {params.script} \
+            -i {input} \
+            -o {output}
+        '''
+
+# Download the Cell Ranger filtered feature-barcode matrix (HDF5, ~60 MB).
+rule download_data:
+    output:
+        (RAW_DIR / "16k_Human_PBMCs_TotalseqC_4plex_Multiplex_filtered_feature_bc_matrix.h5")
+    params:
+        file_url=H5_URL
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''

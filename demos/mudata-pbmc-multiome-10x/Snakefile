@@ -1,0 +1,62 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+
+# 10x Genomics Single Cell Multiome ATAC + Gene Expression:
+# "PBMC from a Healthy Donor - Granulocytes Removed Through Cell Sorting (10k)",
+# processed with Cell Ranger ARC 2.0.0.
+# - Dataset page: https://www.10xgenomics.com/datasets/pbmc-from-a-healthy-donor-granulocytes-removed-through-cell-sorting-10-k-1-standard-2-0-0
+# - Files are downloaded directly from the 10x Genomics CDN (no login required).
+# - License: Creative Commons Attribution 4.0 (CC BY 4.0), per 10x Genomics' public datasets terms.
+# - 10x does not publish cell type labels for this dataset, so clusters/cell types are computed here.
+#   Processing was inspired by https://github.com/MicTott/spatialscape-examples/tree/main/pbmc-multiome
+# The ATAC fragments file (2.4 GB) is not used; the pseudobulk genomic profiles are
+# computed from the cell-by-peak matrix instead.
+BASE_URL = "https://cf.10xgenomics.com/samples/cell-arc/2.0.0/pbmc_granulocyte_sorted_10k/pbmc_granulocyte_sorted_10k"
+PREFIX = "pbmc_granulocyte_sorted_10k"
+RAW_FILES = [
+    "filtered_feature_bc_matrix.h5",
+    "atac_peak_annotation.tsv",
+    "per_barcode_metrics.csv",
+]
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ]
+
+# RNA + ATAC processing, to a MuData-Zarr store and a genomic-profiles (multivec) Zarr store.
+rule process_multiome:
+    input:
+        h5=(RAW_DIR / f"{PREFIX}_filtered_feature_bc_matrix.h5"),
+        peak_annotation=(RAW_DIR / f"{PREFIX}_atac_peak_annotation.tsv"),
+        metrics=(RAW_DIR / f"{PREFIX}_per_barcode_metrics.csv"),
+    output:
+        mudata=directory(PROCESSED_DIR / "pbmc_multiome_10x.h5mu.zarr"),
+        profiles=directory(PROCESSED_DIR / "pbmc_multiome_10x.genomic-profiles.zarr"),
+    params:
+        script=(SRC_DIR / "process_multiome.py")
+    shell:
+        '''
+        uv run --script {params.script} \
+            --input_h5 {input.h5} \
+            --input_peak_annotation {input.peak_annotation} \
+            --input_metrics {input.metrics} \
+            --output_mudata {output.mudata} \
+            --output_profiles {output.profiles}
+        '''
+
+rule download_data:
+    output:
+        (RAW_DIR / (PREFIX + "_{filename}"))
+    wildcard_constraints:
+        filename="|".join([f.replace(".", r"\.") for f in RAW_FILES])
+    params:
+        file_url=lambda w: f"{BASE_URL}_{w.filename}"
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''

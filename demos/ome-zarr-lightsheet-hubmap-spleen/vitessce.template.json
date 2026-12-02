@@ -1,0 +1,126 @@
+{
+  "version": "1.0.18",
+  "name": "Light-sheet human spleen (HuBMAP HBM759.DQHR.327)",
+  "description": "3D light-sheet fluorescence microscopy (Zeiss LightSheet Z.1) of cleared human spleen stained for Iba1, from HuBMAP (University of Florida TMC). Multiscale 3D OME-Zarr.",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "Light-sheet human spleen (HuBMAP HBM759.DQHR.327)",
+      "files": [
+        {
+          "fileType": "image.ome-zarr",
+          "url": "{{ base_url_gcp }}/lightsheet_hubmap_spleen.ome.zarr"
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "imageLayer": {
+      "init_A_image_0": "__dummy__"
+    },
+    "photometricInterpretation": {
+      "init_A_image_0": "BlackIsZero"
+    },
+    "spatialLayerOpacity": {
+      "init_A_image_0": 1.0
+    },
+    "imageChannel": {
+      "init_A_image_0": "__dummy__"
+    },
+    "spatialTargetC": {
+      "init_A_image_0": 0
+    },
+    "spatialChannelColor": {
+      "init_A_image_0": [
+        255,
+        255,
+        255
+      ]
+    },
+    "spatialChannelWindow": {
+      "init_A_image_0": [
+        292,
+        1363
+      ]
+    },
+    "spatialChannelVisible": {
+      "init_A_image_0": true
+    },
+    "metaCoordinationScopes": {
+      "init_A_image_0": {
+        "imageLayer": [
+          "init_A_image_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_A_image_0": {
+        "imageLayer": {
+          "photometricInterpretation": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "spatialLayerOpacity": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "imageChannel": {
+            "init_A_image_0": [
+              "init_A_image_0"
+            ]
+          }
+        },
+        "imageChannel": {
+          "spatialTargetC": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "spatialChannelColor": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "spatialChannelWindow": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "spatialChannelVisible": {
+            "init_A_image_0": "init_A_image_0"
+          }
+        }
+      }
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0"
+        ]
+      },
+      "x": 0,
+      "y": 0,
+      "w": 9,
+      "h": 12
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0"
+        ]
+      },
+      "x": 9,
+      "y": 0,
+      "w": 3,
+      "h": 12
+    }
+  ],
+  "initStrategy": "auto"
+}

@@ -1,0 +1,65 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+
+# Bruker (NanoString) CosMx SMI: non-small-cell lung cancer (NSCLC) FFPE dataset,
+# section Lung9_Rep1 (20 FOVs, 960-plex RNA panel, ~90k cells).
+# Publication: He et al. (2022) "High-plex imaging of RNA and proteins at subcellular resolution
+#   in fixed tissue by spatial molecular imaging", Nature Biotechnology 40, 1794-1806.
+#   https://doi.org/10.1038/s41587-022-01483-z
+# Source (original, NanoString/Bruker public S3 bucket; listable and downloadable without an account or form):
+#   https://nanostring-public-share.s3.us-west-2.amazonaws.com/SMI-Compressed/SMI-ReadMe.html (file format descriptions)
+#   https://nanostring-public-share.s3.us-west-2.amazonaws.com/SMI-Compressed/Lung9_Rep1/Lung9_Rep1+SMI+Flat+data.tar.gz
+#   Product page: https://nanostring.com/products/cosmx-spatial-molecular-imager/ffpe-dataset/nsclc-ffpe-dataset/
+# License: not stated in the bucket's ReadMe; NanoString provides it as a public demo dataset.
+# Inspiration (not used as data source):
+#   https://github.com/MicTott/spatialscape-examples/tree/main/cosmx-nsclc
+#   https://github.com/broadinstitute/celldega/blob/main/notebooks/CosMx_pre-process.ipynb
+# Note: the paper's cell type annotations are only distributed as an R/Giotto object
+# ("All SMI Giotto object.tar.gz"), so this pipeline computes Leiden clusters instead.
+SECTION = "Lung9_Rep1"
+TAR_URL = f"https://nanostring-public-share.s3.us-west-2.amazonaws.com/SMI-Compressed/{SECTION}/{SECTION}+SMI+Flat+data.tar.gz"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ]
+
+# Stitch the per-FOV images, trace the cell boundaries from the label masks,
+# build the cell-by-gene table, and add the morton-sorted transcripts.
+rule convert_to_spatialdata:
+    input:
+        (RAW_DIR / SECTION / f"{SECTION}-Flat_files_and_images")
+    output:
+        directory(PROCESSED_DIR / "cosmx_nsclc_lung9_rep1.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "convert_to_spatialdata.py"),
+        section=SECTION
+    shell:
+        '''
+        uv run --script {params.script} -i {input} -s {params.section} -o {output}
+        '''
+
+# The CellOverlay and CompartmentLabels images are not needed.
+rule extract_data:
+    input:
+        (RAW_DIR / f"{SECTION}_SMI_Flat_data.tar.gz")
+    output:
+        directory(RAW_DIR / SECTION / f"{SECTION}-Flat_files_and_images")
+    shell:
+        '''
+        tar -xzf {input} -C "$(dirname {input})" --exclude '*/CellOverlay*' --exclude '*/CompartmentLabels*'
+        '''
+
+rule download_data:
+    output:
+        (RAW_DIR / f"{SECTION}_SMI_Flat_data.tar.gz")
+    params:
+        file_url=TAR_URL
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''

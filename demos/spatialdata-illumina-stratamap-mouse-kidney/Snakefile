@@ -1,0 +1,56 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+
+# Illumina StrataMap Spatial Transcriptome ("Illumina spatial technology") demo dataset:
+# normal fresh-frozen mouse kidney (C57BL/6, 8-week-old male), 10 um section, H&E (Keyence BZX-810, 20x),
+# sequenced on NovaSeq X Plus, processed with DRAGEN Spatial Transcriptome v1.1.6 (~277k cells).
+#   https://www.illumina.com/techniques/multiomics/demo-datasets/spatial-transcriptomics-demo-dataset.html
+#
+# MANUAL DOWNLOAD REQUIRED: the "Access data set" link on that page is gated behind a registration form
+# (Illumina marketing form), and as of 2026-12 there is no openly downloadable StrataMap dataset
+# (no GEO/Zenodo/figshare deposit found). After obtaining the data, place the DRAGEN StrataMap
+# per-sample results folder at:
+#   data/raw/stratamap_results/<SAMPLE_ID>/
+# containing (file names per the DRAGEN StrataMap documentation,
+# https://help.bioinsight.illumina.com/dragen-stratamap/dragen-stratamap/outputs/results-folder):
+#   <SAMPLE_ID>_cell_binned/{matrix.mtx.gz,features.tsv.gz,barcodes.tsv.gz}
+#   <SAMPLE_ID>_Expanded_5um_cell_contour_coords.csv
+#   <SAMPLE_ID>.ome.tiff  (registered H&E; *_registered.ome.tiff is also accepted)
+# and set SAMPLE_ID below to the folder name.
+# License: Illumina's terms for the demo data apply (see the form); not redistributable without checking them.
+SAMPLE_ID = "mouse_kidney"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ]
+
+rule convert_to_spatialdata:
+    input:
+        (RAW_DIR / "stratamap_results" / SAMPLE_ID)
+    output:
+        directory(PROCESSED_DIR / "stratamap_mouse_kidney.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "convert_to_spatialdata.py"),
+        sample_id=SAMPLE_ID
+    shell:
+        '''
+        uv run --script {params.script} -i {input} -s {params.sample_id} -o {output}
+        '''
+
+# The raw data cannot be downloaded automatically (see above).
+rule manual_download:
+    output:
+        directory(RAW_DIR / "stratamap_results" / SAMPLE_ID)
+    params:
+        page_url="https://www.illumina.com/techniques/multiomics/demo-datasets/spatial-transcriptomics-demo-dataset.html"
+    shell:
+        '''
+        echo "The Illumina StrataMap demo data requires a manual download (registration form) from {params.page_url}." >&2
+        echo "Place the DRAGEN StrataMap results folder for the sample at {output} (see the comments in this Snakefile)." >&2
+        exit 1
+        '''

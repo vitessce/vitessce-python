@@ -1,0 +1,41 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+
+# Visium HD (Space Ranger 4.0.1) 3' mouse brain dataset from the SpatialData sandbox.
+# Reference: https://spatialdata.scverse.org/en/stable/tutorials/notebooks/datasets/README.html
+ZIP_URL = f"{SPATIALDATA_SANDBOX_URL}/visium_hd_4.0.1_io_spatialdata_0.7.1.zip"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ]
+
+# No processing is needed beyond unzipping: this dataset contains cell and nucleus segmentation
+# Shapes (polygons) with annotating tables, but no square bins to rasterize.
+# The zip file contains a single top-level data.zarr directory.
+rule unzip_data:
+    input:
+        (RAW_DIR / "visium_hd_4.0.1_io_spatialdata_0.7.1.zip")
+    output:
+        directory(PROCESSED_DIR / "visium_hd_4.0.1_io.spatialdata.zarr")
+    shell:
+        '''
+        rm -rf {output}.tmp
+        unzip -q {input} -d {output}.tmp
+        mv {output}.tmp/data.zarr {output}
+        rm -rf {output}.tmp
+        '''
+
+rule download_data:
+    output:
+        (RAW_DIR / "visium_hd_4.0.1_io_spatialdata_0.7.1.zip")
+    params:
+        file_url=ZIP_URL
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''

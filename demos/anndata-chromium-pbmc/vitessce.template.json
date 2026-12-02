@@ -1,0 +1,111 @@
+{
+  "version": "1.0.15",
+  "name": "10x Chromium PBMCs from a Healthy Donor",
+  "description": "10x Genomics Chromium single-cell gene expression (3' v3.1) of ~10k PBMCs from a healthy donor. Processed with Scanpy (QC, normalization, HVG, PCA, UMAP, Leiden clustering, marker genes).",
+  "datasets": [{
+    "uid": "chromium-pbmc",
+    "name": "Chromium PBMC",
+    "files": [{
+      "fileType": "anndata.zarr",
+      "url": "{{ base_url }}/chromium_pbmc_healthy_donor.h5ad.zarr",
+      "coordinationValues": {
+        "obsType": "cell",
+        "featureType": "gene",
+        "featureValueType": "expression",
+        "embeddingType": "UMAP"
+      },
+      "options": {
+        "obsFeatureMatrix": {
+          "path": "X"
+        },
+        "obsEmbedding": {
+          "path": "obsm/X_umap"
+        },
+        "obsSets": [{
+          "name": "Leiden Cluster",
+          "path": "obs/leiden"
+        }]
+      }
+    }]
+  }],
+  "initStrategy": "auto",
+  "coordinationSpace": {
+    "embeddingType": {
+      "UMAP": "UMAP"
+    },
+    "obsType": {
+      "A": "cell"
+    },
+    "featureType": {
+      "A": "gene"
+    },
+    "featureValueType": {
+      "A": "expression"
+    }
+  },
+  "layout": [
+    {
+      "component": "scatterplot",
+      "h": 6, "w": 5, "x": 0, "y": 0,
+      "coordinationScopes": {
+        "embeddingType": "UMAP",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "uid": "A"
+    },
+    {
+      "component": "obsSets",
+      "h": 3, "w": 3, "x": 5, "y": 0,
+      "coordinationScopes": {
+        "obsType": "A"
+      },
+      "uid": "B"
+    },
+    {
+      "component": "obsSetSizes",
+      "h": 3, "w": 4, "x": 8, "y": 0,
+      "coordinationScopes": {
+        "obsType": "A"
+      },
+      "uid": "C"
+    },
+    {
+      "component": "featureList",
+      "h": 3, "w": 3, "x": 5, "y": 3,
+      "coordinationScopes": {
+        "featureType": "A"
+      },
+      "uid": "D"
+    },
+    {
+      "component": "obsSetFeatureValueDistribution",
+      "h": 3, "w": 4, "x": 8, "y": 3,
+      "coordinationScopes": {
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "uid": "E"
+    },
+    {
+      "component": "heatmap",
+      "h": 4, "w": 9, "x": 0, "y": 6,
+      "coordinationScopes": {
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "props": {
+        "transpose": true
+      },
+      "uid": "F"
+    },
+    {
+      "component": "description",
+      "h": 4, "w": 3, "x": 9, "y": 6,
+      "uid": "G"
+    }
+  ]
+}

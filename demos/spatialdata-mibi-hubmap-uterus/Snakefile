@@ -1,0 +1,70 @@
+import re
+
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+
+# Ionpath MIBIscope (multiplexed ion beam imaging) data from HuBMAP.
+#
+# Processed dataset: HBM957.GCWC.626 (MIBI [DeepCell + SPRM]),
+#   uuid cdb49a41bf77bbdfe7f7b40b360e7f56
+#   https://portal.hubmapconsortium.org/browse/dataset/cdb49a41bf77bbdfe7f7b40b360e7f56
+#   "MIBI [DeepCell + SPRM] data from the uterus of a 33.3-year-old unknown female" (Stanford RTI).
+# Raw (parent) dataset: HBM574.RBCK.759, uuid 8aabd9b3e3b03a19d47cf85f1af62d9e
+#   https://doi.org/10.35079/HBM574.RBCK.759
+#   Instrument: Ionpath MIBIscope. Decidua basalis (maternal-fetal interface) FFPE tissue.
+# Publication: Greenbaum, S. et al. "A spatially resolved timeline of the human maternal-fetal interface."
+#   Nature 619, 595-605 (2023). https://doi.org/10.1038/s41586-023-06298-9
+# Pipeline: HuBMAP DeepCell segmentation + SPRM (https://github.com/hubmapconsortium/sprm).
+# Access: HuBMAP public (open, no login) data; see https://hubmapconsortium.org/policies/
+#
+# Files are downloaded from the HuBMAP assets server (https://assets.hubmapconsortium.org/<uuid>/<path>).
+# Note: the assets server returns HTTP 403 for the default curl User-Agent, so we set a generic one.
+HUBMAP_UUID = "cdb49a41bf77bbdfe7f7b40b360e7f56"
+HUBMAP_ASSETS_URL = f"https://assets.hubmapconsortium.org/{HUBMAP_UUID}"
+FILES = {
+    # Pyramidal (compressed) versions of the pipeline_output/{expr,mask} OME-TIFFs.
+    "expr.ome.tif": "ometiff-pyramids/pipeline_output/expr/3D_image_stack_expr.ome.tif",
+    "mask.ome.tif": "ometiff-pyramids/pipeline_output/mask/3D_image_stack_mask.ome.tif",
+    # SPRM cell-by-marker table (AnnData-Zarr, zipped).
+    "anndata.zarr.zip": "anndata-zarr/3D_image_stack_expr-anndata.zarr.zip",
+}
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ]
+
+# Combine image, segmentation mask, and SPRM table into one SpatialData store.
+rule convert_to_spatialdata:
+    input:
+        expr=(RAW_DIR / "expr.ome.tif"),
+        mask=(RAW_DIR / "mask.ome.tif"),
+        anndata_zip=(RAW_DIR / "anndata.zarr.zip"),
+    output:
+        directory(PROCESSED_DIR / "mibi_hubmap_uterus.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "sprm_to_spatialdata.py")
+    shell:
+        '''
+        uv run --script {params.script} \
+            --expr {input.expr} \
+            --mask {input.mask} \
+            --anndata-zip {input.anndata_zip} \
+            -o {output}
+        '''
+
+rule download_data:
+    output:
+        (RAW_DIR / "{filename}")
+    wildcard_constraints:
+        filename="|".join(re.escape(k) for k in FILES.keys())
+    params:
+        file_url=lambda w: f"{HUBMAP_ASSETS_URL}/{FILES[w.filename]}"
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -A "vitessce-demos" -o {output} "{params.file_url}"
+        '''

@@ -1,0 +1,180 @@
+{
+  "version": "1.0.18",
+  "name": "AVITI24 Teton CytoProfiling of TNF-alpha-stimulated HeLa cells",
+  "description": "Element Biosciences AVITI24 RawCellStats from Zenodo 10.5281/zenodo.17394327 (Lopez et al.). Cells are circles at their centroids, with tiles laid out on the flow cell grid.",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "AVITI24 Teton",
+      "files": [
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/aviti24_teton_hela_tnfa.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/counts/X"
+            },
+            "obsSpots": {
+              "path": "shapes/cells",
+              "tablePath": "tables/counts",
+              "coordinateSystem": "global"
+            },
+            "obsSets": {
+              "tablePath": "tables/counts",
+              "obsSets": [
+                {
+                  "name": "Leiden clusters",
+                  "path": "tables/counts/obs/leiden"
+                },
+                {
+                  "name": "Treatment",
+                  "path": "tables/counts/obs/treatment"
+                },
+                {
+                  "name": "Time (minutes)",
+                  "path": "tables/counts/obs/time_min"
+                },
+                {
+                  "name": "Well label",
+                  "path": "tables/counts/obs/well_label"
+                }
+              ]
+            },
+            "obsEmbedding": [
+              {
+                "path": "tables/counts/obsm/X_umap",
+                "dims": [0, 1],
+                "embeddingType": "UMAP"
+              }
+            ]
+          },
+          "coordinationValues": {
+            "obsType": "cell",
+            "featureType": "target"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "obsType": {
+      "A": "cell"
+    },
+    "featureType": {
+      "A": "target"
+    },
+    "embeddingType": {
+      "A": "UMAP"
+    },
+    "obsColorEncoding": {
+      "A": "cellSetSelection"
+    },
+    "spotLayer": {
+      "init_A_obsSpots_0": "__dummy__"
+    },
+    "metaCoordinationScopes": {
+      "init_A_obsSpots_0": {
+        "spotLayer": [
+          "init_A_obsSpots_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_A_obsSpots_0": {
+        "spotLayer": {
+          "obsType": {
+            "init_A_obsSpots_0": "A"
+          },
+          "featureType": {
+            "init_A_obsSpots_0": "A"
+          },
+          "obsColorEncoding": {
+            "init_A_obsSpots_0": "A"
+          }
+        }
+      }
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_obsSpots_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_obsSpots_0"
+        ],
+        "obsType": "A",
+        "featureType": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 12
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_obsSpots_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_obsSpots_0"
+        ],
+        "obsType": "A",
+        "featureType": "A"
+      },
+      "x": 6,
+      "y": 0,
+      "w": 3,
+      "h": 4
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 9,
+      "y": 0,
+      "w": 3,
+      "h": 4
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 6,
+      "y": 4,
+      "w": 3,
+      "h": 8
+    },
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "embeddingType": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 9,
+      "y": 4,
+      "w": 3,
+      "h": 8
+    }
+  ],
+  "initStrategy": "auto"
+}

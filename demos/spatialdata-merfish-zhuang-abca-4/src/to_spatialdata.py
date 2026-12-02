@@ -58,7 +58,7 @@ def process(expression_path, metadata_path, output_path):
 
     # Coordinates in the ABC atlas are in millimeters, in a per-section reconstructed space.
     # Convert to micrometers, and lay out the sections side by side
-    # (ordered by their z position along the anterior-posterior axis) so they do not overlap.
+    # (ordered by their z position along the medial-lateral axis) so they do not overlap.
     x_um = obs["x"].to_numpy() * 1000.0
     y_um = obs["y"].to_numpy() * 1000.0
     section_order = (

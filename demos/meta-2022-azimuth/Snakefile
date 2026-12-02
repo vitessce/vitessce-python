@@ -11,8 +11,10 @@ OUTPUTS = load_demo_outputs(DEMO_DIR)
 # cellxgene portal AWS URLs expire in one week.
 # May need to get new URLs from https://cellxgene.cziscience.com/collections/2f75d249-1bec-459b-bf2b-b86221097ced
 
-# Azimuth meta-analysis of 10 datasets of healthy and diseased human lung
-H5AD_URL = "https://datasets.cellxgene.cziscience.com/2c01a563-73dd-47a1-8fc4-d1779364bedf.h5ad"
+# Azimuth meta-analysis of 10 datasets of healthy and diseased human lung.
+# Pinned to the original 2022 dataset version (d084f1e1, 982,538 cells, healthy and diseased).
+# The collection's current version (2c01a563, "Human - Lung v2 (HLCA)", healthy only) is a different dataset.
+H5AD_URL = "https://datasets.cellxgene.cziscience.com/d084f1e1-42f1-4f65-8e5a-3ae93a05756c.h5ad"
 
 rule all:
     input:

@@ -13,7 +13,7 @@ OUTPUTS = load_demo_outputs(DEMO_DIR)
 #
 # Publication: Liu Y, Yang M, Deng Y, et al. "High-Spatial-Resolution Multi-Omics Sequencing via
 # Deterministic Barcoding in Tissue". Cell 183(6):1665-1681 (2020). https://doi.org/10.1016/j.cell.2020.10.026
-# Data: GEO series GSE137986 (https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE137986), public domain (NCBI GEO).
+# Data: GEO series GSE137986 (https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE137986). Data use: see the NCBI GEO disclaimer (https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html); submitters may claim IP rights.
 # - GSM4189613 (0702cL): mRNA count matrix (pixels x genes, pixel IDs "{x}x{y}") and the tissue image of the
 #   50 x 50 pixel region. https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM4189613
 # - GSM4202307 (0702aL): protein (ADT) count matrix of the same tissue section.

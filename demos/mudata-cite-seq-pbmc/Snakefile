@@ -10,7 +10,7 @@ OUTPUTS = load_demo_outputs(DEMO_DIR)
 # of human PBMCs: four probe-barcoded PBMC samples stained with the TotalSeq-C
 # Human Universal Cocktail v2.0 and profiled with 10x GEM-X Flex v2
 # (Cell Ranger 10.0.0, 12,242 cells, 18,132 genes, 184 antibodies).
-# Dataset: "16k Human PBMCs, TotalSeq-C 4-plex (Flex v2)", 10x Genomics.
+# Dataset: "Human PBMCs labeled with cell surface antibodies using TotalSeq-C Human Universal Cocktail v2.0", 10x Genomics.
 #   https://www.10xgenomics.com/datasets/Flexv2_16k_Human_PBMCs_TotalseqC_4plex
 # License: CC BY 4.0.
 # The file below is the original 10x Genomics download ("Multiplex" filtered

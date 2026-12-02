@@ -58,8 +58,8 @@ def process_h5ad_files(args):
     rna_adata = read_h5ad(args.input_rna)
     atac_adata = read_h5ad(args.input_atac)
 
-    rna_adata.layers['X_uint8'] = to_uint8(rna_adata.X, norm_along="global")
-    atac_adata.layers['X_uint8'] = to_uint8(atac_adata.X, norm_along="global")
+    rna_adata.layers['X_uint8'] = to_uint8(rna_adata.X.copy(), norm_along="global")
+    atac_adata.layers['X_uint8'] = to_uint8(atac_adata.X.copy(), norm_along="global")
 
     visium_adata.layers['X_uint8'] = to_uint8(visium_adata.X, norm_along="var")
 

@@ -1,7 +1,7 @@
 {
   "version": "1.0.18",
   "name": "MERFISH whole mouse brain (Zhuang-ABCA-4)",
-  "description": "Zhuang lab MERFISH (Zhang et al. 2023), three coronal sections laid out side by side, with ABC atlas cell type labels",
+  "description": "Zhuang lab MERFISH (Zhang et al. 2023), three sagittal sections laid out side by side, with ABC atlas cell type labels",
   "datasets": [
     {
       "uid": "A",

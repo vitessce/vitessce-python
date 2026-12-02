@@ -14,7 +14,7 @@ OUTPUTS = load_demo_outputs(DEMO_DIR)
 # Publication: Zhang D, Deng Y, Kukanja P, et al. "Spatial epigenome-transcriptome co-profiling of
 # mammalian tissues". Nature 616:113-122 (2023). https://doi.org/10.1038/s41586-023-05795-1
 # Data: GEO superseries GSE205055 (https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE205055),
-# public domain (NCBI GEO).
+# Data use: see the NCBI GEO disclaimer (https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html); submitters may claim IP rights.
 # - GSM6704978 "MouseBrain, 20um, 100barcodes, H3K27me3": CUT&Tag fragments (cellranger-atac format, mm10).
 #   https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM6704978
 # - GSM6753044 "MouseBrain_20um_100barcodes_H3K27me3": RNA count matrix (genes x pixels) and a

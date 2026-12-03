@@ -232,6 +232,7 @@ def process(flat_dir, section, output_path):
                 scale_factors=[2, 2, 2, 2, 2], chunks=(3, 1024, 1024), transformations=identity,
             ),
         },
+        # TODO: store the cell masks (filled) as a label image
         shapes={"cell_boundaries": ShapesModel.parse(boundaries, transformations=identity)},
         tables={"table": TableModel.parse(adata, region="cell_boundaries", region_key="region", instance_key="cell_id")},
     )

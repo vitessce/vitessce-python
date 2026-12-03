@@ -41,10 +41,11 @@ def create_config():
         img_url=f"{BASE_URL_GCP}/lightsheet_hubmap_spleen.ome.zarr",
     ))
 
-    spatial = vc.add_view("spatialBeta", dataset=dataset)
+    spatial = vc.add_view("spatialBeta", dataset=dataset).set_props(three=True, accelerated=True)
     layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
 
     vc.link_views_by_dict([spatial, layer_controller], {
+        # TODO: begin in 3D rendering mode
         "imageLayer": CL([{
             "photometricInterpretation": "BlackIsZero",
             "spatialLayerOpacity": 1.0,

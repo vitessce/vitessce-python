@@ -63,6 +63,8 @@ def create_config():
     obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset)
 
     vc.link_views([rna_scatterplot, atac_scatterplot, obs_sets, gene_list, gene_activity_list, obs_set_sizes], ["obsType"], ["cell"])
+
+    # TODO: all views should share obsColorEncoding and obsSetSelection?
     vc.link_views(
         [rna_scatterplot, gene_list],
         ["featureType", "featureValueType", "featureSelection", "obsColorEncoding"],

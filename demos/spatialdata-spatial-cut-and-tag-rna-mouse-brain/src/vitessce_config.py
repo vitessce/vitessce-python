@@ -93,6 +93,7 @@ def create_config():
     obs_sets.use_coordination(obs_color_encoding)
 
     # Each spatial view shows the tissue image and the pixels colored by one modality.
+    # TODO: do not use a for loop over modalities
     for modality, spatial, layers, features, scatterplot, feature_type, feature_value_type, feature in [
         ("rna", rna_spatial, rna_layers, rna_features, rna_scatterplot, "gene", "expression", "Mbp"),
         ("cut_and_tag", ct_spatial, ct_layers, ct_features, ct_scatterplot, "geneScore", "score", "Hoxa9"),
@@ -123,6 +124,7 @@ def create_config():
                     "spatialChannelVisible": True,
                 }]),
             }]),
+            # TODO: use get_initial_coordination_scope_prefix here
         }, scope_prefix=f"init_{modality}_")
 
     vc.layout(vconcat(

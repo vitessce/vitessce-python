@@ -61,7 +61,8 @@ def create_config():
     dataset = vc.add_dataset(name="CosMx").add_object(cells).add_object(points)
 
     spatial = vc.add_view("spatialBeta", dataset=dataset)
-    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
+
+    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset).set_props(layerPerFeatureForPoints=True)
     feature_list = vc.add_view("featureList", dataset=dataset)
     obs_sets = vc.add_view("obsSets", dataset=dataset)
 

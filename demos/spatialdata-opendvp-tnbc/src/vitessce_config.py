@@ -79,6 +79,8 @@ def create_config():
         coordinate_system="global",
         coordination_values={"obsType": "LMD region", "featureType": "protein", "fileUid": "lmd_regions"},
     )
+
+    # TODO: remove the artefact stuff (Data configuration part and visualization/link_views configuration parts)
     artefacts = SpatialDataWrapper(
         sdata_url=SDATA_URL,
         table_path="tables/artefact_annotations",

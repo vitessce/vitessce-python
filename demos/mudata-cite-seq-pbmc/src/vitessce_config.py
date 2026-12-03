@@ -60,6 +60,8 @@ def create_config():
     obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset)
     description = vc.add_view("description", dataset=dataset)
 
+
+    # TODO: sync the zoom/pan of these two scatterplots also
     vc.link_views([gene_scatterplot, protein_scatterplot], ["embeddingType"], ["UMAP"])
     vc.link_views([gene_scatterplot, protein_scatterplot, obs_sets, heatmap, obs_set_sizes], ["obsType"], ["cell"])
     vc.link_views(

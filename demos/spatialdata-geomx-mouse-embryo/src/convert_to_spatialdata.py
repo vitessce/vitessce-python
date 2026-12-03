@@ -140,9 +140,12 @@ def load_table(xlsx_path, scan_label):
     var = var[[c for c in ["HUGOSymbol", "TargetGroup", "CodeClass"] if c in var.columns]].astype(str)
     var.index.name = None
 
+    # TODO: use vitessce's sort_var_axis to ensure the var axis has a more meaningful ordering (e.g., to improve how the heatmap looks)
+
     q3 = counts.T.to_numpy(dtype=np.float32)
     adata = AnnData(X=np.log2(q3 + 1.0), obs=obs, var=var)
     adata.layers["q3"] = q3
+
     return adata
 
 

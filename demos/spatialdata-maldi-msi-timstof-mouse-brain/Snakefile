@@ -26,7 +26,8 @@ D_DIR_NAME = "20240826_Xenium_0041899.d"
 
 rule all:
     input:
-        [ (PROCESSED_DIR / f) for f in OUTPUTS ]
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
 
 # Select the most intense peaks of the average spectrum, rasterize the MSI pixels
 # to a Labels element annotated by a (pixels x peaks) table, cluster the pixels,
@@ -91,4 +92,18 @@ rule download_data:
         '''
         curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
         python3 -c "import hashlib, sys; h = hashlib.md5(); f = open(sys.argv[1], 'rb'); [h.update(b) for b in iter(lambda: f.read(1 << 24), b'')]; sys.exit(0 if h.hexdigest() == sys.argv[2] else 'MD5 mismatch for ' + sys.argv[1])" {output} {params.md5}
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    shell:
+        '''
+        uv run --script {input} -o {output}
         '''

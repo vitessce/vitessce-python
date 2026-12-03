@@ -23,7 +23,8 @@ ZIP_MEMBER = "GEO_submission/Teton/RawCellStats_ACE_3678.parquet"
 
 rule all:
     input:
-        [ (PROCESSED_DIR / f) for f in OUTPUTS ]
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
 
 # Convert the RawCellStats table to SpatialData (cells as circles, counts and morphology tables).
 rule convert_to_spatialdata:
@@ -53,4 +54,18 @@ rule download_data:
             -u "{params.zip_url}" \
             -m "{params.zip_member}" \
             -o {output}
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    shell:
+        '''
+        uv run --script {input} -o {output}
         '''

@@ -36,7 +36,8 @@ SPATIAL_DIR = INTERIM_DIR / "MouseBrain_20um_100barcodes_H3K27me3_spatial"
 
 rule all:
     input:
-        [ (PROCESSED_DIR / f) for f in OUTPUTS ]
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
 
 # Build a SpatialData object with the tissue image, the pixels as square polygon Shapes,
 # and one table per modality ("rna" and "cut_and_tag"), both annotating the pixels.
@@ -102,4 +103,18 @@ rule download_data:
     shell:
         '''
         curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    shell:
+        '''
+        uv run --script {input} -o {output}
         '''

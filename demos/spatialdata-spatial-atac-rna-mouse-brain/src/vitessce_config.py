@@ -1,0 +1,123 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#   "vitessce[all]",
+# ]
+#
+# [tool.uv.sources]
+# # Use the local (repository) version of vitessce.
+# vitessce = { path = "../../..", editable = true }
+# ///
+"""Build the Vitessce configuration template for this demo.
+
+Writes vitessce.template.json, in which file URLs contain the `{{ base_url }}`
+Jinja2 placeholder that ../../fill_template.py later replaces.
+"""
+import argparse
+import json
+
+from vitessce import (
+    VitessceConfig,
+    SpatialDataWrapper,
+    MultivecZarrWrapper,
+    CoordinationLevel as CL,
+    get_initial_coordination_scope_prefix,
+)
+
+BASE_URL = "{{ base_url }}"
+SDATA_URL = f"{BASE_URL}/spatial_atac_rna_mouse_brain.spatialdata.zarr"
+
+
+def create_config():
+    vc = VitessceConfig(
+        schema_version="1.0.18",
+        name="Spatial ATAC-RNA-seq mouse brain (Zhang et al. 2023)",
+        description=(
+            "Spatial co-profiling of chromatin accessibility and gene expression (20 um pixels) "
+            "in a P21/22 mouse brain section, GEO GSE205055"
+        ),
+    )
+    rna = SpatialDataWrapper(
+        sdata_url=SDATA_URL,
+        image_path="images/tissue_image",
+        table_path="tables/rna",
+        obs_spots_path="shapes/pixels",
+        obs_feature_matrix_path="tables/rna/X",
+        obs_set_paths=["tables/rna/obs/rna_cluster", "tables/rna/obs/atac_cluster"],
+        obs_set_names=["RNA Cluster", "ATAC Cluster"],
+        obs_embedding_paths=["tables/rna/obsm/X_umap"],
+        obs_embedding_names=["RNA UMAP"],
+        coordinate_system="global",
+        coordination_values={"obsType": "spot", "featureType": "gene", "featureValueType": "expression"},
+    )
+    # ATAC gene activity, annotating the same pixels.
+    atac = SpatialDataWrapper(
+        sdata_url=SDATA_URL,
+        table_path="tables/atac",
+        obs_feature_matrix_path="tables/atac/X",
+        obs_embedding_paths=["tables/atac/obsm/X_umap"],
+        obs_embedding_names=["ATAC UMAP"],
+        coordination_values={"obsType": "spot", "featureType": "gene activity", "featureValueType": "accessibility"},
+    )
+    dataset = vc.add_dataset(name="Spatial ATAC-RNA-seq").add_object(rna).add_object(atac)
+    # Pseudobulk ATAC profiles per RNA cluster.
+    dataset.add_object(MultivecZarrWrapper(
+        zarr_url=f"{BASE_URL}/spatial_atac_rna_mouse_brain.genomic-profiles.zarr",
+    ))
+
+    spatial = vc.add_view("spatialBeta", dataset=dataset, x=0, y=0, w=5, h=8)
+    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset, x=5, y=0, w=3, h=4)
+    obs_sets = vc.add_view("obsSets", dataset=dataset, x=5, y=4, w=3, h=4)
+    gene_list = vc.add_view("featureList", dataset=dataset, x=8, y=0, w=4, h=4)
+    gene_activity_list = vc.add_view("featureList", dataset=dataset, x=8, y=4, w=4, h=4)
+    rna_scatterplot = vc.add_view("scatterplot", dataset=dataset, x=0, y=8, w=3, h=4)
+    atac_scatterplot = vc.add_view("scatterplot", dataset=dataset, x=3, y=8, w=3, h=4)
+    vc.add_view("genomicProfiles", dataset=dataset, x=6, y=8, w=6, h=4).set_props(assembly="mm10")
+
+    vc.link_views(
+        [spatial, layer_controller, obs_sets, gene_list, gene_activity_list, rna_scatterplot, atac_scatterplot],
+        ["obsType"],
+        ["spot"],
+    )
+    vc.link_views([rna_scatterplot], ["embeddingType"], ["RNA UMAP"])
+    vc.link_views([atac_scatterplot], ["embeddingType"], ["ATAC UMAP"])
+
+    # RNA: the spot layer, gene list, and RNA UMAP share feature and color encoding scopes.
+    rna_scopes = vc.add_coordination("featureType", "featureValueType", "featureSelection", "obsColorEncoding")
+    for scope, value in zip(rna_scopes, ["gene", "expression", None, "cellSetSelection"]):
+        scope.set_value(value)
+    rna_type, rna_value_type, rna_selection, rna_encoding = rna_scopes
+    for view in [gene_list, rna_scatterplot]:
+        view.use_coordination(*rna_scopes)
+    # ATAC gene activity: gene activity list and ATAC UMAP.
+    vc.link_views(
+        [gene_activity_list, atac_scatterplot],
+        ["featureType", "featureValueType", "featureSelection", "obsColorEncoding"],
+        ["gene activity", "accessibility", None, "cellSetSelection"],
+    )
+
+    vc.link_views_by_dict([spatial, layer_controller], {
+        "imageLayer": CL([{
+            "photometricInterpretation": "RGB",
+        }]),
+    }, scope_prefix=get_initial_coordination_scope_prefix("A", "image"))
+    vc.link_views_by_dict([spatial, layer_controller], {
+        "spotLayer": CL([{
+            "obsType": "spot",
+            "featureType": rna_type,
+            "featureValueType": rna_value_type,
+            "featureSelection": rna_selection,
+            "obsColorEncoding": rna_encoding,
+        }]),
+    }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsSpots"))
+    return vc
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-o", "--output", type=str, required=True, help="Output vitessce.template.json")
+    args = parser.parse_args()
+    config = create_config().to_dict()
+    with open(args.output, "w") as f:
+        json.dump(config, f, indent=2)
+        f.write("\n")

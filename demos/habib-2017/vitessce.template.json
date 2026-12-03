@@ -2,36 +2,50 @@
   "version": "1.0.15",
   "name": "Habib et al., 2017 Nature Methods",
   "description": "Archived frozen adult human post-mortem brain tissue profiled by snRNA-seq (DroNc-seq)",
-  "datasets": [{
-    "uid": "habib-2017",
-    "name": "Habib 2017",
-    "files": [{
-      "fileType": "anndata.zarr",
-      "url": "{{ base_url }}/habib_2017_nature_methods.h5ad.zarr",
-      "coordinationValues": {
-        "obsType": "cell",
-        "featureType": "gene",
-        "featureValueType": "expression",
-        "embeddingType": "UMAP"
-      },
-      "options": {
-        "obsFeatureMatrix": {
-          "path": "layers/X_uint8"
-        },
-        "obsEmbedding": {
-          "path": "obsm/X_umap"
-        },
-        "obsSets": [{
-          "name": "Cell Type",
-          "path": "obs/CellType"
-        }]
-      }
-    }]
-  }],
-  "initStrategy": "auto",
+  "datasets": [
+    {
+      "uid": "habib-2017",
+      "name": "Habib 2017",
+      "files": [
+        {
+          "fileType": "anndata.zarr",
+          "url": "{{ base_url }}/habib_2017_nature_methods.h5ad.zarr",
+          "options": {
+            "obsEmbedding": [
+              {
+                "path": "obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "UMAP"
+              }
+            ],
+            "obsSets": [
+              {
+                "name": "Cell Type",
+                "path": "obs/CellType"
+              }
+            ],
+            "obsFeatureMatrix": {
+              "path": "layers/X_uint8"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "cell",
+            "featureType": "gene",
+            "featureValueType": "expression"
+          }
+        }
+      ]
+    }
+  ],
   "coordinationSpace": {
+    "dataset": {
+      "A": "habib-2017"
+    },
     "embeddingType": {
-      "UMAP": "UMAP"
+      "A": "UMAP"
     },
     "obsType": {
       "A": "cell"
@@ -43,81 +57,88 @@
       "A": "expression"
     },
     "featureValueColormapRange": {
-      "A": [0.0, 0.35]
+      "A": [
+        0.0,
+        0.35
+      ]
     }
   },
-  "layout": [{
+  "layout": [
+    {
       "component": "obsSets",
-      "h": 4,
-      "w": 4,
-      "x": 4,
-      "y": 0,
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A"
       },
-      "uid": "A"
+      "x": 4,
+      "y": 0,
+      "w": 4,
+      "h": 4
     },
     {
       "component": "obsSetSizes",
-      "h": 4,
-      "w": 4,
-      "x": 8,
-      "y": 0,
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A"
       },
-      "uid": "B"
+      "x": 8,
+      "y": 0,
+      "w": 4,
+      "h": 4
     },
     {
       "component": "scatterplot",
-      "h": 4,
-      "w": 4,
-      "x": 0,
-      "y": 0,
       "coordinationScopes": {
-        "embeddingType": "UMAP",
+        "dataset": "A",
+        "embeddingType": "A",
         "obsType": "A",
         "featureType": "A",
         "featureValueType": "A",
         "featureValueColormapRange": "A"
       },
-      "uid": "C"
+      "x": 0,
+      "y": 0,
+      "w": 4,
+      "h": 4
     },
     {
       "component": "heatmap",
-      "h": 4,
-      "w": 8,
-      "x": 0,
-      "y": 4,
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A",
         "featureType": "A",
         "featureValueType": "A",
         "featureValueColormapRange": "A"
       },
+      "x": 0,
+      "y": 4,
+      "w": 8,
+      "h": 4,
       "props": {
         "transpose": true
-      },
-      "uid": "D"
+      }
     },
     {
       "component": "featureList",
-      "h": 4,
-      "w": 2,
-      "x": 8,
-      "y": 4,
       "coordinationScopes": {
+        "dataset": "A",
         "featureType": "A"
       },
-      "uid": "E"
+      "x": 8,
+      "y": 4,
+      "w": 2,
+      "h": 4
     },
     {
       "component": "description",
-      "h": 4,
-      "w": 2,
+      "coordinationScopes": {
+        "dataset": "A"
+      },
       "x": 10,
       "y": 4,
-      "uid": "F"
+      "w": 2,
+      "h": 4
     }
-  ]
+  ],
+  "initStrategy": "auto"
 }

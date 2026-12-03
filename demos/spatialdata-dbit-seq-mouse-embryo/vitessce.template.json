@@ -82,15 +82,26 @@
     "spatialTargetY": {
       "A": null
     },
-    "imageLayer": {
-      "A": null,
-      "init_rna_0": "__dummy__",
-      "init_protein_0": "__dummy__"
+    "obsType": {
+      "A": "pixel",
+      "init_rna_0": "pixel",
+      "init_protein_0": "pixel"
     },
     "obsColorEncoding": {
-      "A": "geneSelection",
+      "A": "cellSetSelection",
       "B": "geneSelection",
-      "C": "cellSetSelection"
+      "C": "geneSelection"
+    },
+    "embeddingType": {
+      "A": "UMAP"
+    },
+    "featureType": {
+      "A": "gene",
+      "B": "protein"
+    },
+    "featureValueType": {
+      "A": "expression",
+      "B": "expression"
     },
     "featureSelection": {
       "A": [
@@ -100,13 +111,9 @@
         "CD326-Ep-CAM"
       ]
     },
-    "featureType": {
-      "A": "gene",
-      "B": "protein"
-    },
-    "featureValueType": {
-      "A": "expression",
-      "B": "expression"
+    "imageLayer": {
+      "init_rna_0": "__dummy__",
+      "init_protein_0": "__dummy__"
     },
     "photometricInterpretation": {
       "init_rna_0": "RGB",
@@ -125,11 +132,6 @@
     "segmentationChannel": {
       "init_rna_0": "__dummy__",
       "init_protein_0": "__dummy__"
-    },
-    "obsType": {
-      "init_rna_0": "pixel",
-      "init_protein_0": "pixel",
-      "A": "pixel"
     },
     "spatialChannelOpacity": {
       "init_rna_0": 0.8,
@@ -195,7 +197,7 @@
             "init_rna_0": "A"
           },
           "obsColorEncoding": {
-            "init_rna_0": "A"
+            "init_rna_0": "B"
           },
           "spatialChannelOpacity": {
             "init_rna_0": "init_rna_0"
@@ -241,7 +243,7 @@
             "init_protein_0": "B"
           },
           "obsColorEncoding": {
-            "init_protein_0": "B"
+            "init_protein_0": "C"
           },
           "spatialChannelOpacity": {
             "init_protein_0": "init_protein_0"
@@ -254,9 +256,6 @@
           }
         }
       }
-    },
-    "embeddingType": {
-      "A": "UMAP"
     }
   },
   "layout": [
@@ -264,16 +263,16 @@
       "component": "spatialBeta",
       "coordinationScopes": {
         "dataset": "A",
+        "spatialZoom": "A",
+        "spatialTargetX": "A",
+        "spatialTargetY": "A",
+        "obsType": "A",
         "metaCoordinationScopes": [
           "init_rna_0"
         ],
         "metaCoordinationScopesBy": [
           "init_rna_0"
-        ],
-        "spatialZoom": "A",
-        "spatialTargetX": "A",
-        "spatialTargetY": "A",
-        "obsType": "A"
+        ]
       },
       "x": 0,
       "y": 0,
@@ -287,13 +286,13 @@
       "component": "layerControllerBeta",
       "coordinationScopes": {
         "dataset": "A",
+        "obsType": "A",
         "metaCoordinationScopes": [
           "init_rna_0"
         ],
         "metaCoordinationScopesBy": [
           "init_rna_0"
-        ],
-        "obsType": "A"
+        ]
       },
       "x": 3,
       "y": 0,
@@ -307,11 +306,11 @@
       "component": "featureList",
       "coordinationScopes": {
         "dataset": "A",
+        "obsType": "A",
         "featureType": "A",
         "featureValueType": "A",
         "featureSelection": "A",
-        "obsColorEncoding": "A",
-        "obsType": "A"
+        "obsColorEncoding": "B"
       },
       "x": 3,
       "y": 3,
@@ -319,23 +318,22 @@
       "h": 3,
       "props": {
         "title": "mRNA features"
-      },
-      "coordinationScopesBy": {}
+      }
     },
     {
       "component": "spatialBeta",
       "coordinationScopes": {
         "dataset": "A",
+        "spatialZoom": "A",
+        "spatialTargetX": "A",
+        "spatialTargetY": "A",
+        "obsType": "A",
         "metaCoordinationScopes": [
           "init_protein_0"
         ],
         "metaCoordinationScopesBy": [
           "init_protein_0"
-        ],
-        "spatialZoom": "A",
-        "spatialTargetX": "A",
-        "spatialTargetY": "A",
-        "obsType": "A"
+        ]
       },
       "x": 6,
       "y": 0,
@@ -349,13 +347,13 @@
       "component": "layerControllerBeta",
       "coordinationScopes": {
         "dataset": "A",
+        "obsType": "A",
         "metaCoordinationScopes": [
           "init_protein_0"
         ],
         "metaCoordinationScopesBy": [
           "init_protein_0"
-        ],
-        "obsType": "A"
+        ]
       },
       "x": 9,
       "y": 0,
@@ -369,11 +367,11 @@
       "component": "featureList",
       "coordinationScopes": {
         "dataset": "A",
+        "obsType": "A",
         "featureType": "B",
         "featureValueType": "B",
         "featureSelection": "B",
-        "obsColorEncoding": "B",
-        "obsType": "A"
+        "obsColorEncoding": "C"
       },
       "x": 9,
       "y": 3,
@@ -381,35 +379,32 @@
       "h": 3,
       "props": {
         "title": "Protein features"
-      },
-      "coordinationScopesBy": {}
+      }
     },
     {
       "component": "obsSets",
       "coordinationScopes": {
         "dataset": "A",
-        "obsColorEncoding": "C",
-        "obsType": "A"
+        "obsType": "A",
+        "obsColorEncoding": "A"
       },
       "x": 6,
       "y": 6,
       "w": 6,
-      "h": 6,
-      "coordinationScopesBy": {}
+      "h": 6
     },
     {
       "component": "scatterplot",
       "coordinationScopes": {
         "dataset": "A",
-        "embeddingType": "A",
-        "obsColorEncoding": "C",
-        "obsType": "A"
+        "obsType": "A",
+        "obsColorEncoding": "A",
+        "embeddingType": "A"
       },
       "x": 0,
       "y": 6,
       "w": 6,
-      "h": 6,
-      "coordinationScopesBy": {}
+      "h": 6
     }
   ],
   "initStrategy": "auto"

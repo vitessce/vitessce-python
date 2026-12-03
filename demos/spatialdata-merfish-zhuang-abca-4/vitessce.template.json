@@ -14,13 +14,7 @@
             "obsFeatureMatrix": {
               "path": "tables/table/X"
             },
-            "obsSpots": {
-              "path": "shapes/cell_circles",
-              "tablePath": "tables/table",
-              "coordinateSystem": "global"
-            },
             "obsSets": {
-              "tablePath": "tables/table",
               "obsSets": [
                 {
                   "name": "Class",
@@ -42,7 +36,13 @@
                   "name": "Brain section",
                   "path": "tables/table/obs/brain_section_label"
                 }
-              ]
+              ],
+              "tablePath": "tables/table"
+            },
+            "obsSpots": {
+              "path": "shapes/cell_circles",
+              "tablePath": "tables/table",
+              "coordinateSystem": "global"
             }
           },
           "coordinationValues": {
@@ -55,6 +55,12 @@
   "coordinationSpace": {
     "dataset": {
       "A": "A"
+    },
+    "spotLayer": {
+      "init_A_obsSpots_0": "__dummy__"
+    },
+    "obsColorEncoding": {
+      "init_A_obsSpots_0": "cellSetSelection"
     },
     "metaCoordinationScopes": {
       "init_A_obsSpots_0": {
@@ -71,12 +77,6 @@
           }
         }
       }
-    },
-    "spotLayer": {
-      "init_A_obsSpots_0": "__dummy__"
-    },
-    "obsColorEncoding": {
-      "init_A_obsSpots_0": "cellSetSelection"
     },
     "obsType": {
       "A": "cell"

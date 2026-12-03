@@ -2,36 +2,50 @@
   "version": "1.0.15",
   "name": "10x Chromium PBMCs from a Healthy Donor",
   "description": "10x Genomics Chromium single-cell gene expression (3' v3.1) of ~10k PBMCs from a healthy donor. Processed with Scanpy (QC, normalization, HVG, PCA, UMAP, Leiden clustering, marker genes).",
-  "datasets": [{
-    "uid": "chromium-pbmc",
-    "name": "Chromium PBMC",
-    "files": [{
-      "fileType": "anndata.zarr",
-      "url": "{{ base_url }}/chromium_pbmc_healthy_donor.h5ad.zarr",
-      "coordinationValues": {
-        "obsType": "cell",
-        "featureType": "gene",
-        "featureValueType": "expression",
-        "embeddingType": "UMAP"
-      },
-      "options": {
-        "obsFeatureMatrix": {
-          "path": "X"
-        },
-        "obsEmbedding": {
-          "path": "obsm/X_umap"
-        },
-        "obsSets": [{
-          "name": "Leiden Cluster",
-          "path": "obs/leiden"
-        }]
-      }
-    }]
-  }],
-  "initStrategy": "auto",
+  "datasets": [
+    {
+      "uid": "chromium-pbmc",
+      "name": "Chromium PBMC",
+      "files": [
+        {
+          "fileType": "anndata.zarr",
+          "url": "{{ base_url }}/chromium_pbmc_healthy_donor.h5ad.zarr",
+          "options": {
+            "obsEmbedding": [
+              {
+                "path": "obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "UMAP"
+              }
+            ],
+            "obsSets": [
+              {
+                "name": "Leiden Cluster",
+                "path": "obs/leiden"
+              }
+            ],
+            "obsFeatureMatrix": {
+              "path": "X"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "cell",
+            "featureType": "gene",
+            "featureValueType": "expression"
+          }
+        }
+      ]
+    }
+  ],
   "coordinationSpace": {
+    "dataset": {
+      "A": "chromium-pbmc"
+    },
     "embeddingType": {
-      "UMAP": "UMAP"
+      "A": "UMAP"
     },
     "obsType": {
       "A": "cell"
@@ -46,66 +60,90 @@
   "layout": [
     {
       "component": "scatterplot",
-      "h": 6, "w": 5, "x": 0, "y": 0,
       "coordinationScopes": {
-        "embeddingType": "UMAP",
+        "dataset": "A",
+        "embeddingType": "A",
         "obsType": "A",
         "featureType": "A",
         "featureValueType": "A"
       },
-      "uid": "A"
+      "x": 0,
+      "y": 0,
+      "w": 5,
+      "h": 6
     },
     {
       "component": "obsSets",
-      "h": 3, "w": 3, "x": 5, "y": 0,
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A"
       },
-      "uid": "B"
+      "x": 5,
+      "y": 0,
+      "w": 3,
+      "h": 3
     },
     {
       "component": "obsSetSizes",
-      "h": 3, "w": 4, "x": 8, "y": 0,
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A"
       },
-      "uid": "C"
+      "x": 8,
+      "y": 0,
+      "w": 4,
+      "h": 3
     },
     {
       "component": "featureList",
-      "h": 3, "w": 3, "x": 5, "y": 3,
       "coordinationScopes": {
+        "dataset": "A",
         "featureType": "A"
       },
-      "uid": "D"
+      "x": 5,
+      "y": 3,
+      "w": 3,
+      "h": 3
     },
     {
       "component": "obsSetFeatureValueDistribution",
-      "h": 3, "w": 4, "x": 8, "y": 3,
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A",
         "featureType": "A",
         "featureValueType": "A"
       },
-      "uid": "E"
+      "x": 8,
+      "y": 3,
+      "w": 4,
+      "h": 3
     },
     {
       "component": "heatmap",
-      "h": 4, "w": 9, "x": 0, "y": 6,
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A",
         "featureType": "A",
         "featureValueType": "A"
       },
+      "x": 0,
+      "y": 6,
+      "w": 9,
+      "h": 4,
       "props": {
         "transpose": true
-      },
-      "uid": "F"
+      }
     },
     {
       "component": "description",
-      "h": 4, "w": 3, "x": 9, "y": 6,
-      "uid": "G"
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 9,
+      "y": 6,
+      "w": 3,
+      "h": 4
     }
-  ]
+  ],
+  "initStrategy": "auto"
 }

@@ -58,7 +58,8 @@ Then,
 - Specify the output filenames in the `output` list in `./{new_demo_dir}/config.yml`
 - Fill in the Snakefile in `./{new_demo_dir}/Snakefile`
 - Write the processing script(s) in `./{new_demo_dir}/src/`, declaring their dependencies in the PEP 723 `# /// script` block, and call them from rules via `uv run --script {params.script}`
-- Write a test Vitessce configuration in `./{new_demo_dir}/vitessce.template.json`
+- Write a `./{new_demo_dir}/README.md` describing the data source (with citations/links) and the dataset's data sharing policy
+- Build the Vitessce configuration in `./{new_demo_dir}/src/vitessce_config.py` using the `VitessceConfig` and wrapper class (e.g., `AnnDataWrapper`, `SpatialDataWrapper`) APIs. The demo Snakefile's `vitessce_config` rule runs it to generate `vitessce.template.json` (see below). Do not write `vitessce.template.json` by hand.
 - Test the demo by running the Vitessce frontend locally and navigating to `http://localhost:3000/?url=http://localhost:8000/{new_demo_dir}/vitessce.json`
 
 See existing demo Snakefiles and scripts for examples.
@@ -70,17 +71,26 @@ Note that the name of `new_demo_dir` should match the intended key in `https://g
 
 ### Render all Vitessce config templates
 
-To use the same configuration for both development (with localhost file URLs) and production/testing (with AWS/GCP file URLs), we write them as Jinja2 templates in the `vitessce.template.json` files where `{{ base_url }}` and `{{ base_url_gcp }}` are replaced at template render time.
+To use the same configuration for both development (with localhost file URLs) and production/testing (with AWS/GCP file URLs), each demo's configuration is a Jinja2 template, `vitessce.template.json`, where `{{ base_url }}` and `{{ base_url_gcp }}` are replaced at template render time.
 
-We can render the template to `vitessce.local.json` and `vitessce.remote.json` using the following commands:
+The template is not written by hand. Each demo's `src/vitessce_config.py` builds it with the `VitessceConfig` and wrapper class APIs, passing file URLs such as `sdata_url="{{ base_url }}/my.spatialdata.zarr"` to the wrappers (use `{{ base_url_gcp }}` for `.ome.zarr` outputs, which are uploaded to GCS). Each demo Snakefile has a `vitessce_config` rule that runs this script to write `vitessce.template.json`, and the demo's `all` rule depends on it. See `./spatialdata-xenium-rep1/src/vitessce_config.py` for an example.
+
+We can generate every template (via each demo's `vitessce_config` rule) and render it to `vitessce.local.json` and `vitessce.remote.json` using the following command:
 
 ```sh
 uv run snakemake fill_templates -j 1
 ```
 
-Be sure to re-run after making changes to `vitessce.template.json`.
+Templates are regenerated automatically when `src/vitessce_config.py` changes.
 
-#### Render an individual template
+#### Generate and render an individual template
+
+Template (from within the demo directory):
+
+```sh
+cd habib-2017
+uv run snakemake -j 1 vitessce.template.json
+```
 
 Local:
 

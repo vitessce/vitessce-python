@@ -29,7 +29,8 @@ PYXA_RAW_DIR = RAW_DIR / "pyxa_small"
 
 rule all:
     input:
-        [ (PROCESSED_DIR / f) for f in OUTPUTS ]
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
 
 # Read the Pyxa output files into a SpatialData object (3D image, 3D transcripts,
 # 2D cell footprints and per-z-plane cell polygons, and the cell x gene table),
@@ -59,4 +60,18 @@ rule download_data:
     shell:
         '''
         curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    shell:
+        '''
+        uv run --script {input} -o {output}
         '''

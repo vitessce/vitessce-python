@@ -2,47 +2,59 @@
   "version": "1.0.15",
   "name": "Marshall et al., 2022 iScience",
   "description": "Spatial transcriptomics (Slide-seqV2) in the healthy human kidney (Puck_200903_13)",
-  "datasets": [{
-    "uid": "marshall_2022",
-    "name": "marshall_2022",
-    "files": [{
-      "fileType": "anndata.zarr",
-      "url": "{{ base_url }}/marshall_2022_iscience.h5ad.zarr",
-      "coordinationValues": {
-        "obsType": "bead",
-        "featureType": "gene",
-        "featureValueType": "expression",
-        "embeddingType": "UMAP"
-      },
-      "options": {
-        "obsFeatureMatrix": {
-          "path": "X"
-        },
-        "obsEmbedding": {
-          "path": "obsm/X_umap"
-        },
-        "obsLocations": {
-          "path": "obsm/X_spatial"
-        },
-        "obsSegmentations": {
-          "path": "obsm/X_segmentations"
-        },
-        "obsSets": [
-          {
-            "name": "Bead Type",
-            "path": "obs/cell_type"
+  "datasets": [
+    {
+      "uid": "marshall_2022",
+      "name": "marshall_2022",
+      "files": [
+        {
+          "fileType": "anndata.zarr",
+          "url": "{{ base_url }}/marshall_2022_iscience.h5ad.zarr",
+          "options": {
+            "obsLocations": {
+              "path": "obsm/X_spatial"
+            },
+            "obsSegmentations": {
+              "path": "obsm/X_segmentations"
+            },
+            "obsEmbedding": [
+              {
+                "path": "obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "UMAP"
+              }
+            ],
+            "obsSets": [
+              {
+                "name": "Bead Type",
+                "path": "obs/cell_type"
+              }
+            ],
+            "obsFeatureMatrix": {
+              "path": "X"
+            },
+            "featureLabels": {
+              "path": "var/feature_name"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "bead",
+            "featureType": "gene",
+            "featureValueType": "expression"
           }
-        ],
-        "featureLabels": {
-          "path": "var/feature_name"
         }
-      }
-    }]
-  }],
-  "initStrategy": "auto",
+      ]
+    }
+  ],
   "coordinationSpace": {
+    "dataset": {
+      "A": "marshall_2022"
+    },
     "embeddingType": {
-      "UMAP": "UMAP"
+      "A": "UMAP"
     },
     "obsType": {
       "A": "bead"
@@ -54,99 +66,109 @@
       "A": "expression"
     },
     "featureValueColormapRange": {
-      "A": [0.0, 0.1]
+      "A": [
+        0.0,
+        0.1
+      ]
     },
     "spatialSegmentationLayer": {
       "A": {
-        "opacity": 1, "radius": 50, "visible": true, "stroked": false
+        "opacity": 1,
+        "radius": 50,
+        "visible": true,
+        "stroked": false
       }
     }
   },
-  "layout": [{
+  "layout": [
+    {
       "component": "obsSets",
-      "h": 4,
-      "w": 4,
-      "x": 4,
-      "y": 0,
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A"
       },
-      "uid": "A"
+      "x": 4,
+      "y": 0,
+      "w": 4,
+      "h": 4
     },
     {
       "component": "obsSetSizes",
-      "h": 4,
-      "w": 4,
-      "x": 8,
-      "y": 0,
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A"
       },
-      "uid": "B"
+      "x": 8,
+      "y": 0,
+      "w": 4,
+      "h": 4
     },
     {
       "component": "scatterplot",
-      "h": 4,
-      "w": 4,
-      "x": 0,
-      "y": 0,
       "coordinationScopes": {
-        "embeddingType": "UMAP",
+        "dataset": "A",
+        "embeddingType": "A",
         "obsType": "A",
         "featureType": "A",
         "featureValueType": "A",
         "featureValueColormapRange": "A"
       },
-      "uid": "C"
+      "x": 0,
+      "y": 0,
+      "w": 4,
+      "h": 4
     },
     {
       "component": "spatial",
-      "h": 4,
-      "w": 4,
-      "x": 0,
-      "y": 4,
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A",
         "featureType": "A",
         "featureValueType": "A",
-        "spatialSegmentationLayer": "A",
-        "featureValueColormapRange": "A"
+        "featureValueColormapRange": "A",
+        "spatialSegmentationLayer": "A"
       },
-      "uid": "E"
+      "x": 0,
+      "y": 4,
+      "w": 4,
+      "h": 4
     },
     {
       "component": "layerController",
-      "h": 4,
-      "w": 4,
-      "x": 4,
-      "y": 4,
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A",
         "featureType": "A",
         "featureValueType": "A",
         "spatialSegmentationLayer": "A"
       },
-      "uid": "F"
+      "x": 4,
+      "y": 4,
+      "w": 4,
+      "h": 4
     },
     {
       "component": "featureList",
-      "h": 4,
-      "w": 2,
-      "x": 8,
-      "y": 4,
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A",
         "featureType": "A"
       },
-      "uid": "G"
+      "x": 8,
+      "y": 4,
+      "w": 2,
+      "h": 4
     },
     {
       "component": "description",
-      "h": 4,
-      "w": 2,
+      "coordinationScopes": {
+        "dataset": "A"
+      },
       "x": 10,
       "y": 4,
-      "uid": "H"
+      "w": 2,
+      "h": 4
     }
-  ]
+  ],
+  "initStrategy": "auto"
 }

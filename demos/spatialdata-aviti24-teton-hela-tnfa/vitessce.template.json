@@ -14,13 +14,7 @@
             "obsFeatureMatrix": {
               "path": "tables/counts/X"
             },
-            "obsSpots": {
-              "path": "shapes/cells",
-              "tablePath": "tables/counts",
-              "coordinateSystem": "global"
-            },
             "obsSets": {
-              "tablePath": "tables/counts",
               "obsSets": [
                 {
                   "name": "Leiden clusters",
@@ -38,12 +32,21 @@
                   "name": "Well label",
                   "path": "tables/counts/obs/well_label"
                 }
-              ]
+              ],
+              "tablePath": "tables/counts"
+            },
+            "obsSpots": {
+              "path": "shapes/cells",
+              "tablePath": "tables/counts",
+              "coordinateSystem": "global"
             },
             "obsEmbedding": [
               {
                 "path": "tables/counts/obsm/X_umap",
-                "dims": [0, 1],
+                "dims": [
+                  0,
+                  1
+                ],
                 "embeddingType": "UMAP"
               }
             ]
@@ -66,11 +69,11 @@
     "featureType": {
       "A": "target"
     },
-    "embeddingType": {
-      "A": "UMAP"
-    },
     "obsColorEncoding": {
       "A": "cellSetSelection"
+    },
+    "embeddingType": {
+      "A": "UMAP"
     },
     "spotLayer": {
       "init_A_obsSpots_0": "__dummy__"
@@ -165,9 +168,9 @@
       "component": "scatterplot",
       "coordinationScopes": {
         "dataset": "A",
+        "embeddingType": "A",
         "obsType": "A",
         "featureType": "A",
-        "embeddingType": "A",
         "obsColorEncoding": "A"
       },
       "x": 9,

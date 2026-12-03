@@ -153,27 +153,25 @@
       "component": "featureList",
       "coordinationScopes": {
         "dataset": "A",
-        "obsType": "A",
-        "obsColorEncoding": "A"
+        "obsColorEncoding": "A",
+        "obsType": "A"
       },
       "x": 6,
       "y": 3,
       "w": 6,
-      "h": 3,
-      "coordinationScopesBy": {}
+      "h": 3
     },
     {
       "component": "obsSets",
       "coordinationScopes": {
         "dataset": "A",
-        "obsType": "A",
-        "obsColorEncoding": "A"
+        "obsColorEncoding": "A",
+        "obsType": "A"
       },
       "x": 6,
       "y": 6,
       "w": 6,
-      "h": 6,
-      "coordinationScopesBy": {}
+      "h": 6
     }
   ],
   "initStrategy": "auto"

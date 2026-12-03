@@ -14,6 +14,15 @@
             "obsFeatureMatrix": {
               "path": "tables/msi_peaks/X"
             },
+            "obsSets": {
+              "obsSets": [
+                {
+                  "name": "K-means clusters",
+                  "path": "tables/msi_peaks/obs/kmeans"
+                }
+              ],
+              "tablePath": "tables/msi_peaks"
+            },
             "image": {
               "path": "images/background_image",
               "coordinateSystem": "global"
@@ -22,15 +31,6 @@
               "path": "labels/pixel_labels",
               "tablePath": "tables/msi_peaks",
               "coordinateSystem": "global"
-            },
-            "obsSets": {
-              "tablePath": "tables/msi_peaks",
-              "obsSets": [
-                {
-                  "name": "K-means clusters",
-                  "path": "tables/msi_peaks/obs/kmeans"
-                }
-              ]
             }
           },
           "coordinationValues": {
@@ -55,20 +55,11 @@
     "featureValueType": {
       "A": "intensity"
     },
-    "imageLayer": {
-      "init_A_image_0": "__dummy__"
-    },
-    "segmentationLayer": {
-      "init_A_obsSegmentations_0": "__dummy__"
-    },
-    "segmentationChannel": {
-      "init_A_obsSegmentations_0": "__dummy__"
-    },
-    "spatialChannelOpacity": {
-      "init_A_obsSegmentations_0": 0.75
-    },
     "obsColorEncoding": {
       "A": "cellSetSelection"
+    },
+    "imageLayer": {
+      "init_A_image_0": "__dummy__"
     },
     "metaCoordinationScopes": {
       "init_A_image_0": {
@@ -110,6 +101,15 @@
           }
         }
       }
+    },
+    "segmentationLayer": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "segmentationChannel": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "spatialChannelOpacity": {
+      "init_A_obsSegmentations_0": 0.75
     }
   },
   "layout": [
@@ -117,6 +117,9 @@
       "component": "spatialBeta",
       "coordinationScopes": {
         "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A",
         "metaCoordinationScopes": [
           "init_A_image_0",
           "init_A_obsSegmentations_0"
@@ -124,10 +127,7 @@
         "metaCoordinationScopesBy": [
           "init_A_image_0",
           "init_A_obsSegmentations_0"
-        ],
-        "obsType": "A",
-        "featureType": "A",
-        "featureValueType": "A"
+        ]
       },
       "x": 0,
       "y": 0,
@@ -138,6 +138,9 @@
       "component": "layerControllerBeta",
       "coordinationScopes": {
         "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A",
         "metaCoordinationScopes": [
           "init_A_image_0",
           "init_A_obsSegmentations_0"
@@ -145,10 +148,7 @@
         "metaCoordinationScopesBy": [
           "init_A_image_0",
           "init_A_obsSegmentations_0"
-        ],
-        "obsType": "A",
-        "featureType": "A",
-        "featureValueType": "A"
+        ]
       },
       "x": 8,
       "y": 0,

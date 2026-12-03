@@ -1,0 +1,88 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#   "vitessce[all]",
+# ]
+#
+# [tool.uv.sources]
+# # Use the local (repository) version of vitessce.
+# vitessce = { path = "../../..", editable = true }
+# ///
+"""Build the Vitessce configuration template for this demo.
+
+Writes vitessce.template.json, in which file URLs contain the `{{ base_url }}`
+Jinja2 placeholder that ../../fill_template.py later replaces.
+"""
+import argparse
+import json
+
+from vitessce import VitessceConfig, AnnDataWrapper, MultivecZarrWrapper
+
+BASE_URL = "{{ base_url }}"
+MUDATA_URL = f"{BASE_URL}/pbmc_multiome_10x.h5mu.zarr"
+
+
+def create_config():
+    vc = VitessceConfig(
+        schema_version="1.0.18",
+        name="10x Multiome PBMC (granulocytes removed, 10k)",
+        description=(
+            "10x Genomics Single Cell Multiome ATAC + Gene Expression of human PBMCs (Cell Ranger ARC 2.0.0); "
+            "RNA expression, ATAC gene activity, and pseudobulk ATAC profiles per cell type"
+        ),
+    )
+    dataset = vc.add_dataset(name="10x Multiome")
+    # Each MuData modality is an AnnData object within the MuData-Zarr store.
+    dataset.add_object(AnnDataWrapper(
+        adata_url=f"{MUDATA_URL}/mod/rna",
+        obs_embedding_paths=["obsm/X_umap"],
+        obs_embedding_names=["RNA UMAP"],
+        obs_set_paths=["obs/cell_type", "obs/leiden", "obs/leiden_atac"],
+        obs_set_names=["Cell Type", "RNA Leiden", "ATAC Leiden"],
+        obs_feature_matrix_path="X",
+        coordination_values={"obsType": "cell", "featureType": "gene", "featureValueType": "expression"},
+    ))
+    dataset.add_object(AnnDataWrapper(
+        adata_url=f"{MUDATA_URL}/mod/atac",
+        obs_embedding_paths=["obsm/X_umap"],
+        obs_embedding_names=["ATAC UMAP"],
+        obs_feature_matrix_path="X",
+        coordination_values={"obsType": "cell", "featureType": "gene activity", "featureValueType": "accessibility"},
+    ))
+    # Pseudobulk ATAC profiles per cell type.
+    dataset.add_object(MultivecZarrWrapper(
+        zarr_url=f"{BASE_URL}/pbmc_multiome_10x.genomic-profiles.zarr",
+    ))
+
+    rna_scatterplot = vc.add_view("scatterplot", dataset=dataset, x=0, y=0, w=6, h=4)
+    atac_scatterplot = vc.add_view("scatterplot", dataset=dataset, x=6, y=0, w=6, h=4)
+    obs_sets = vc.add_view("obsSets", dataset=dataset, x=0, y=4, w=4, h=4)
+    gene_list = vc.add_view("featureList", dataset=dataset, x=4, y=4, w=4, h=4)
+    gene_activity_list = vc.add_view("featureList", dataset=dataset, x=8, y=4, w=4, h=4)
+    vc.add_view("genomicProfiles", dataset=dataset, x=0, y=8, w=8, h=4).set_props(assembly="hg38")
+    obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset, x=8, y=8, w=4, h=4)
+
+    vc.link_views([rna_scatterplot, atac_scatterplot, obs_sets, gene_list, gene_activity_list, obs_set_sizes], ["obsType"], ["cell"])
+    vc.link_views(
+        [rna_scatterplot, gene_list],
+        ["featureType", "featureValueType", "featureSelection", "obsColorEncoding"],
+        ["gene", "expression", None, "cellSetSelection"],
+    )
+    vc.link_views(
+        [atac_scatterplot, gene_activity_list],
+        ["featureType", "featureValueType", "featureSelection", "obsColorEncoding"],
+        ["gene activity", "accessibility", None, "cellSetSelection"],
+    )
+    vc.link_views([rna_scatterplot], ["embeddingType"], ["RNA UMAP"])
+    vc.link_views([atac_scatterplot], ["embeddingType"], ["ATAC UMAP"])
+    return vc
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-o", "--output", type=str, required=True, help="Output vitessce.template.json")
+    args = parser.parse_args()
+    config = create_config().to_dict()
+    with open(args.output, "w") as f:
+        json.dump(config, f, indent=2)
+        f.write("\n")

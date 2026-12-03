@@ -1,0 +1,125 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#   "vitessce[all]",
+# ]
+#
+# [tool.uv.sources]
+# # Use the local (repository) version of vitessce.
+# vitessce = { path = "../../..", editable = true }
+# ///
+"""Build the Vitessce configuration template for this demo.
+
+Writes vitessce.template.json, in which file URLs contain the `{{ base_url }}`
+Jinja2 placeholder that ../../fill_template.py later replaces.
+"""
+import argparse
+import json
+
+from vitessce import (
+    VitessceConfig,
+    SpatialDataWrapper,
+    CoordinationLevel as CL,
+)
+
+BASE_URL = "{{ base_url }}"
+SDATA_URL = f"{BASE_URL}/spatial_cut_and_tag_rna_mouse_brain_h3k27me3.spatialdata.zarr"
+
+
+def create_config():
+    vc = VitessceConfig(
+        schema_version="1.0.18",
+        name="Spatial CUT&Tag-RNA-seq mouse brain, H3K27me3 (Zhang et al. 2023)",
+        description=(
+            "H3K27me3 CUT&Tag gene scores and RNA co-profiled in 20 um pixels of P22 mouse brain "
+            "(GEO GSE205055, samples GSM6704978 and GSM6753044)"
+        ),
+    )
+    # Both tables annotate the same `pixels` shapes element.
+    rna = SpatialDataWrapper(
+        sdata_url=SDATA_URL,
+        image_path="images/tissue_image",
+        table_path="tables/rna",
+        region="pixels",
+        obs_feature_matrix_path="tables/rna/X",
+        obs_segmentations_path="shapes/pixels",
+        obs_set_paths=["tables/rna/obs/rna_leiden", "tables/rna/obs/cut_and_tag_leiden"],
+        obs_set_names=["Leiden (RNA)", "Leiden (H3K27me3)"],
+        obs_embedding_paths=["tables/rna/obsm/X_umap_rna", "tables/rna/obsm/X_umap_cut_and_tag"],
+        obs_embedding_names=["UMAP (RNA)", "UMAP (H3K27me3)"],
+        coordinate_system="global",
+        coordination_values={"obsType": "pixel", "featureType": "gene", "featureValueType": "expression"},
+    )
+    cut_and_tag = SpatialDataWrapper(
+        sdata_url=SDATA_URL,
+        table_path="tables/cut_and_tag",
+        region="pixels",
+        obs_feature_matrix_path="tables/cut_and_tag/X",
+        coordination_values={"obsType": "pixel", "featureType": "geneScore", "featureValueType": "score"},
+    )
+    dataset = vc.add_dataset(name="Spatial CUT&Tag-RNA-seq mouse brain, H3K27me3 (Zhang et al. 2023)").add_object(rna).add_object(cut_and_tag)
+
+    rna_spatial = vc.add_view("spatialBeta", dataset=dataset, x=0, y=0, w=3, h=6).set_props(title="Spatial (RNA)")
+    rna_layers = vc.add_view("layerControllerBeta", dataset=dataset, x=3, y=0, w=3, h=3).set_props(title="Layers (RNA)")
+    rna_features = vc.add_view("featureList", dataset=dataset, x=3, y=3, w=3, h=3).set_props(title="RNA features")
+    ct_spatial = vc.add_view("spatialBeta", dataset=dataset, x=6, y=0, w=3, h=6).set_props(title="Spatial (H3K27me3 gene score)")
+    ct_layers = vc.add_view("layerControllerBeta", dataset=dataset, x=9, y=0, w=3, h=3).set_props(title="Layers (H3K27me3 gene score)")
+    ct_features = vc.add_view("featureList", dataset=dataset, x=9, y=3, w=3, h=3).set_props(title="H3K27me3 gene score features")
+    obs_sets = vc.add_view("obsSets", dataset=dataset, x=8, y=6, w=4, h=6)
+    rna_scatterplot = vc.add_view("scatterplot", dataset=dataset, x=0, y=6, w=4, h=6)
+    ct_scatterplot = vc.add_view("scatterplot", dataset=dataset, x=4, y=6, w=4, h=6)
+
+    # The two spatial views share zoom and target.
+    vc.link_views([rna_spatial, ct_spatial], ["spatialZoom", "spatialTargetX", "spatialTargetY"], [None, None, None])
+    vc.link_views(
+        [rna_spatial, rna_layers, rna_features, ct_spatial, ct_layers, ct_features, obs_sets, rna_scatterplot, ct_scatterplot],
+        ["obsType"],
+        ["pixel"],
+    )
+    vc.link_views([obs_sets, rna_scatterplot, ct_scatterplot], ["obsColorEncoding"], ["cellSetSelection"])
+    vc.link_views([rna_scatterplot], ["embeddingType"], ["UMAP (RNA)"])
+    vc.link_views([ct_scatterplot], ["embeddingType"], ["UMAP (H3K27me3)"])
+
+    # Each spatial view shows the tissue image and the pixels colored by one modality.
+    for modality, spatial, layers, features, feature_type, feature_value_type, feature in [
+        ("rna", rna_spatial, rna_layers, rna_features, "gene", "expression", "Mbp"),
+        ("cut_and_tag", ct_spatial, ct_layers, ct_features, "geneScore", "score", "Hoxa9"),
+    ]:
+        f_type, f_value_type, f_selection, color_encoding = vc.add_coordination(
+            "featureType", "featureValueType", "featureSelection", "obsColorEncoding",
+        )
+        f_type.set_value(feature_type)
+        f_value_type.set_value(feature_value_type)
+        f_selection.set_value([feature])
+        color_encoding.set_value("geneSelection")
+        features.use_coordination(f_type, f_value_type, f_selection, color_encoding)
+        vc.link_views_by_dict([spatial, layers], {
+            "imageLayer": CL([{
+                "photometricInterpretation": "RGB",
+                "spatialLayerOpacity": 1.0,
+            }]),
+            "segmentationLayer": CL([{
+                "spatialLayerOpacity": 1.0,
+                "segmentationChannel": CL([{
+                    "obsType": "pixel",
+                    "featureType": f_type,
+                    "featureValueType": f_value_type,
+                    "featureSelection": f_selection,
+                    "obsColorEncoding": color_encoding,
+                    "spatialChannelOpacity": 0.8,
+                    "spatialSegmentationFilled": True,
+                    "spatialChannelVisible": True,
+                }]),
+            }]),
+        }, scope_prefix=f"init_{modality}_")
+    return vc
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-o", "--output", type=str, required=True, help="Output vitessce.template.json")
+    args = parser.parse_args()
+    config = create_config().to_dict()
+    with open(args.output, "w") as f:
+        json.dump(config, f, indent=2)
+        f.write("\n")

@@ -9,7 +9,8 @@ OUTPUTS = load_demo_outputs(DEMO_DIR)
 # Rules
 rule all:
     input:
-        [ (PROCESSED_DIR / f) for f in OUTPUTS ]
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
         #(PROCESSED_DIR / "human_lymph_node_10x_visium.ome.zarr"),
 
 # Convert the raw AnnData .h5ad file to a processed AnnData .zarr store.
@@ -26,3 +27,16 @@ rule create_zarr:
             -oi {output.img}
         '''
 
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

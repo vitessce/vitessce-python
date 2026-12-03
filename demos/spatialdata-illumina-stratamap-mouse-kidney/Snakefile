@@ -27,7 +27,8 @@ SAMPLE_ID = "mouse_kidney"
 
 rule all:
     input:
-        [ (PROCESSED_DIR / f) for f in OUTPUTS ]
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
 
 rule convert_to_spatialdata:
     input:
@@ -53,4 +54,18 @@ rule manual_download:
         echo "The Illumina StrataMap demo data requires a manual download (registration form) from {params.page_url}." >&2
         echo "Place the DRAGEN StrataMap results folder for the sample at {output} (see the comments in this Snakefile)." >&2
         exit 1
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    shell:
+        '''
+        uv run --script {input} -o {output}
         '''

@@ -1,0 +1,120 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#   "vitessce[all]",
+# ]
+#
+# [tool.uv.sources]
+# # Use the local (repository) version of vitessce.
+# vitessce = { path = "../../..", editable = true }
+# ///
+"""Build the Vitessce configuration template for this demo.
+
+Writes vitessce.template.json, in which file URLs contain the `{{ base_url }}`
+Jinja2 placeholder that ../../fill_template.py later replaces.
+"""
+import argparse
+import json
+
+from vitessce import (
+    VitessceConfig,
+    SpatialDataWrapper,
+    CoordinationLevel as CL,
+)
+
+BASE_URL = "{{ base_url }}"
+SDATA_URL = f"{BASE_URL}/dbit_seq_mouse_embryo_e10.spatialdata.zarr"
+
+
+def create_config():
+    vc = VitessceConfig(
+        schema_version="1.0.18",
+        name="DBiT-seq E10 mouse embryo (Liu et al. 2020)",
+        description="DBiT-seq 50 um pixels with co-profiled mRNA and protein (GEO GSE137986, samples GSM4189613 and GSM4202307)",
+    )
+    # Both tables annotate the same `pixels` shapes element.
+    rna = SpatialDataWrapper(
+        sdata_url=SDATA_URL,
+        image_path="images/tissue_image",
+        table_path="tables/rna",
+        region="pixels",
+        obs_feature_matrix_path="tables/rna/X",
+        obs_segmentations_path="shapes/pixels",
+        obs_set_paths=["tables/rna/obs/leiden"],
+        obs_set_names=["Leiden (RNA)"],
+        obs_embedding_paths=["tables/rna/obsm/X_umap"],
+        obs_embedding_names=["UMAP"],
+        coordinate_system="global",
+        coordination_values={"obsType": "pixel", "featureType": "gene", "featureValueType": "expression"},
+    )
+    protein = SpatialDataWrapper(
+        sdata_url=SDATA_URL,
+        table_path="tables/protein",
+        region="pixels",
+        obs_feature_matrix_path="tables/protein/X",
+        coordination_values={"obsType": "pixel", "featureType": "protein", "featureValueType": "expression"},
+    )
+    dataset = vc.add_dataset(name="DBiT-seq E10 mouse embryo (Liu et al. 2020)").add_object(rna).add_object(protein)
+
+    rna_spatial = vc.add_view("spatialBeta", dataset=dataset, x=0, y=0, w=3, h=6).set_props(title="Spatial (mRNA)")
+    rna_layers = vc.add_view("layerControllerBeta", dataset=dataset, x=3, y=0, w=3, h=3).set_props(title="Layers (mRNA)")
+    rna_features = vc.add_view("featureList", dataset=dataset, x=3, y=3, w=3, h=3).set_props(title="mRNA features")
+    protein_spatial = vc.add_view("spatialBeta", dataset=dataset, x=6, y=0, w=3, h=6).set_props(title="Spatial (Protein)")
+    protein_layers = vc.add_view("layerControllerBeta", dataset=dataset, x=9, y=0, w=3, h=3).set_props(title="Layers (Protein)")
+    protein_features = vc.add_view("featureList", dataset=dataset, x=9, y=3, w=3, h=3).set_props(title="Protein features")
+    obs_sets = vc.add_view("obsSets", dataset=dataset, x=6, y=6, w=6, h=6)
+    scatterplot = vc.add_view("scatterplot", dataset=dataset, x=0, y=6, w=6, h=6)
+
+    # The two spatial views share zoom and target.
+    vc.link_views([rna_spatial, protein_spatial], ["spatialZoom", "spatialTargetX", "spatialTargetY"], [None, None, None])
+    vc.link_views(
+        [rna_spatial, rna_layers, rna_features, protein_spatial, protein_layers, protein_features, obs_sets, scatterplot],
+        ["obsType"],
+        ["pixel"],
+    )
+    vc.link_views([obs_sets, scatterplot], ["obsColorEncoding"], ["cellSetSelection"])
+    vc.link_views([scatterplot], ["embeddingType"], ["UMAP"])
+
+    # Each spatial view shows the tissue image and the pixels colored by one modality.
+    for modality, spatial, layers, features, feature_type, feature in [
+        ("rna", rna_spatial, rna_layers, rna_features, "gene", "Hbb-y"),
+        ("protein", protein_spatial, protein_layers, protein_features, "protein", "CD326-Ep-CAM"),
+    ]:
+        f_type, f_value_type, f_selection, color_encoding = vc.add_coordination(
+            "featureType", "featureValueType", "featureSelection", "obsColorEncoding",
+        )
+        f_type.set_value(feature_type)
+        f_value_type.set_value("expression")
+        f_selection.set_value([feature])
+        color_encoding.set_value("geneSelection")
+        features.use_coordination(f_type, f_value_type, f_selection, color_encoding)
+        vc.link_views_by_dict([spatial, layers], {
+            "imageLayer": CL([{
+                "photometricInterpretation": "RGB",
+                "spatialLayerOpacity": 1.0,
+            }]),
+            "segmentationLayer": CL([{
+                "spatialLayerOpacity": 1.0,
+                "segmentationChannel": CL([{
+                    "obsType": "pixel",
+                    "featureType": f_type,
+                    "featureValueType": f_value_type,
+                    "featureSelection": f_selection,
+                    "obsColorEncoding": color_encoding,
+                    "spatialChannelOpacity": 0.8,
+                    "spatialSegmentationFilled": True,
+                    "spatialChannelVisible": True,
+                }]),
+            }]),
+        }, scope_prefix=f"init_{modality}_")
+    return vc
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-o", "--output", type=str, required=True, help="Output vitessce.template.json")
+    args = parser.parse_args()
+    config = create_config().to_dict()
+    with open(args.output, "w") as f:
+        json.dump(config, f, indent=2)
+        f.write("\n")

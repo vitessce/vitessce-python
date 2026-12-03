@@ -94,15 +94,27 @@
     "spatialTargetY": {
       "A": null
     },
-    "imageLayer": {
-      "A": null,
-      "init_rna_0": "__dummy__",
-      "init_cut_and_tag_0": "__dummy__"
+    "obsType": {
+      "A": "pixel",
+      "init_rna_0": "pixel",
+      "init_cut_and_tag_0": "pixel"
     },
     "obsColorEncoding": {
-      "A": "geneSelection",
+      "A": "cellSetSelection",
       "B": "geneSelection",
-      "C": "cellSetSelection"
+      "C": "geneSelection"
+    },
+    "embeddingType": {
+      "A": "UMAP (RNA)",
+      "B": "UMAP (H3K27me3)"
+    },
+    "featureType": {
+      "A": "gene",
+      "B": "geneScore"
+    },
+    "featureValueType": {
+      "A": "expression",
+      "B": "score"
     },
     "featureSelection": {
       "A": [
@@ -112,13 +124,9 @@
         "Hoxa9"
       ]
     },
-    "featureType": {
-      "A": "gene",
-      "B": "geneScore"
-    },
-    "featureValueType": {
-      "A": "expression",
-      "B": "score"
+    "imageLayer": {
+      "init_rna_0": "__dummy__",
+      "init_cut_and_tag_0": "__dummy__"
     },
     "photometricInterpretation": {
       "init_rna_0": "RGB",
@@ -137,11 +145,6 @@
     "segmentationChannel": {
       "init_rna_0": "__dummy__",
       "init_cut_and_tag_0": "__dummy__"
-    },
-    "obsType": {
-      "init_rna_0": "pixel",
-      "init_cut_and_tag_0": "pixel",
-      "A": "pixel"
     },
     "spatialChannelOpacity": {
       "init_rna_0": 0.8,
@@ -207,7 +210,7 @@
             "init_rna_0": "A"
           },
           "obsColorEncoding": {
-            "init_rna_0": "A"
+            "init_rna_0": "B"
           },
           "spatialChannelOpacity": {
             "init_rna_0": "init_rna_0"
@@ -253,7 +256,7 @@
             "init_cut_and_tag_0": "B"
           },
           "obsColorEncoding": {
-            "init_cut_and_tag_0": "B"
+            "init_cut_and_tag_0": "C"
           },
           "spatialChannelOpacity": {
             "init_cut_and_tag_0": "init_cut_and_tag_0"
@@ -266,10 +269,6 @@
           }
         }
       }
-    },
-    "embeddingType": {
-      "A": "UMAP (RNA)",
-      "B": "UMAP (H3K27me3)"
     }
   },
   "layout": [
@@ -277,16 +276,16 @@
       "component": "spatialBeta",
       "coordinationScopes": {
         "dataset": "A",
+        "spatialZoom": "A",
+        "spatialTargetX": "A",
+        "spatialTargetY": "A",
+        "obsType": "A",
         "metaCoordinationScopes": [
           "init_rna_0"
         ],
         "metaCoordinationScopesBy": [
           "init_rna_0"
-        ],
-        "spatialZoom": "A",
-        "spatialTargetX": "A",
-        "spatialTargetY": "A",
-        "obsType": "A"
+        ]
       },
       "x": 0,
       "y": 0,
@@ -300,13 +299,13 @@
       "component": "layerControllerBeta",
       "coordinationScopes": {
         "dataset": "A",
+        "obsType": "A",
         "metaCoordinationScopes": [
           "init_rna_0"
         ],
         "metaCoordinationScopesBy": [
           "init_rna_0"
-        ],
-        "obsType": "A"
+        ]
       },
       "x": 3,
       "y": 0,
@@ -320,11 +319,11 @@
       "component": "featureList",
       "coordinationScopes": {
         "dataset": "A",
+        "obsType": "A",
         "featureType": "A",
         "featureValueType": "A",
         "featureSelection": "A",
-        "obsColorEncoding": "A",
-        "obsType": "A"
+        "obsColorEncoding": "B"
       },
       "x": 3,
       "y": 3,
@@ -332,23 +331,22 @@
       "h": 3,
       "props": {
         "title": "RNA features"
-      },
-      "coordinationScopesBy": {}
+      }
     },
     {
       "component": "spatialBeta",
       "coordinationScopes": {
         "dataset": "A",
+        "spatialZoom": "A",
+        "spatialTargetX": "A",
+        "spatialTargetY": "A",
+        "obsType": "A",
         "metaCoordinationScopes": [
           "init_cut_and_tag_0"
         ],
         "metaCoordinationScopesBy": [
           "init_cut_and_tag_0"
-        ],
-        "spatialZoom": "A",
-        "spatialTargetX": "A",
-        "spatialTargetY": "A",
-        "obsType": "A"
+        ]
       },
       "x": 6,
       "y": 0,
@@ -362,13 +360,13 @@
       "component": "layerControllerBeta",
       "coordinationScopes": {
         "dataset": "A",
+        "obsType": "A",
         "metaCoordinationScopes": [
           "init_cut_and_tag_0"
         ],
         "metaCoordinationScopesBy": [
           "init_cut_and_tag_0"
-        ],
-        "obsType": "A"
+        ]
       },
       "x": 9,
       "y": 0,
@@ -382,11 +380,11 @@
       "component": "featureList",
       "coordinationScopes": {
         "dataset": "A",
+        "obsType": "A",
         "featureType": "B",
         "featureValueType": "B",
         "featureSelection": "B",
-        "obsColorEncoding": "B",
-        "obsType": "A"
+        "obsColorEncoding": "C"
       },
       "x": 9,
       "y": 3,
@@ -394,49 +392,45 @@
       "h": 3,
       "props": {
         "title": "H3K27me3 gene score features"
-      },
-      "coordinationScopesBy": {}
+      }
     },
     {
       "component": "obsSets",
       "coordinationScopes": {
         "dataset": "A",
-        "obsColorEncoding": "C",
-        "obsType": "A"
+        "obsType": "A",
+        "obsColorEncoding": "A"
       },
       "x": 8,
       "y": 6,
       "w": 4,
-      "h": 6,
-      "coordinationScopesBy": {}
+      "h": 6
     },
     {
       "component": "scatterplot",
       "coordinationScopes": {
         "dataset": "A",
-        "embeddingType": "A",
-        "obsColorEncoding": "C",
-        "obsType": "A"
+        "obsType": "A",
+        "obsColorEncoding": "A",
+        "embeddingType": "A"
       },
       "x": 0,
       "y": 6,
       "w": 4,
-      "h": 6,
-      "coordinationScopesBy": {}
+      "h": 6
     },
     {
       "component": "scatterplot",
       "coordinationScopes": {
         "dataset": "A",
-        "embeddingType": "B",
-        "obsColorEncoding": "C",
-        "obsType": "A"
+        "obsType": "A",
+        "obsColorEncoding": "A",
+        "embeddingType": "B"
       },
       "x": 4,
       "y": 6,
       "w": 4,
-      "h": 6,
-      "coordinationScopesBy": {}
+      "h": 6
     }
   ],
   "initStrategy": "auto"

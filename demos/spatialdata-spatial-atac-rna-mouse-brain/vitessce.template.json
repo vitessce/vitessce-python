@@ -11,20 +11,10 @@
           "fileType": "spatialdata.zarr",
           "url": "{{ base_url }}/spatial_atac_rna_mouse_brain.spatialdata.zarr",
           "options": {
-            "image": {
-              "path": "images/tissue_image",
-              "coordinateSystem": "global"
-            },
-            "obsSpots": {
-              "path": "shapes/pixels",
-              "tablePath": "tables/rna",
-              "coordinateSystem": "global"
-            },
             "obsFeatureMatrix": {
               "path": "tables/rna/X"
             },
             "obsSets": {
-              "tablePath": "tables/rna",
               "obsSets": [
                 {
                   "name": "RNA Cluster",
@@ -34,11 +24,25 @@
                   "name": "ATAC Cluster",
                   "path": "tables/rna/obs/atac_cluster"
                 }
-              ]
+              ],
+              "tablePath": "tables/rna"
+            },
+            "obsSpots": {
+              "path": "shapes/pixels",
+              "tablePath": "tables/rna",
+              "coordinateSystem": "global"
+            },
+            "image": {
+              "path": "images/tissue_image",
+              "coordinateSystem": "global"
             },
             "obsEmbedding": [
               {
                 "path": "tables/rna/obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
                 "embeddingType": "RNA UMAP"
               }
             ]
@@ -59,6 +63,10 @@
             "obsEmbedding": [
               {
                 "path": "tables/atac/obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
                 "embeddingType": "ATAC UMAP"
               }
             ]
@@ -85,33 +93,30 @@
       "init_A_obsSpots_0": "spot"
     },
     "embeddingType": {
-      "RNA": "RNA UMAP",
-      "ATAC": "ATAC UMAP"
+      "A": "RNA UMAP",
+      "B": "ATAC UMAP"
     },
     "featureType": {
-      "RNA": "gene",
-      "ATAC": "gene activity"
+      "A": "gene",
+      "B": "gene activity"
     },
     "featureValueType": {
-      "RNA": "expression",
-      "ATAC": "accessibility"
+      "A": "expression",
+      "B": "accessibility"
     },
     "featureSelection": {
-      "RNA": null,
-      "ATAC": null
+      "A": null,
+      "B": null
     },
     "obsColorEncoding": {
-      "RNA": "cellSetSelection",
-      "ATAC": "cellSetSelection"
+      "A": "cellSetSelection",
+      "B": "cellSetSelection"
     },
     "imageLayer": {
       "init_A_image_0": "__dummy__"
     },
     "photometricInterpretation": {
       "init_A_image_0": "RGB"
-    },
-    "spotLayer": {
-      "init_A_obsSpots_0": "__dummy__"
     },
     "metaCoordinationScopes": {
       "init_A_image_0": {
@@ -139,19 +144,22 @@
             "init_A_obsSpots_0": "init_A_obsSpots_0"
           },
           "featureType": {
-            "init_A_obsSpots_0": "RNA"
+            "init_A_obsSpots_0": "A"
           },
           "featureValueType": {
-            "init_A_obsSpots_0": "RNA"
+            "init_A_obsSpots_0": "A"
           },
           "featureSelection": {
-            "init_A_obsSpots_0": "RNA"
+            "init_A_obsSpots_0": "A"
           },
           "obsColorEncoding": {
-            "init_A_obsSpots_0": "RNA"
+            "init_A_obsSpots_0": "A"
           }
         }
       }
+    },
+    "spotLayer": {
+      "init_A_obsSpots_0": "__dummy__"
     }
   },
   "layout": [
@@ -209,10 +217,10 @@
       "coordinationScopes": {
         "dataset": "A",
         "obsType": "A",
-        "featureType": "RNA",
-        "featureValueType": "RNA",
-        "featureSelection": "RNA",
-        "obsColorEncoding": "RNA"
+        "featureType": "A",
+        "featureValueType": "A",
+        "featureSelection": "A",
+        "obsColorEncoding": "A"
       },
       "x": 8,
       "y": 0,
@@ -224,10 +232,10 @@
       "coordinationScopes": {
         "dataset": "A",
         "obsType": "A",
-        "featureType": "ATAC",
-        "featureValueType": "ATAC",
-        "featureSelection": "ATAC",
-        "obsColorEncoding": "ATAC"
+        "featureType": "B",
+        "featureValueType": "B",
+        "featureSelection": "B",
+        "obsColorEncoding": "B"
       },
       "x": 8,
       "y": 4,
@@ -239,11 +247,11 @@
       "coordinationScopes": {
         "dataset": "A",
         "obsType": "A",
-        "embeddingType": "RNA",
-        "featureType": "RNA",
-        "featureValueType": "RNA",
-        "featureSelection": "RNA",
-        "obsColorEncoding": "RNA"
+        "embeddingType": "A",
+        "featureType": "A",
+        "featureValueType": "A",
+        "featureSelection": "A",
+        "obsColorEncoding": "A"
       },
       "x": 0,
       "y": 8,
@@ -255,11 +263,11 @@
       "coordinationScopes": {
         "dataset": "A",
         "obsType": "A",
-        "embeddingType": "ATAC",
-        "featureType": "ATAC",
-        "featureValueType": "ATAC",
-        "featureSelection": "ATAC",
-        "obsColorEncoding": "ATAC"
+        "embeddingType": "B",
+        "featureType": "B",
+        "featureValueType": "B",
+        "featureSelection": "B",
+        "obsColorEncoding": "B"
       },
       "x": 3,
       "y": 8,
@@ -271,13 +279,13 @@
       "coordinationScopes": {
         "dataset": "A"
       },
-      "props": {
-        "assembly": "mm10"
-      },
       "x": 6,
       "y": 8,
       "w": 6,
-      "h": 4
+      "h": 4,
+      "props": {
+        "assembly": "mm10"
+      }
     }
   ],
   "initStrategy": "auto"

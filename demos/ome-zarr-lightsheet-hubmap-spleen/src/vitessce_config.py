@@ -1,0 +1,69 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#   "vitessce[all]",
+# ]
+#
+# [tool.uv.sources]
+# # Use the local (repository) version of vitessce.
+# vitessce = { path = "../../..", editable = true }
+# ///
+"""Build the Vitessce configuration template for this demo.
+
+Writes vitessce.template.json, in which file URLs contain the `{{ base_url }}`
+Jinja2 placeholder that ../../fill_template.py later replaces.
+"""
+import argparse
+import json
+
+from vitessce import (
+    VitessceConfig,
+    ImageOmeZarrWrapper,
+    CoordinationLevel as CL,
+    get_initial_coordination_scope_prefix,
+)
+
+# OME-Zarr outputs are uploaded to GCS.
+BASE_URL_GCP = "{{ base_url_gcp }}"
+
+
+def create_config():
+    vc = VitessceConfig(
+        schema_version="1.0.18",
+        name="Light-sheet human spleen (HuBMAP HBM759.DQHR.327)",
+        description=(
+            "3D light-sheet fluorescence microscopy (Zeiss LightSheet Z.1) of cleared human spleen stained for Iba1, "
+            "from HuBMAP (University of Florida TMC). Multiscale 3D OME-Zarr."
+        ),
+    )
+    dataset = vc.add_dataset(name="Light-sheet human spleen (HuBMAP HBM759.DQHR.327)").add_object(ImageOmeZarrWrapper(
+        img_url=f"{BASE_URL_GCP}/lightsheet_hubmap_spleen.ome.zarr",
+    ))
+
+    spatial = vc.add_view("spatialBeta", dataset=dataset, x=0, y=0, w=9, h=12)
+    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset, x=9, y=0, w=3, h=12)
+
+    vc.link_views_by_dict([spatial, layer_controller], {
+        "imageLayer": CL([{
+            "photometricInterpretation": "BlackIsZero",
+            "spatialLayerOpacity": 1.0,
+            "imageChannel": CL([{
+                "spatialTargetC": 0,
+                "spatialChannelColor": [255, 255, 255],
+                # Contrast limits for the Iba1 channel.
+                "spatialChannelWindow": [292, 1363],
+                "spatialChannelVisible": True,
+            }]),
+        }]),
+    }, scope_prefix=get_initial_coordination_scope_prefix("A", "image"))
+    return vc
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-o", "--output", type=str, required=True, help="Output vitessce.template.json")
+    args = parser.parse_args()
+    config = create_config().to_dict()
+    with open(args.output, "w") as f:
+        json.dump(config, f, indent=2)
+        f.write("\n")

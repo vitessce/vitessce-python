@@ -12,7 +12,8 @@ ZIP_URL = f"{SPATIALDATA_SANDBOX_URL}/visium_hd_4.0.1_io_spatialdata_0.7.1.zip"
 
 rule all:
     input:
-        [ (PROCESSED_DIR / f) for f in OUTPUTS ]
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
 
 # No processing is needed beyond unzipping: this dataset contains cell and nucleus segmentation
 # Shapes (polygons) with annotating tables, but no square bins to rasterize.
@@ -38,4 +39,18 @@ rule download_data:
     shell:
         '''
         curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    shell:
+        '''
+        uv run --script {input} -o {output}
         '''

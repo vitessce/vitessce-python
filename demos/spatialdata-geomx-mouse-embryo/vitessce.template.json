@@ -261,40 +261,37 @@
       "component": "featureList",
       "coordinationScopes": {
         "dataset": "A",
-        "obsType": "A",
-        "obsColorEncoding": "A"
+        "obsColorEncoding": "A",
+        "obsType": "A"
       },
       "x": 6,
       "y": 6,
       "w": 3,
-      "h": 6,
-      "coordinationScopesBy": {}
+      "h": 6
     },
     {
       "component": "obsSets",
       "coordinationScopes": {
         "dataset": "A",
-        "obsType": "A",
-        "obsColorEncoding": "A"
+        "obsColorEncoding": "A",
+        "obsType": "A"
       },
       "x": 9,
       "y": 6,
       "w": 3,
-      "h": 6,
-      "coordinationScopesBy": {}
+      "h": 6
     },
     {
       "component": "heatmap",
       "coordinationScopes": {
         "dataset": "A",
-        "obsType": "A",
-        "obsColorEncoding": "A"
+        "obsColorEncoding": "A",
+        "obsType": "A"
       },
       "x": 0,
       "y": 6,
       "w": 6,
-      "h": 6,
-      "coordinationScopesBy": {}
+      "h": 6
     }
   ],
   "initStrategy": "auto"

@@ -12,8 +12,7 @@
           "url": "{{ base_url }}/hubmap_slide_seq_kidney.spatialdata.zarr",
           "options": {
             "obsFeatureMatrix": {
-              "path": "tables/table/X",
-              "region": "beads"
+              "path": "tables/table/X"
             },
             "obsSets": {
               "obsSets": [
@@ -26,8 +25,7 @@
                   "path": "tables/table/obs/predicted_ASCT_celltype"
                 }
               ],
-              "tablePath": "tables/table",
-              "region": "beads"
+              "tablePath": "tables/table"
             },
             "obsSpots": {
               "path": "shapes/beads",
@@ -124,41 +122,38 @@
       "component": "featureList",
       "coordinationScopes": {
         "dataset": "A",
-        "obsType": "A",
-        "obsColorEncoding": "A"
+        "obsColorEncoding": "A",
+        "obsType": "A"
       },
       "x": 8,
       "y": 0,
       "w": 4,
-      "h": 6,
-      "coordinationScopesBy": {}
+      "h": 6
     },
     {
       "component": "obsSets",
       "coordinationScopes": {
         "dataset": "A",
-        "obsType": "A",
-        "obsColorEncoding": "A"
+        "obsColorEncoding": "A",
+        "obsType": "A"
       },
       "x": 8,
       "y": 6,
       "w": 4,
-      "h": 6,
-      "coordinationScopesBy": {}
+      "h": 6
     },
     {
       "component": "scatterplot",
       "coordinationScopes": {
         "dataset": "A",
         "embeddingType": "A",
-        "obsType": "A",
-        "obsColorEncoding": "A"
+        "obsColorEncoding": "A",
+        "obsType": "A"
       },
       "x": 4,
       "y": 6,
       "w": 4,
-      "h": 6,
-      "coordinationScopesBy": {}
+      "h": 6
     }
   ],
   "initStrategy": "auto"

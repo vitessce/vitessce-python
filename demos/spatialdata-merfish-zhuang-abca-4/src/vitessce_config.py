@@ -1,0 +1,78 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#   "vitessce[all]",
+# ]
+#
+# [tool.uv.sources]
+# # Use the local (repository) version of vitessce.
+# vitessce = { path = "../../..", editable = true }
+# ///
+"""Build the Vitessce configuration template for this demo.
+
+Writes vitessce.template.json, in which file URLs contain the `{{ base_url }}`
+Jinja2 placeholder that ../../fill_template.py later replaces.
+"""
+import argparse
+import json
+
+from vitessce import (
+    VitessceConfig,
+    SpatialDataWrapper,
+    CoordinationLevel as CL,
+    get_initial_coordination_scope_prefix,
+)
+
+BASE_URL = "{{ base_url }}"
+
+
+def create_config():
+    vc = VitessceConfig(
+        schema_version="1.0.18",
+        name="MERFISH whole mouse brain (Zhuang-ABCA-4)",
+        description=(
+            "Zhuang lab MERFISH (Zhang et al. 2023), three sagittal sections laid out side by side, "
+            "with ABC atlas cell type labels"
+        ),
+    )
+    wrapper = SpatialDataWrapper(
+        sdata_url=f"{BASE_URL}/zhuang_abca_4.spatialdata.zarr",
+        table_path="tables/table",
+        obs_feature_matrix_path="tables/table/X",
+        # The source data has no segmentations, so each cell is a circle.
+        obs_spots_path="shapes/cell_circles",
+        obs_set_paths=[
+            "tables/table/obs/class",
+            "tables/table/obs/subclass",
+            "tables/table/obs/supertype",
+            "tables/table/obs/neurotransmitter",
+            "tables/table/obs/brain_section_label",
+        ],
+        obs_set_names=["Class", "Subclass", "Supertype", "Neurotransmitter", "Brain section"],
+        coordinate_system="global",
+        coordination_values={"obsType": "cell"},
+    )
+    dataset = vc.add_dataset(name="Zhuang-ABCA-4").add_object(wrapper)
+
+    spatial = vc.add_view("spatialBeta", dataset=dataset, x=0, y=0, w=8, h=12)
+    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset, x=8, y=0, w=4, h=3)
+    obs_sets = vc.add_view("obsSets", dataset=dataset, x=8, y=3, w=4, h=5)
+    feature_list = vc.add_view("featureList", dataset=dataset, x=8, y=8, w=4, h=4)
+
+    vc.link_views_by_dict([spatial, layer_controller], {
+        "spotLayer": CL([{
+            "obsColorEncoding": "cellSetSelection",
+        }]),
+    }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsSpots"))
+    vc.link_views([spatial, layer_controller, obs_sets, feature_list], ["obsType"], ["cell"])
+    return vc
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-o", "--output", type=str, required=True, help="Output vitessce.template.json")
+    args = parser.parse_args()
+    config = create_config().to_dict()
+    with open(args.output, "w") as f:
+        json.dump(config, f, indent=2)
+        f.write("\n")

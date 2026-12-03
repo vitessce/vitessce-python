@@ -14,6 +14,15 @@
             "obsFeatureMatrix": {
               "path": "tables/rna/X"
             },
+            "obsSets": {
+              "obsSets": [
+                {
+                  "name": "Leiden clusters",
+                  "path": "tables/rna/obs/leiden"
+                }
+              ],
+              "tablePath": "tables/rna"
+            },
             "image": {
               "path": "images/mosaic_image",
               "coordinateSystem": "global"
@@ -23,19 +32,13 @@
               "tablePath": "tables/rna",
               "coordinateSystem": "global"
             },
-            "obsSets": {
-              "tablePath": "tables/rna",
-              "obsSets": [
-                {
-                  "name": "Leiden clusters",
-                  "path": "tables/rna/obs/leiden"
-                }
-              ]
-            },
             "obsEmbedding": [
               {
                 "path": "tables/rna/obsm/X_umap",
-                "dims": [0, 1],
+                "dims": [
+                  0,
+                  1
+                ],
                 "embeddingType": "UMAP"
               }
             ]
@@ -73,29 +76,8 @@
     "embeddingType": {
       "A": "UMAP"
     },
-    "obsType": {
-      "init_A_obsSegmentations_0": "cell",
-      "init_A_obsPoints_0": "point",
-      "A": "cell"
-    },
     "imageLayer": {
       "init_A_image_0": "__dummy__"
-    },
-    "segmentationLayer": {
-      "init_A_obsSegmentations_0": "__dummy__"
-    },
-    "segmentationChannel": {
-      "init_A_obsSegmentations_0": "__dummy__"
-    },
-    "pointLayer": {
-      "init_A_obsPoints_0": "__dummy__"
-    },
-    "spatialChannelOpacity": {
-      "init_A_obsSegmentations_0": 0.5
-    },
-    "obsColorEncoding": {
-      "init_A_obsSegmentations_0": "cellSetSelection",
-      "A": "cellSetSelection"
     },
     "metaCoordinationScopes": {
       "init_A_image_0": {
@@ -143,6 +125,27 @@
           }
         }
       }
+    },
+    "segmentationLayer": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "segmentationChannel": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "obsType": {
+      "init_A_obsSegmentations_0": "cell",
+      "init_A_obsPoints_0": "point",
+      "A": "cell"
+    },
+    "spatialChannelOpacity": {
+      "init_A_obsSegmentations_0": 0.5
+    },
+    "obsColorEncoding": {
+      "init_A_obsSegmentations_0": "cellSetSelection",
+      "A": "cellSetSelection"
+    },
+    "pointLayer": {
+      "init_A_obsPoints_0": "__dummy__"
     }
   },
   "layout": [
@@ -216,8 +219,8 @@
       "component": "scatterplot",
       "coordinationScopes": {
         "dataset": "A",
-        "obsType": "A",
         "embeddingType": "A",
+        "obsType": "A",
         "obsColorEncoding": "A"
       },
       "x": 9,

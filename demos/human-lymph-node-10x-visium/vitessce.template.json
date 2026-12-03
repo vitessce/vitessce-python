@@ -2,24 +2,15 @@
   "version": "1.0.15",
   "name": "Human lymph node, 10X Genomics",
   "description": "Visium Spatial Gene Expression data from 10x Genomics",
-  "initStrategy": "auto",
   "datasets": [
     {
       "uid": "visium",
+      "name": "",
       "files": [
         {
           "fileType": "anndata.zarr",
           "url": "{{ base_url }}/human_lymph_node_10x_visium.h5ad.zarr",
-          "coordinationValues": {
-            "obsType": "spot",
-            "featureType": "gene",
-            "featureValueType": "expression"
-          },
           "options": {
-            "obsFeatureMatrix": {
-              "path": "X",
-              "initialFeatureFilterPath": "var/highly_variable"
-            },
             "obsLocations": {
               "path": "obsm/spatial"
             },
@@ -29,10 +20,18 @@
             "obsEmbedding": [
               {
                 "path": "obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
                 "embeddingType": "UMAP"
               },
               {
                 "path": "obsm/X_pca",
+                "dims": [
+                  0,
+                  1
+                ],
                 "embeddingType": "PCA"
               }
             ],
@@ -41,7 +40,16 @@
                 "name": "Leiden Cluster",
                 "path": "obs/clusters"
               }
-            ]
+            ],
+            "obsFeatureMatrix": {
+              "path": "X",
+              "initialFeatureFilterPath": "var/highly_variable"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "spot",
+            "featureType": "gene",
+            "featureValueType": "expression"
           }
         },
         {
@@ -52,11 +60,11 @@
     }
   ],
   "coordinationSpace": {
+    "dataset": {
+      "A": "visium"
+    },
     "obsType": {
       "A": "spot"
-    },
-    "spatialSegmentationLayer": {
-      "A": { "radius": 65, "stroked": true, "visible": true, "opacity": 1 }
     },
     "spatialImageLayer": {
       "A": [
@@ -69,7 +77,9 @@
           "domainType": "Min/Max",
           "channels": [
             {
-              "selection": { "c": 0 },
+              "selection": {
+                "c": 0
+              },
               "color": [
                 255,
                 0,
@@ -82,7 +92,9 @@
               ]
             },
             {
-              "selection": { "c": 1 },
+              "selection": {
+                "c": 1
+              },
               "color": [
                 0,
                 255,
@@ -95,7 +107,9 @@
               ]
             },
             {
-              "selection": { "c": 2 },
+              "selection": {
+                "c": 2
+              },
               "color": [
                 0,
                 0,
@@ -111,9 +125,13 @@
         }
       ]
     },
-    "obsColorEncoding": {
-      "A": "cellSetSelection",
-      "B": "geneSelection"
+    "spatialSegmentationLayer": {
+      "A": {
+        "radius": 65,
+        "stroked": true,
+        "visible": true,
+        "opacity": 1
+      }
     },
     "spatialZoom": {
       "A": -2.598
@@ -124,14 +142,21 @@
     "spatialTargetY": {
       "A": 1004.69
     },
+    "obsColorEncoding": {
+      "A": "cellSetSelection",
+      "B": "geneSelection"
+    },
     "featureSelection": {
-      "A": ["CR2"]
+      "A": [
+        "CR2"
+      ]
     }
   },
   "layout": [
     {
       "component": "spatial",
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A",
         "spatialImageLayer": "A",
         "spatialSegmentationLayer": "A",
@@ -140,11 +165,15 @@
         "spatialTargetY": "A",
         "obsColorEncoding": "A"
       },
-      "x": 0, "y": 0, "w": 6, "h": 6
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 6
     },
     {
       "component": "spatial",
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A",
         "spatialImageLayer": "A",
         "spatialSegmentationLayer": "A",
@@ -154,47 +183,67 @@
         "obsColorEncoding": "B",
         "featureSelection": "A"
       },
-      "x": 6, "y": 0, "w": 6, "h": 6
+      "x": 6,
+      "y": 0,
+      "w": 6,
+      "h": 6
     },
     {
       "component": "heatmap",
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A",
         "obsColorEncoding": "A"
       },
+      "x": 6,
+      "y": 6,
+      "w": 6,
+      "h": 6,
       "props": {
         "transpose": true
-      },
-      "x": 6, "y": 6, "w": 6, "h": 6
+      }
     },
     {
       "component": "layerController",
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A",
         "spatialImageLayer": "A",
         "spatialSegmentationLayer": "A"
       },
+      "x": 0,
+      "y": 6,
+      "w": 2,
+      "h": 6,
       "props": {
         "disableChannelsIfRgbDetected": true
-      },
-      "x": 0, "y": 6, "w": 2, "h": 6
+      }
     },
     {
       "component": "obsSets",
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A",
         "obsColorEncoding": "A"
       },
-      "x": 2, "y": 6, "w": 2, "h": 6
+      "x": 2,
+      "y": 6,
+      "w": 2,
+      "h": 6
     },
     {
       "component": "featureList",
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A",
         "obsColorEncoding": "B",
         "featureSelection": "A"
       },
-      "x": 4, "y": 6, "w": 2, "h": 6
+      "x": 4,
+      "y": 6,
+      "w": 2,
+      "h": 6
     }
-  ]
+  ],
+  "initStrategy": "auto"
 }

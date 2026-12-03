@@ -1,0 +1,79 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#   "vitessce[all]",
+# ]
+#
+# [tool.uv.sources]
+# # Use the local (repository) version of vitessce.
+# vitessce = { path = "../../..", editable = true }
+# ///
+"""Build the Vitessce configuration template for this demo.
+
+Writes vitessce.template.json, in which file URLs contain the `{{ base_url }}`
+Jinja2 placeholder that ../../fill_template.py later replaces.
+"""
+import argparse
+import json
+
+from vitessce import (
+    VitessceConfig,
+    SpatialDataWrapper,
+    CoordinationLevel as CL,
+    get_initial_coordination_scope_prefix,
+)
+
+BASE_URL = "{{ base_url }}"
+
+
+def create_config():
+    vc = VitessceConfig(
+        schema_version="1.0.18",
+        name="Slide-seq human kidney (HuBMAP HBM537.GVTL.683)",
+        description=(
+            "Slide-seqV2 beads from HuBMAP dataset HBM537.GVTL.683, with Leiden clusters, UMAP, "
+            "and Azimuth cell type predictions from the HuBMAP Salmon pipeline"
+        ),
+    )
+    wrapper = SpatialDataWrapper(
+        sdata_url=f"{BASE_URL}/hubmap_slide_seq_kidney.spatialdata.zarr",
+        table_path="tables/table",
+        obs_feature_matrix_path="tables/table/X",
+        obs_spots_path="shapes/beads",
+        obs_set_paths=["tables/table/obs/leiden", "tables/table/obs/predicted_ASCT_celltype"],
+        obs_set_names=["Leiden", "Predicted cell type (Azimuth)"],
+        obs_embedding_paths=["tables/table/obsm/X_umap"],
+        obs_embedding_names=["UMAP"],
+        coordinate_system="global",
+        coordination_values={"obsType": "bead"},
+    )
+    dataset = vc.add_dataset(name="Slide-seq").add_object(wrapper)
+
+    spatial = vc.add_view("spatialBeta", dataset=dataset, x=0, y=0, w=4, h=12)
+    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset, x=4, y=0, w=4, h=6)
+    feature_list = vc.add_view("featureList", dataset=dataset, x=8, y=0, w=4, h=6)
+    obs_sets = vc.add_view("obsSets", dataset=dataset, x=8, y=6, w=4, h=6)
+    scatterplot = vc.add_view("scatterplot", dataset=dataset, mapping="UMAP", x=4, y=6, w=4, h=6)
+
+    # The spot layer, feature list, cell sets, and UMAP share one color encoding.
+    [obs_color_encoding] = vc.add_coordination("obsColorEncoding")
+    obs_color_encoding.set_value("cellSetSelection")
+    vc.link_views_by_dict([spatial, layer_controller], {
+        "spotLayer": CL([{
+            "obsColorEncoding": obs_color_encoding,
+        }]),
+    }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsSpots"))
+    for view in [feature_list, obs_sets, scatterplot]:
+        view.use_coordination(obs_color_encoding)
+    vc.link_views([spatial, layer_controller, feature_list, obs_sets, scatterplot], ["obsType"], ["bead"])
+    return vc
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-o", "--output", type=str, required=True, help="Output vitessce.template.json")
+    args = parser.parse_args()
+    config = create_config().to_dict()
+    with open(args.output, "w") as f:
+        json.dump(config, f, indent=2)
+        f.write("\n")

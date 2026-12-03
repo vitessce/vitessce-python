@@ -11,11 +11,8 @@
           "fileType": "anndata.zarr",
           "url": "{{ base_url }}/human_lymph_node_10x_visium.h5ad.zarr",
           "options": {
-            "obsLocations": {
+            "obsSpots": {
               "path": "obsm/spatial"
-            },
-            "obsSegmentations": {
-              "path": "obsm/segmentations"
             },
             "obsEmbedding": [
               {
@@ -64,74 +61,9 @@
       "A": "visium"
     },
     "obsType": {
-      "A": "spot"
-    },
-    "spatialImageLayer": {
-      "A": [
-        {
-          "type": "raster",
-          "index": 0,
-          "colormap": null,
-          "transparentColor": null,
-          "opacity": 1,
-          "domainType": "Min/Max",
-          "channels": [
-            {
-              "selection": {
-                "c": 0
-              },
-              "color": [
-                255,
-                0,
-                0
-              ],
-              "visible": true,
-              "slider": [
-                0,
-                255
-              ]
-            },
-            {
-              "selection": {
-                "c": 1
-              },
-              "color": [
-                0,
-                255,
-                0
-              ],
-              "visible": true,
-              "slider": [
-                0,
-                255
-              ]
-            },
-            {
-              "selection": {
-                "c": 2
-              },
-              "color": [
-                0,
-                0,
-                255
-              ],
-              "visible": true,
-              "slider": [
-                0,
-                255
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    "spatialSegmentationLayer": {
-      "A": {
-        "radius": 65,
-        "stroked": true,
-        "visible": true,
-        "opacity": 1
-      }
+      "A": "spot",
+      "init_visium_obsSpots_0": "spot",
+      "init_visium_obsSpots_1": "spot"
     },
     "spatialZoom": {
       "A": -2.598
@@ -150,43 +82,127 @@
       "A": [
         "CR2"
       ]
+    },
+    "imageLayer": {
+      "init_visium_image_0": "__dummy__"
+    },
+    "photometricInterpretation": {
+      "init_visium_image_0": "RGB"
+    },
+    "metaCoordinationScopes": {
+      "init_visium_image_0": {
+        "imageLayer": [
+          "init_visium_image_0"
+        ]
+      },
+      "init_visium_obsSpots_0": {
+        "spotLayer": [
+          "init_visium_obsSpots_0"
+        ]
+      },
+      "init_visium_obsSpots_1": {
+        "spotLayer": [
+          "init_visium_obsSpots_1"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_visium_image_0": {
+        "imageLayer": {
+          "photometricInterpretation": {
+            "init_visium_image_0": "init_visium_image_0"
+          }
+        }
+      },
+      "init_visium_obsSpots_0": {
+        "spotLayer": {
+          "obsType": {
+            "init_visium_obsSpots_0": "init_visium_obsSpots_0"
+          },
+          "spatialSpotRadius": {
+            "init_visium_obsSpots_0": "init_visium_obsSpots_0"
+          },
+          "obsColorEncoding": {
+            "init_visium_obsSpots_0": "A"
+          }
+        }
+      },
+      "init_visium_obsSpots_1": {
+        "spotLayer": {
+          "obsType": {
+            "init_visium_obsSpots_1": "init_visium_obsSpots_1"
+          },
+          "spatialSpotRadius": {
+            "init_visium_obsSpots_1": "init_visium_obsSpots_1"
+          },
+          "obsColorEncoding": {
+            "init_visium_obsSpots_1": "B"
+          },
+          "featureSelection": {
+            "init_visium_obsSpots_1": "A"
+          }
+        }
+      }
+    },
+    "spotLayer": {
+      "init_visium_obsSpots_0": "__dummy__",
+      "init_visium_obsSpots_1": "__dummy__"
+    },
+    "spatialSpotRadius": {
+      "init_visium_obsSpots_0": 10,
+      "init_visium_obsSpots_1": 10
     }
   },
   "layout": [
     {
-      "component": "spatial",
+      "component": "spatialBeta",
       "coordinationScopes": {
         "dataset": "A",
         "obsType": "A",
-        "spatialImageLayer": "A",
-        "spatialSegmentationLayer": "A",
         "spatialZoom": "A",
         "spatialTargetX": "A",
         "spatialTargetY": "A",
-        "obsColorEncoding": "A"
+        "metaCoordinationScopes": [
+          "init_visium_image_0",
+          "init_visium_obsSpots_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_visium_image_0",
+          "init_visium_obsSpots_0"
+        ]
       },
       "x": 0,
       "y": 0,
       "w": 6,
-      "h": 6
+      "h": 6,
+      "props": {
+        "title": "Spatial (cell sets)"
+      }
     },
     {
-      "component": "spatial",
+      "component": "spatialBeta",
       "coordinationScopes": {
         "dataset": "A",
         "obsType": "A",
-        "spatialImageLayer": "A",
-        "spatialSegmentationLayer": "A",
         "spatialZoom": "A",
         "spatialTargetX": "A",
         "spatialTargetY": "A",
-        "obsColorEncoding": "B",
-        "featureSelection": "A"
+        "metaCoordinationScopes": [
+          "init_visium_image_0",
+          "init_visium_obsSpots_1"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_visium_image_0",
+          "init_visium_obsSpots_1"
+        ]
       },
       "x": 6,
       "y": 0,
       "w": 6,
-      "h": 6
+      "h": 6,
+      "props": {
+        "title": "Spatial (CR2)"
+      }
     },
     {
       "component": "heatmap",
@@ -204,20 +220,25 @@
       }
     },
     {
-      "component": "layerController",
+      "component": "layerControllerBeta",
       "coordinationScopes": {
         "dataset": "A",
         "obsType": "A",
-        "spatialImageLayer": "A",
-        "spatialSegmentationLayer": "A"
+        "metaCoordinationScopes": [
+          "init_visium_image_0",
+          "init_visium_obsSpots_0",
+          "init_visium_obsSpots_1"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_visium_image_0",
+          "init_visium_obsSpots_0",
+          "init_visium_obsSpots_1"
+        ]
       },
       "x": 0,
       "y": 6,
       "w": 2,
-      "h": 6,
-      "props": {
-        "disableChannelsIfRgbDetected": true
-      }
+      "h": 6
     },
     {
       "component": "obsSets",

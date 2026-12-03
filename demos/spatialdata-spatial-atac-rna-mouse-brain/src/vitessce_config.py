@@ -84,19 +84,25 @@ def create_config():
     vc.link_views([rna_scatterplot], ["embeddingType"], ["RNA UMAP"])
     vc.link_views([atac_scatterplot], ["embeddingType"], ["ATAC UMAP"])
 
-    # RNA: the spot layer, gene list, and RNA UMAP share feature and color encoding scopes.
-    rna_scopes = vc.add_coordination("featureType", "featureValueType", "featureSelection", "obsColorEncoding")
-    for scope, value in zip(rna_scopes, ["gene", "expression", None, "cellSetSelection"]):
-        scope.set_value(value)
-    rna_type, rna_value_type, rna_selection, rna_encoding = rna_scopes
+    # One color encoding for the spot layer, cell sets, both feature lists, and both UMAPs:
+    # selecting a set or a feature updates all of them.
+    [obs_color_encoding] = vc.add_coordination("obsColorEncoding")
+    obs_color_encoding.set_value("cellSetSelection")
+    obs_sets.use_coordination(obs_color_encoding)
+    # RNA: the spot layer, gene list, and RNA UMAP share feature scopes.
+    rna_type, rna_value_type, rna_selection = vc.add_coordination("featureType", "featureValueType", "featureSelection")
+    rna_type.set_value("gene")
+    rna_value_type.set_value("expression")
+    rna_selection.set_value(None)
     for view in [gene_list, rna_scatterplot]:
-        view.use_coordination(*rna_scopes)
+        view.use_coordination(rna_type, rna_value_type, rna_selection, obs_color_encoding)
     # ATAC gene activity: gene activity list and ATAC UMAP.
-    vc.link_views(
-        [gene_activity_list, atac_scatterplot],
-        ["featureType", "featureValueType", "featureSelection", "obsColorEncoding"],
-        ["gene activity", "accessibility", None, "cellSetSelection"],
-    )
+    atac_type, atac_value_type, atac_selection = vc.add_coordination("featureType", "featureValueType", "featureSelection")
+    atac_type.set_value("gene activity")
+    atac_value_type.set_value("accessibility")
+    atac_selection.set_value(None)
+    for view in [gene_activity_list, atac_scatterplot]:
+        view.use_coordination(atac_type, atac_value_type, atac_selection, obs_color_encoding)
 
     vc.link_views_by_dict([spatial, layer_controller], {
         "imageLayer": CL([{
@@ -109,7 +115,7 @@ def create_config():
             "featureType": rna_type,
             "featureValueType": rna_value_type,
             "featureSelection": rna_selection,
-            "obsColorEncoding": rna_encoding,
+            "obsColorEncoding": obs_color_encoding,
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsSpots"))
 

@@ -18,6 +18,10 @@
             "obsSets": {
               "obsSets": [
                 {
+                  "name": "Leiden",
+                  "path": "tables/table/obs/leiden"
+                },
+                {
                   "name": "SPRM K-Means [Mean] Expression",
                   "path": "tables/table/obs/k_means_mean_expression"
                 },
@@ -48,12 +52,12 @@
             },
             "obsEmbedding": [
               {
-                "path": "tables/table/obsm/X_tsne",
+                "path": "tables/table/obsm/X_umap",
                 "dims": [
                   0,
                   1
                 ],
-                "embeddingType": "t-SNE"
+                "embeddingType": "UMAP"
               }
             ]
           },
@@ -70,7 +74,13 @@
       "A": "A"
     },
     "embeddingType": {
-      "A": "t-SNE"
+      "A": "UMAP"
+    },
+    "featureType": {
+      "A": "marker"
+    },
+    "featureSelection": {
+      "A": null
     },
     "obsColorEncoding": {
       "A": "cellSetSelection"
@@ -233,6 +243,15 @@
           }
         },
         "segmentationChannel": {
+          "obsType": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "featureType": {
+            "init_A_obsSegmentations_0": "A"
+          },
+          "featureSelection": {
+            "init_A_obsSegmentations_0": "A"
+          },
           "obsColorEncoding": {
             "init_A_obsSegmentations_0": "A"
           },
@@ -257,14 +276,15 @@
     "segmentationChannel": {
       "init_A_obsSegmentations_0": "__dummy__"
     },
+    "obsType": {
+      "init_A_obsSegmentations_0": "cell",
+      "A": "cell"
+    },
     "spatialSegmentationFilled": {
       "init_A_obsSegmentations_0": false
     },
     "spatialSegmentationStrokeWidth": {
       "init_A_obsSegmentations_0": 1.0
-    },
-    "obsType": {
-      "A": "cell"
     }
   },
   "layout": [
@@ -272,6 +292,7 @@
       "component": "spatialBeta",
       "coordinationScopes": {
         "dataset": "A",
+        "featureType": "A",
         "metaCoordinationScopes": [
           "init_A_image_0",
           "init_A_obsSegmentations_0"
@@ -291,6 +312,7 @@
       "component": "layerControllerBeta",
       "coordinationScopes": {
         "dataset": "A",
+        "featureType": "A",
         "metaCoordinationScopes": [
           "init_A_image_0",
           "init_A_obsSegmentations_0"
@@ -310,6 +332,8 @@
       "component": "featureList",
       "coordinationScopes": {
         "dataset": "A",
+        "featureType": "A",
+        "featureSelection": "A",
         "obsColorEncoding": "A",
         "obsType": "A"
       },
@@ -322,6 +346,8 @@
       "component": "obsSets",
       "coordinationScopes": {
         "dataset": "A",
+        "featureType": "A",
+        "featureSelection": "A",
         "obsColorEncoding": "A",
         "obsType": "A"
       },
@@ -335,6 +361,8 @@
       "coordinationScopes": {
         "dataset": "A",
         "embeddingType": "A",
+        "featureType": "A",
+        "featureSelection": "A",
         "obsColorEncoding": "A",
         "obsType": "A"
       },
@@ -347,6 +375,8 @@
       "component": "heatmap",
       "coordinationScopes": {
         "dataset": "A",
+        "featureType": "A",
+        "featureSelection": "A",
         "obsColorEncoding": "A",
         "obsType": "A"
       },

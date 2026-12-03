@@ -74,35 +74,47 @@ def create_config():
         ["obsType"],
         ["pixel"],
     )
-    vc.link_views([obs_sets, scatterplot], ["obsColorEncoding"], ["cellSetSelection"])
     vc.link_views([scatterplot], ["embeddingType"], ["UMAP"])
+
+    # One color encoding for the pixel segmentations in both spatial views, both feature lists,
+    # the cell sets, and the UMAP: selecting a set or a feature updates all of them.
+    # Image and segmentation layer opacities are also shared across the two modalities.
+    obs_color_encoding, image_opacity, segmentation_opacity = vc.add_coordination(
+        "obsColorEncoding", "spatialLayerOpacity", "spatialLayerOpacity",
+    )
+    obs_color_encoding.set_value("geneSelection")
+    image_opacity.set_value(1.0)
+    segmentation_opacity.set_value(1.0)
+    obs_sets.use_coordination(obs_color_encoding)
 
     # Each spatial view shows the tissue image and the pixels colored by one modality.
     for modality, spatial, layers, features, feature_type, feature in [
         ("rna", rna_spatial, rna_layers, rna_features, "gene", "Hbb-y"),
         ("protein", protein_spatial, protein_layers, protein_features, "protein", "CD326-Ep-CAM"),
     ]:
-        f_type, f_value_type, f_selection, color_encoding = vc.add_coordination(
-            "featureType", "featureValueType", "featureSelection", "obsColorEncoding",
+        f_type, f_value_type, f_selection = vc.add_coordination(
+            "featureType", "featureValueType", "featureSelection",
         )
         f_type.set_value(feature_type)
         f_value_type.set_value("expression")
         f_selection.set_value([feature])
-        color_encoding.set_value("geneSelection")
-        features.use_coordination(f_type, f_value_type, f_selection, color_encoding)
+        features.use_coordination(f_type, f_value_type, f_selection, obs_color_encoding)
+        if modality == "rna":
+            # The UMAP is computed from RNA, so color it by the RNA feature selection.
+            scatterplot.use_coordination(f_type, f_value_type, f_selection, obs_color_encoding)
         vc.link_views_by_dict([spatial, layers], {
             "imageLayer": CL([{
                 "photometricInterpretation": "RGB",
-                "spatialLayerOpacity": 1.0,
+                "spatialLayerOpacity": image_opacity,
             }]),
             "segmentationLayer": CL([{
-                "spatialLayerOpacity": 1.0,
+                "spatialLayerOpacity": segmentation_opacity,
                 "segmentationChannel": CL([{
                     "obsType": "pixel",
                     "featureType": f_type,
                     "featureValueType": f_value_type,
                     "featureSelection": f_selection,
-                    "obsColorEncoding": color_encoding,
+                    "obsColorEncoding": obs_color_encoding,
                     "spatialChannelOpacity": 0.8,
                     "spatialSegmentationFilled": True,
                     "spatialChannelVisible": True,

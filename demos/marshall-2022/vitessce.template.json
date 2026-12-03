@@ -11,11 +11,8 @@
           "fileType": "anndata.zarr",
           "url": "{{ base_url }}/marshall_2022_iscience.h5ad.zarr",
           "options": {
-            "obsLocations": {
+            "obsSpots": {
               "path": "obsm/X_spatial"
-            },
-            "obsSegmentations": {
-              "path": "obsm/X_segmentations"
             },
             "obsEmbedding": [
               {
@@ -57,7 +54,8 @@
       "A": "UMAP"
     },
     "obsType": {
-      "A": "bead"
+      "A": "bead",
+      "init_marshall_2022_obsSpots_0": "bead"
     },
     "featureType": {
       "A": "gene"
@@ -71,12 +69,44 @@
         0.1
       ]
     },
-    "spatialSegmentationLayer": {
-      "A": {
-        "opacity": 1,
-        "radius": 50,
-        "visible": true,
-        "stroked": false
+    "obsColorEncoding": {
+      "A": "cellSetSelection"
+    },
+    "spotLayer": {
+      "init_marshall_2022_obsSpots_0": "__dummy__"
+    },
+    "spatialSpotRadius": {
+      "init_marshall_2022_obsSpots_0": 10
+    },
+    "metaCoordinationScopes": {
+      "init_marshall_2022_obsSpots_0": {
+        "spotLayer": [
+          "init_marshall_2022_obsSpots_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_marshall_2022_obsSpots_0": {
+        "spotLayer": {
+          "obsType": {
+            "init_marshall_2022_obsSpots_0": "init_marshall_2022_obsSpots_0"
+          },
+          "spatialSpotRadius": {
+            "init_marshall_2022_obsSpots_0": "init_marshall_2022_obsSpots_0"
+          },
+          "featureType": {
+            "init_marshall_2022_obsSpots_0": "A"
+          },
+          "featureValueType": {
+            "init_marshall_2022_obsSpots_0": "A"
+          },
+          "featureValueColormapRange": {
+            "init_marshall_2022_obsSpots_0": "A"
+          },
+          "obsColorEncoding": {
+            "init_marshall_2022_obsSpots_0": "A"
+          }
+        }
       }
     }
   },
@@ -85,7 +115,8 @@
       "component": "obsSets",
       "coordinationScopes": {
         "dataset": "A",
-        "obsType": "A"
+        "obsType": "A",
+        "obsColorEncoding": "A"
       },
       "x": 4,
       "y": 0,
@@ -111,7 +142,8 @@
         "obsType": "A",
         "featureType": "A",
         "featureValueType": "A",
-        "featureValueColormapRange": "A"
+        "featureValueColormapRange": "A",
+        "obsColorEncoding": "A"
       },
       "x": 0,
       "y": 0,
@@ -119,14 +151,16 @@
       "h": 6
     },
     {
-      "component": "spatial",
+      "component": "spatialBeta",
       "coordinationScopes": {
         "dataset": "A",
         "obsType": "A",
-        "featureType": "A",
-        "featureValueType": "A",
-        "featureValueColormapRange": "A",
-        "spatialSegmentationLayer": "A"
+        "metaCoordinationScopes": [
+          "init_marshall_2022_obsSpots_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_marshall_2022_obsSpots_0"
+        ]
       },
       "x": 0,
       "y": 6,
@@ -134,13 +168,16 @@
       "h": 6
     },
     {
-      "component": "layerController",
+      "component": "layerControllerBeta",
       "coordinationScopes": {
         "dataset": "A",
         "obsType": "A",
-        "featureType": "A",
-        "featureValueType": "A",
-        "spatialSegmentationLayer": "A"
+        "metaCoordinationScopes": [
+          "init_marshall_2022_obsSpots_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_marshall_2022_obsSpots_0"
+        ]
       },
       "x": 4,
       "y": 6,
@@ -152,7 +189,8 @@
       "coordinationScopes": {
         "dataset": "A",
         "obsType": "A",
-        "featureType": "A"
+        "featureType": "A",
+        "obsColorEncoding": "A"
       },
       "x": 8,
       "y": 6,

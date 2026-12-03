@@ -229,7 +229,7 @@ def process(flat_dir, section, output_path):
         images={
             "composite": Image2DModel.parse(
                 image, dims=("c", "y", "x"), c_coords=["r", "g", "b"],
-                scale_factors=[2, 2, 2, 2], chunks=(3, 1024, 1024), transformations=identity,
+                scale_factors=[2, 2, 2, 2, 2], chunks=(3, 1024, 1024), transformations=identity,
             ),
         },
         shapes={"cell_boundaries": ShapesModel.parse(boundaries, transformations=identity)},

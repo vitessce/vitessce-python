@@ -96,6 +96,9 @@
       "A": "RNA UMAP",
       "B": "ATAC UMAP"
     },
+    "obsColorEncoding": {
+      "A": "cellSetSelection"
+    },
     "featureType": {
       "A": "gene",
       "B": "gene activity"
@@ -107,10 +110,6 @@
     "featureSelection": {
       "A": null,
       "B": null
-    },
-    "obsColorEncoding": {
-      "A": "cellSetSelection",
-      "B": "cellSetSelection"
     },
     "imageLayer": {
       "init_A_image_0": "__dummy__"
@@ -205,7 +204,8 @@
       "component": "obsSets",
       "coordinationScopes": {
         "dataset": "A",
-        "obsType": "A"
+        "obsType": "A",
+        "obsColorEncoding": "A"
       },
       "x": 5,
       "y": 4,
@@ -235,7 +235,7 @@
         "featureType": "B",
         "featureValueType": "B",
         "featureSelection": "B",
-        "obsColorEncoding": "B"
+        "obsColorEncoding": "A"
       },
       "x": 8,
       "y": 4,
@@ -267,7 +267,7 @@
         "featureType": "B",
         "featureValueType": "B",
         "featureSelection": "B",
-        "obsColorEncoding": "B"
+        "obsColorEncoding": "A"
       },
       "x": 3,
       "y": 8,

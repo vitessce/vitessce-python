@@ -56,11 +56,18 @@
     "dataset": {
       "A": "A"
     },
+    "obsColorEncoding": {
+      "A": "cellSetSelection"
+    },
+    "featureSelection": {
+      "A": null
+    },
     "spotLayer": {
       "init_A_obsSpots_0": "__dummy__"
     },
-    "obsColorEncoding": {
-      "init_A_obsSpots_0": "cellSetSelection"
+    "obsType": {
+      "init_A_obsSpots_0": "cell",
+      "A": "cell"
     },
     "metaCoordinationScopes": {
       "init_A_obsSpots_0": {
@@ -72,14 +79,17 @@
     "metaCoordinationScopesBy": {
       "init_A_obsSpots_0": {
         "spotLayer": {
-          "obsColorEncoding": {
+          "obsType": {
             "init_A_obsSpots_0": "init_A_obsSpots_0"
+          },
+          "obsColorEncoding": {
+            "init_A_obsSpots_0": "A"
+          },
+          "featureSelection": {
+            "init_A_obsSpots_0": "A"
           }
         }
       }
-    },
-    "obsType": {
-      "A": "cell"
     }
   },
   "layout": [
@@ -121,6 +131,7 @@
       "component": "obsSets",
       "coordinationScopes": {
         "dataset": "A",
+        "obsColorEncoding": "A",
         "obsType": "A"
       },
       "x": 8,
@@ -132,6 +143,8 @@
       "component": "featureList",
       "coordinationScopes": {
         "dataset": "A",
+        "obsColorEncoding": "A",
+        "featureSelection": "A",
         "obsType": "A"
       },
       "x": 8,

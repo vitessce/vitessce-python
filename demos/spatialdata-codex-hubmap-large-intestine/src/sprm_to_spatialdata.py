@@ -8,6 +8,7 @@
 #   "tifffile>=2025.5.10",
 #   "imagecodecs",
 #   "dask",
+#   "scanpy[leiden]==1.12.6",
 # ]
 #
 # [tool.uv.sources]
@@ -22,7 +23,8 @@ into a single SpatialData Zarr store with:
 - images/image: multiscale (pyramidal) multiplexed image (c, y, x)
 - labels/cell_labels: multiscale cell segmentation bitmask
 - tables/table: cell-by-marker mean intensities, annotating labels/cell_labels,
-  with SPRM K-Means cluster assignments in obs and t-SNE in obsm.
+  with SPRM K-Means cluster assignments in obs, plus Leiden clusters and a UMAP
+  computed here from the marker intensities. (SPRM's own t-SNE is not used.)
 """
 import argparse
 import re
@@ -33,6 +35,7 @@ import anndata as ad
 import dask.array as da
 import numpy as np
 import pandas as pd
+import scanpy as sc
 import tifffile
 import zarr
 from spatialdata import SpatialData
@@ -113,6 +116,34 @@ def slugify(name):
     return re.sub(r"[^0-9a-zA-Z]+", "_", name).strip("_").lower()
 
 
+# Channels that are not cell-type markers: nuclear stains (Hoechst, DRAQ5, Ir, H3) and,
+# for MIBI, elemental/background mass channels. These are excluded from the embedding.
+NON_MARKER_CHANNELS = {
+    "Hoechst1", "DRAQ5",
+    "Au", "Ca", "Co", "Fe", "Ir", "H3", "Na", "Sc", "Si", "Ta", "background",
+}
+
+
+def compute_embedding(adata):
+    """Compute Leiden clusters and a UMAP from the per-cell mean marker intensities."""
+    markers = [v for v in adata.var_names if v not in NON_MARKER_CHANNELS]
+    x = np.asarray(adata[:, markers].X, dtype=np.float64)
+    # arcsinh transform with a per-marker cofactor (median of the positive values),
+    # since marker intensity ranges differ widely within and across panels.
+    cofactors = np.array([np.median(col[col > 0]) if np.any(col > 0) else 1.0 for col in x.T])
+    emb = ad.AnnData(X=np.arcsinh(x / cofactors))
+    sc.pp.scale(emb, max_value=10)
+    sc.pp.pca(emb, n_comps=min(20, len(markers) - 1))
+    sc.pp.neighbors(emb, n_neighbors=15)
+    sc.tl.umap(emb, random_state=0)
+    sc.tl.leiden(emb, resolution=1.0, flavor="igraph", n_iterations=2, random_state=0)
+    leiden = pd.Categorical(
+        [f"Cluster {v}" for v in emb.obs["leiden"]],
+        categories=[f"Cluster {v}" for v in sorted(emb.obs["leiden"].unique(), key=int)],
+    )
+    return leiden, np.asarray(emb.obsm["X_umap"], dtype=np.float32)
+
+
 def read_sprm_table(anndata_zip_path, tmp_dir):
     # The HuBMAP anndata-zarr zip contains the contents of an AnnData Zarr store at its root.
     with zipfile.ZipFile(anndata_zip_path) as zf:
@@ -139,9 +170,9 @@ def read_sprm_table(anndata_zip_path, tmp_dir):
         },
         obsm={
             "spatial": np.asarray(adata.obsm["xy"], dtype=np.float32),
-            "X_tsne": np.asarray(adata.obsm["tsne"], dtype=np.float32),
         },
     )
+    new_adata.obs["leiden"], new_adata.obsm["X_umap"] = compute_embedding(new_adata)
     return TableModel.parse(new_adata, region=LABELS_KEY, region_key="region", instance_key="cell_id")
 
 

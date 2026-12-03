@@ -61,9 +61,18 @@ def create_config():
     obs_sets = vc.add_view("obsSets", dataset=dataset)
     feature_list = vc.add_view("featureList", dataset=dataset)
 
+    # The cell spot layer, cell sets, and feature list share one color encoding
+    # (and feature selection), so selecting a set or a gene recolors the cells.
+    obs_color_encoding, feature_selection = vc.add_coordination("obsColorEncoding", "featureSelection")
+    obs_color_encoding.set_value("cellSetSelection")
+    feature_selection.set_value(None)
+    obs_sets.use_coordination(obs_color_encoding)
+    feature_list.use_coordination(obs_color_encoding, feature_selection)
     vc.link_views_by_dict([spatial, layer_controller], {
         "spotLayer": CL([{
-            "obsColorEncoding": "cellSetSelection",
+            "obsType": "cell",
+            "obsColorEncoding": obs_color_encoding,
+            "featureSelection": feature_selection,
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsSpots"))
     vc.link_views([spatial, layer_controller, obs_sets, feature_list], ["obsType"], ["cell"])

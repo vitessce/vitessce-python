@@ -79,6 +79,34 @@
     "imageLayer": {
       "init_A_image_0": "__dummy__"
     },
+    "photometricInterpretation": {
+      "init_A_image_0": "BlackIsZero"
+    },
+    "spatialLayerOpacity": {
+      "init_A_image_0": 1.0
+    },
+    "imageChannel": {
+      "init_A_image_0": "__dummy__"
+    },
+    "spatialTargetC": {
+      "init_A_image_0": 0
+    },
+    "spatialChannelColor": {
+      "init_A_image_0": [
+        255,
+        255,
+        255
+      ]
+    },
+    "spatialChannelWindow": {
+      "init_A_image_0": [
+        0,
+        160
+      ]
+    },
+    "spatialChannelVisible": {
+      "init_A_image_0": true
+    },
     "metaCoordinationScopes": {
       "init_A_image_0": {
         "imageLayer": [
@@ -97,7 +125,35 @@
       }
     },
     "metaCoordinationScopesBy": {
-      "init_A_image_0": {},
+      "init_A_image_0": {
+        "imageLayer": {
+          "photometricInterpretation": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "spatialLayerOpacity": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "imageChannel": {
+            "init_A_image_0": [
+              "init_A_image_0"
+            ]
+          }
+        },
+        "imageChannel": {
+          "spatialTargetC": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "spatialChannelColor": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "spatialChannelWindow": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "spatialChannelVisible": {
+            "init_A_image_0": "init_A_image_0"
+          }
+        }
+      },
       "init_A_obsSegmentations_0": {
         "segmentationLayer": {
           "segmentationChannel": {

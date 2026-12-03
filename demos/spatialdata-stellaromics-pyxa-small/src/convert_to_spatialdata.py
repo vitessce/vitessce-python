@@ -24,7 +24,8 @@ from os.path import isdir
 import numpy as np
 import scanpy as sc
 from spatialdata import read_zarr
-from spatialdata.models import PointsModel
+from spatialdata.models import Image3DModel, PointsModel
+from spatialdata.transformations import get_transformation
 from spatialdata_io.experimental import pyxa
 from vitessce.data_utils import (
     sdata_morton_sort_points,
@@ -34,6 +35,7 @@ from vitessce.data_utils import (
 
 TABLE = "rna"
 POINTS = "transcripts"
+IMAGE = "mosaic_image"
 
 
 def add_clusters(adata):
@@ -56,12 +58,29 @@ def add_clusters(adata):
     adata.obsm["X_umap"] = umap
 
 
+def rebuild_image_pyramid(sdata):
+    # The reader's pyramid downsamples z along with y/x (and chunks 32 z-planes together).
+    # Vitessce renders one z-plane at a time from each resolution level, so every level
+    # needs all of the z-planes: downsample only y/x, and chunk one z-plane at a time.
+    image = sdata.images[IMAGE]
+    full_res = image["scale0"]["image"] if "scale0" in image else image
+    sdata.images[IMAGE] = Image3DModel.parse(
+        full_res.data,
+        dims=("c", "z", "y", "x"),
+        c_coords=full_res.coords["c"].values,
+        transformations=get_transformation(full_res, get_all=True),
+        scale_factors=[{"z": 1, "y": 2, "x": 2}] * 4,
+        chunks=(1, 1, 1024, 1024),
+    )
+
+
 def process(input_dir, output_path):
     # Shapes: cell_boundaries (2D footprint per cell, annotated by the table) and
     # cell_boundaries_z (per-cell, per-z-plane polygons, with a Z_um column).
     # Image: mosaic_image (3D, multiscale DAPI).
     # Points: transcripts (3D, x/y/z in um).
     sdata = pyxa(input_dir, labels=False)
+    rebuild_image_pyramid(sdata)
     add_clusters(sdata.tables[TABLE])
     # Store X as CSC, so that Vitessce can read one gene (column) at a time.
     sdata.tables[TABLE].X = sdata.tables[TABLE].X.tocsc()

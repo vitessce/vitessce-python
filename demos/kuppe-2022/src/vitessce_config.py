@@ -16,25 +16,23 @@ Jinja2 placeholder that ../../fill_template.py later replaces.
 import argparse
 import json
 
-from vitessce import VitessceConfig, AnnDataWrapper, ImageOmeZarrWrapper, hconcat, vconcat
+from vitessce import (
+    VitessceConfig,
+    AnnDataWrapper,
+    ImageOmeZarrWrapper,
+    CoordinationLevel as CL,
+    get_initial_coordination_scope_prefix,
+    hconcat,
+    vconcat,
+)
 
 BASE_URL = "{{ base_url }}"
 # OME-Zarr outputs are uploaded to GCS.
 BASE_URL_GCP = "{{ base_url_gcp }}"
 
-SPATIAL_IMAGE_LAYER = [{
-    "type": "raster",
-    "index": 0,
-    "colormap": None,
-    "transparentColor": None,
-    "opacity": 1,
-    "domainType": "Min/Max",
-    "channels": [
-        {"selection": {"c": 0}, "color": [255, 0, 0], "visible": True, "slider": [0, 255]},
-        {"selection": {"c": 1}, "color": [0, 255, 0], "visible": True, "slider": [0, 255]},
-        {"selection": {"c": 2}, "color": [0, 0, 255], "visible": True, "slider": [0, 255]},
-    ],
-}]
+# Visium spot radius in the hires image coordinates of obsm/xy_scaled:
+# spot_diameter_fullres (76.31) / 2 * tissue_hires_scalef (0.2032), from the Visium scalefactors.
+SPOT_RADIUS = 7.75
 
 
 def create_config():
@@ -69,8 +67,7 @@ def create_config():
     ))
     dataset.add_object(AnnDataWrapper(
         adata_url=f"{BASE_URL}/kuppe_2022_nature.visium.h5ad.zarr",
-        obs_locations_path="obsm/xy_scaled",
-        obs_segmentations_path="obsm/xy_segmentations_scaled",
+        obs_spots_path="obsm/xy_scaled",
         obs_feature_matrix_path="layers/X_uint8",
         feature_labels_path="var/feature_name",
         obs_set_paths=["obs/cell_type", "obs/development_stage", "obs/disease", "obs/sex"],
@@ -83,14 +80,12 @@ def create_config():
 
     cell_sets = vc.add_view("obsSets", dataset=dataset, uid="A-cell")
     spot_sets = vc.add_view("obsSets", dataset=dataset, uid="A-spot")
-    spatial = vc.add_view("spatial", dataset=dataset, uid="B")
+    spatial = vc.add_view("spatialBeta", dataset=dataset, uid="B")
     rna_scatterplot = vc.add_view("scatterplot", dataset=dataset, uid="C")
     atac_scatterplot = vc.add_view("scatterplot", dataset=dataset, uid="D")
     feature_list = vc.add_view("featureList", dataset=dataset, uid="E")
     description = vc.add_view("description", dataset=dataset, uid="H")
-    layer_controller = vc.add_view(
-        "layerController", dataset=dataset, uid="I",
-    ).set_props(disableChannelsIfRgbDetected=True)
+    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset, uid="I")
 
     vc.link_views([rna_scatterplot], ["embeddingType"], ["snRNA UMAP"])
     vc.link_views([atac_scatterplot], ["embeddingType"], ["snATAC UMAP"])
@@ -105,31 +100,43 @@ def create_config():
     vc.link_views([rna_scatterplot], ["featureValueType", "featureValueColormapRange"], ["transcript count", [0, 0.1]])
     vc.link_views([atac_scatterplot], ["featureValueType", "featureValueColormapRange"], ["mapped peak count", [0, 0.1]])
 
-    # Visium spots.
-    vc.link_views(
-        [spot_sets, spatial, layer_controller],
-        ["obsType"],
-        ["spot"],
-    )
-    vc.link_views([spot_sets, spatial], ["obsSetSelection", "obsSetColor"], [None, None])
-    vc.link_views([spatial], ["featureValueType"], ["detection count"])
-    vc.link_views(
-        [spatial, layer_controller],
-        ["spatialSegmentationLayer", "spatialImageLayer"],
-        [{"radius": 65, "stroked": True, "visible": True, "opacity": 1}, SPATIAL_IMAGE_LAYER],
-    )
-
     # Shared gene selection and color encoding.
-    vc.link_views(
-        [cell_sets, spot_sets, spatial, rna_scatterplot, atac_scatterplot, feature_list],
-        ["obsColorEncoding"],
-        ["cellSetSelection"],
+    obs_color_encoding, feature_type, feature_selection = vc.add_coordination(
+        "obsColorEncoding", "featureType", "featureSelection",
     )
-    vc.link_views(
-        [spatial, rna_scatterplot, atac_scatterplot, feature_list],
-        ["featureType", "featureSelection"],
-        ["gene", None],
-    )
+    obs_color_encoding.set_value("cellSetSelection")
+    feature_type.set_value("gene")
+    feature_selection.set_value(None)
+    for view in [cell_sets, spot_sets, rna_scatterplot, atac_scatterplot, feature_list]:
+        view.use_coordination(obs_color_encoding)
+    for view in [rna_scatterplot, atac_scatterplot, feature_list]:
+        view.use_coordination(feature_type, feature_selection)
+
+    # Visium spots: spot sets, the spatial spot layer, and the layer controller.
+    spot_obs_type, spot_set_selection, spot_set_color = vc.add_coordination("obsType", "obsSetSelection", "obsSetColor")
+    spot_obs_type.set_value("spot")
+    spot_set_selection.set_value(None)
+    spot_set_color.set_value(None)
+    spot_sets.use_coordination(spot_obs_type, spot_set_selection, spot_set_color)
+    for view in [spatial, layer_controller]:
+        view.use_coordination(spot_obs_type)
+    vc.link_views_by_dict([spatial, layer_controller], {
+        "imageLayer": CL([{
+            "photometricInterpretation": "RGB",
+        }]),
+    }, scope_prefix=get_initial_coordination_scope_prefix("kuppe_2022_nature", "image"))
+    vc.link_views_by_dict([spatial, layer_controller], {
+        "spotLayer": CL([{
+            "obsType": spot_obs_type,
+            "spatialSpotRadius": SPOT_RADIUS,
+            "featureType": feature_type,
+            "featureValueType": "detection count",
+            "featureSelection": feature_selection,
+            "obsColorEncoding": obs_color_encoding,
+            "obsSetSelection": spot_set_selection,
+            "obsSetColor": spot_set_color,
+        }]),
+    }, scope_prefix=get_initial_coordination_scope_prefix("kuppe_2022_nature", "obsSpots"))
 
     vc.layout(vconcat(
         hconcat(

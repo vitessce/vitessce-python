@@ -16,9 +16,18 @@ Jinja2 placeholder that ../../fill_template.py later replaces.
 import argparse
 import json
 
-from vitessce import VitessceConfig, AnnDataWrapper, hconcat, vconcat
+from vitessce import (
+    VitessceConfig,
+    AnnDataWrapper,
+    CoordinationLevel as CL,
+    get_initial_coordination_scope_prefix,
+    hconcat,
+    vconcat,
+)
 
 BASE_URL = "{{ base_url }}"
+# Bead radius, in the units of obsm/X_spatial (matches the diamonds drawn by src/convert_to_zarr.py).
+SPOT_RADIUS = 10
 
 
 def create_config():
@@ -32,8 +41,7 @@ def create_config():
         obs_feature_matrix_path="X",
         obs_embedding_paths=["obsm/X_umap"],
         obs_embedding_names=["UMAP"],
-        obs_locations_path="obsm/X_spatial",
-        obs_segmentations_path="obsm/X_segmentations",
+        obs_spots_path="obsm/X_spatial",
         obs_set_paths=["obs/cell_type"],
         obs_set_names=["Bead Type"],
         feature_labels_path="var/feature_name",
@@ -47,20 +55,33 @@ def create_config():
     obs_sets = vc.add_view("obsSets", dataset=dataset)
     obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset)
     scatterplot = vc.add_view("scatterplot", dataset=dataset, mapping="UMAP")
-    spatial = vc.add_view("spatial", dataset=dataset)
-    layer_controller = vc.add_view("layerController", dataset=dataset)
+    spatial = vc.add_view("spatialBeta", dataset=dataset)
+    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
     feature_list = vc.add_view("featureList", dataset=dataset)
     description = vc.add_view("description", dataset=dataset)
 
     vc.link_views([obs_sets, obs_set_sizes, scatterplot, spatial, layer_controller, feature_list], ["obsType"], ["bead"])
-    vc.link_views([scatterplot, spatial, layer_controller, feature_list], ["featureType"], ["gene"])
-    vc.link_views([scatterplot, spatial, layer_controller], ["featureValueType"], ["expression"])
-    vc.link_views([scatterplot, spatial], ["featureValueColormapRange"], [[0.0, 0.1]])
-    vc.link_views(
-        [spatial, layer_controller],
-        ["spatialSegmentationLayer"],
-        [{"opacity": 1, "radius": 50, "visible": True, "stroked": False}],
+    # The bead spot layer shares its feature and color scopes with the UMAP, feature list, and bead sets.
+    feature_type, feature_value_type, colormap_range, obs_color_encoding = vc.add_coordination(
+        "featureType", "featureValueType", "featureValueColormapRange", "obsColorEncoding",
     )
+    feature_type.set_value("gene")
+    feature_value_type.set_value("expression")
+    colormap_range.set_value([0.0, 0.1])
+    obs_color_encoding.set_value("cellSetSelection")
+    scatterplot.use_coordination(feature_type, feature_value_type, colormap_range, obs_color_encoding)
+    feature_list.use_coordination(feature_type, obs_color_encoding)
+    obs_sets.use_coordination(obs_color_encoding)
+    vc.link_views_by_dict([spatial, layer_controller], {
+        "spotLayer": CL([{
+            "obsType": "bead",
+            "spatialSpotRadius": SPOT_RADIUS,
+            "featureType": feature_type,
+            "featureValueType": feature_value_type,
+            "featureValueColormapRange": colormap_range,
+            "obsColorEncoding": obs_color_encoding,
+        }]),
+    }, scope_prefix=get_initial_coordination_scope_prefix("marshall_2022", "obsSpots"))
 
     vc.layout(hconcat(
         vconcat(

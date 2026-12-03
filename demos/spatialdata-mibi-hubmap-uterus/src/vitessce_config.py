@@ -53,19 +53,22 @@ def create_config():
         obs_feature_matrix_path="tables/table/X",
         obs_segmentations_path="labels/cell_labels",
         obs_set_paths=[
+            "tables/table/obs/leiden",
             "tables/table/obs/k_means_mean_expression",
             "tables/table/obs/k_means_covariance_expression",
             "tables/table/obs/k_means_total_expression",
             "tables/table/obs/k_means_umap_all_features",
         ],
         obs_set_names=[
+            "Leiden",
             "SPRM K-Means [Mean] Expression",
             "SPRM K-Means [Covariance] Expression",
             "SPRM K-Means [Total] Expression",
             "SPRM K-Means [UMAP All Features]",
         ],
-        obs_embedding_paths=["tables/table/obsm/X_tsne"],
-        obs_embedding_names=["t-SNE"],
+        # UMAP computed from the marker intensities by src/sprm_to_spatialdata.py.
+        obs_embedding_paths=["tables/table/obsm/X_umap"],
+        obs_embedding_names=["UMAP"],
         coordinate_system="global",
         coordination_values={"obsType": "cell", "featureType": "marker"},
     )
@@ -78,12 +81,19 @@ def create_config():
     scatterplot = vc.add_view("scatterplot", dataset=dataset)
     heatmap = vc.add_view("heatmap", dataset=dataset)
 
-    vc.link_views([scatterplot], ["embeddingType"], ["t-SNE"])
-    # The segmentation outlines, feature list, cell sets, t-SNE, and heatmap share one color encoding.
-    [obs_color_encoding] = vc.add_coordination("obsColorEncoding")
+    vc.link_views([scatterplot], ["embeddingType"], ["UMAP"])
+    # The segmentations, feature list, cell sets, UMAP, and heatmap share the feature type
+    # (the table's features are markers, not genes), feature selection, and color encoding.
+    feature_type, feature_selection, obs_color_encoding = vc.add_coordination(
+        "featureType", "featureSelection", "obsColorEncoding",
+    )
+    feature_type.set_value("marker")
+    feature_selection.set_value(None)
     obs_color_encoding.set_value("cellSetSelection")
+    for view in [spatial, layer_controller]:
+        view.use_coordination(feature_type)
     for view in [feature_list, obs_sets, scatterplot, heatmap]:
-        view.use_coordination(obs_color_encoding)
+        view.use_coordination(feature_type, feature_selection, obs_color_encoding)
 
     vc.link_views_by_dict([spatial, layer_controller], {
         "imageLayer": CL([{
@@ -105,6 +115,9 @@ def create_config():
             "spatialLayerVisible": True,
             "spatialLayerOpacity": 1.0,
             "segmentationChannel": CL([{
+                "obsType": "cell",
+                "featureType": feature_type,
+                "featureSelection": feature_selection,
                 "obsColorEncoding": obs_color_encoding,
                 "spatialChannelVisible": True,
                 "spatialSegmentationFilled": False,

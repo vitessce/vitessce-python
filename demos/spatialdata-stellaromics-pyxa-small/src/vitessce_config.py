@@ -69,7 +69,17 @@ def create_config():
 
     vc.link_views([scatterplot], ["embeddingType"], ["UMAP"])
     vc.link_views_by_dict([spatial, layer_controller], {
-        "imageLayer": CL([{}]),
+        "imageLayer": CL([{
+            "photometricInterpretation": "BlackIsZero",
+            "spatialLayerOpacity": 1.0,
+            # The 3D image has a single DAPI channel (uint8).
+            "imageChannel": CL([{
+                "spatialTargetC": 0,
+                "spatialChannelColor": [255, 255, 255],
+                "spatialChannelWindow": [0, 160],
+                "spatialChannelVisible": True,
+            }]),
+        }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "image"))
     vc.link_views_by_dict([spatial, layer_controller], {
         "segmentationLayer": CL([{

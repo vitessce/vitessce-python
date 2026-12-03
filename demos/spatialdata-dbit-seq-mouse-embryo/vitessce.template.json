@@ -87,13 +87,15 @@
       "init_rna_0": "pixel",
       "init_protein_0": "pixel"
     },
-    "obsColorEncoding": {
-      "A": "cellSetSelection",
-      "B": "geneSelection",
-      "C": "geneSelection"
-    },
     "embeddingType": {
       "A": "UMAP"
+    },
+    "obsColorEncoding": {
+      "A": "geneSelection"
+    },
+    "spatialLayerOpacity": {
+      "A": 1.0,
+      "B": 1.0
     },
     "featureType": {
       "A": "gene",
@@ -118,12 +120,6 @@
     "photometricInterpretation": {
       "init_rna_0": "RGB",
       "init_protein_0": "RGB"
-    },
-    "spatialLayerOpacity": {
-      "init_rna_0": 1.0,
-      "init_rna_1": 1.0,
-      "init_protein_0": 1.0,
-      "init_protein_1": 1.0
     },
     "segmentationLayer": {
       "init_rna_0": "__dummy__",
@@ -170,12 +166,12 @@
             "init_rna_0": "init_rna_0"
           },
           "spatialLayerOpacity": {
-            "init_rna_0": "init_rna_0"
+            "init_rna_0": "A"
           }
         },
         "segmentationLayer": {
           "spatialLayerOpacity": {
-            "init_rna_0": "init_rna_1"
+            "init_rna_0": "B"
           },
           "segmentationChannel": {
             "init_rna_0": [
@@ -197,7 +193,7 @@
             "init_rna_0": "A"
           },
           "obsColorEncoding": {
-            "init_rna_0": "B"
+            "init_rna_0": "A"
           },
           "spatialChannelOpacity": {
             "init_rna_0": "init_rna_0"
@@ -216,12 +212,12 @@
             "init_protein_0": "init_protein_0"
           },
           "spatialLayerOpacity": {
-            "init_protein_0": "init_protein_0"
+            "init_protein_0": "A"
           }
         },
         "segmentationLayer": {
           "spatialLayerOpacity": {
-            "init_protein_0": "init_protein_1"
+            "init_protein_0": "B"
           },
           "segmentationChannel": {
             "init_protein_0": [
@@ -243,7 +239,7 @@
             "init_protein_0": "B"
           },
           "obsColorEncoding": {
-            "init_protein_0": "C"
+            "init_protein_0": "A"
           },
           "spatialChannelOpacity": {
             "init_protein_0": "init_protein_0"
@@ -310,7 +306,7 @@
         "featureType": "A",
         "featureValueType": "A",
         "featureSelection": "A",
-        "obsColorEncoding": "B"
+        "obsColorEncoding": "A"
       },
       "x": 3,
       "y": 3,
@@ -371,7 +367,7 @@
         "featureType": "B",
         "featureValueType": "B",
         "featureSelection": "B",
-        "obsColorEncoding": "C"
+        "obsColorEncoding": "A"
       },
       "x": 9,
       "y": 3,
@@ -398,8 +394,11 @@
       "coordinationScopes": {
         "dataset": "A",
         "obsType": "A",
-        "obsColorEncoding": "A",
-        "embeddingType": "A"
+        "embeddingType": "A",
+        "featureType": "A",
+        "featureValueType": "A",
+        "featureSelection": "A",
+        "obsColorEncoding": "A"
       },
       "x": 0,
       "y": 6,

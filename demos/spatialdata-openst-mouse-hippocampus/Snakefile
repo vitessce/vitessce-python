@@ -1,0 +1,80 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+
+# Open-ST (academic; Rajewsky lab) adult mouse hippocampus example dataset.
+#
+# - Datasets page: https://github.com/rajewsky-lab/openst/blob/main/docs/examples/datasets.md
+#   ("adult_mouse_hippocampus_by_cell.h5ad.tar.gz", MD5 c837f3184d25fb4842a0e27bde1b3941, 683 MB;
+#   it extracts to openst_demo_adult_mouse_by_cell.h5ad, 3.3 GB).
+#   This is the output of the Open-ST tutorial (https://rajewsky-lab.github.io/openst/latest/examples/adult_mouse/),
+#   with the transcripts aggregated by image-based cell segmentation and the aligned H&E image and mask in `uns/spatial`.
+# - Publication: Schott, M. et al. "Open-ST: High-resolution spatial transcriptomics in 3D." Cell 187, 3953-3972 (2024).
+#   https://doi.org/10.1016/j.cell.2024.05.055
+# - The processed data are also in GEO (GSE251926) and the raw reads in SRA (PRJNA1055947).
+OPENST_URL = "http://bimsbstatic.mdc-berlin.de/rajewsky/openst-public-data/adult_mouse_by_cell.h5ad.tar.gz"
+OPENST_MD5 = "c837f3184d25fb4842a0e27bde1b3941"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+# Convert the h5ad (with the H&E image and segmentation mask in uns/spatial) to SpatialData,
+# and compute Leiden clusters and a UMAP.
+rule convert_to_spatialdata:
+    input:
+        (RAW_DIR / "openst_demo_adult_mouse_by_cell.h5ad")
+    output:
+        directory(PROCESSED_DIR / "openst_mouse_hippocampus.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "convert_to_spatialdata.py")
+    shell:
+        '''
+        uv run --script {params.script} \
+            -i {input} \
+            -o {output}
+        '''
+
+rule extract_data:
+    input:
+        (RAW_DIR / "adult_mouse_by_cell.h5ad.tar.gz")
+    output:
+        (RAW_DIR / "openst_demo_adult_mouse_by_cell.h5ad")
+    params:
+        raw_dir=RAW_DIR
+    shell:
+        '''
+        tar -xzf {input} -C {params.raw_dir}
+        touch {output}
+        '''
+
+rule download_data:
+    output:
+        (RAW_DIR / "adult_mouse_by_cell.h5ad.tar.gz")
+    params:
+        file_url=OPENST_URL,
+        md5=OPENST_MD5
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        python3 -c "import hashlib, sys; h = hashlib.md5(open('{output}', 'rb').read()).hexdigest(); sys.exit(0 if h == '{params.md5}' else f'MD5 mismatch: {{h}}')"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

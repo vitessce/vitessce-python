@@ -16,7 +16,7 @@ Jinja2 placeholder that ../../fill_template.py later replaces.
 import argparse
 import json
 
-from vitessce import VitessceConfig, AnnDataWrapper, ImageOmeZarrWrapper
+from vitessce import VitessceConfig, AnnDataWrapper, ImageOmeZarrWrapper, hconcat, vconcat
 
 BASE_URL = "{{ base_url }}"
 # OME-Zarr outputs are uploaded to GCS.
@@ -81,15 +81,15 @@ def create_config():
         img_url=f"{BASE_URL_GCP}/kuppe_2022_nature.visium.ome.zarr",
     ))
 
-    cell_sets = vc.add_view("obsSets", dataset=dataset, x=3, y=4, w=3, h=2, uid="A-cell")
-    spot_sets = vc.add_view("obsSets", dataset=dataset, x=3, y=6, w=3, h=2, uid="A-spot")
-    spatial = vc.add_view("spatial", dataset=dataset, x=8, y=0, w=4, h=4, uid="B")
-    rna_scatterplot = vc.add_view("scatterplot", dataset=dataset, x=0, y=0, w=4, h=4, uid="C")
-    atac_scatterplot = vc.add_view("scatterplot", dataset=dataset, x=4, y=0, w=4, h=4, uid="D")
-    feature_list = vc.add_view("featureList", dataset=dataset, x=6, y=4, w=3, h=4, uid="E")
-    vc.add_view("description", dataset=dataset, x=0, y=4, w=3, h=4, uid="H")
+    cell_sets = vc.add_view("obsSets", dataset=dataset, uid="A-cell")
+    spot_sets = vc.add_view("obsSets", dataset=dataset, uid="A-spot")
+    spatial = vc.add_view("spatial", dataset=dataset, uid="B")
+    rna_scatterplot = vc.add_view("scatterplot", dataset=dataset, uid="C")
+    atac_scatterplot = vc.add_view("scatterplot", dataset=dataset, uid="D")
+    feature_list = vc.add_view("featureList", dataset=dataset, uid="E")
+    description = vc.add_view("description", dataset=dataset, uid="H")
     layer_controller = vc.add_view(
-        "layerController", dataset=dataset, x=9, y=4, w=3, h=4, uid="I",
+        "layerController", dataset=dataset, uid="I",
     ).set_props(disableChannelsIfRgbDetected=True)
 
     vc.link_views([rna_scatterplot], ["embeddingType"], ["snRNA UMAP"])
@@ -130,6 +130,23 @@ def create_config():
         ["featureType", "featureSelection"],
         ["gene", None],
     )
+
+    vc.layout(vconcat(
+        hconcat(
+            rna_scatterplot,
+            atac_scatterplot,
+            spatial,
+        ),
+        hconcat(
+            description,
+            vconcat(
+                cell_sets,
+                spot_sets,
+            ),
+            feature_list,
+            layer_controller,
+        ),
+    ))
     return vc
 
 

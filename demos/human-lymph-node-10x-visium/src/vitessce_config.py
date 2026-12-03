@@ -16,7 +16,7 @@ Jinja2 placeholder that ../../fill_template.py later replaces.
 import argparse
 import json
 
-from vitessce import VitessceConfig, AnnDataWrapper, ImageOmeZarrWrapper
+from vitessce import VitessceConfig, AnnDataWrapper, ImageOmeZarrWrapper, hconcat, vconcat
 
 BASE_URL = "{{ base_url }}"
 # OME-Zarr outputs are uploaded to GCS.
@@ -50,12 +50,12 @@ def create_config():
         img_url=f"{BASE_URL_GCP}/human_lymph_node_10x_visium.ome.zarr",
     ))
 
-    spatial_sets = vc.add_view("spatial", dataset=dataset, x=0, y=0, w=6, h=6)
-    spatial_genes = vc.add_view("spatial", dataset=dataset, x=6, y=0, w=6, h=6)
-    heatmap = vc.add_view("heatmap", dataset=dataset, x=6, y=6, w=6, h=6).set_props(transpose=True)
-    layer_controller = vc.add_view("layerController", dataset=dataset, x=0, y=6, w=2, h=6).set_props(disableChannelsIfRgbDetected=True)
-    obs_sets = vc.add_view("obsSets", dataset=dataset, x=2, y=6, w=2, h=6)
-    feature_list = vc.add_view("featureList", dataset=dataset, x=4, y=6, w=2, h=6)
+    spatial_sets = vc.add_view("spatial", dataset=dataset)
+    spatial_genes = vc.add_view("spatial", dataset=dataset)
+    heatmap = vc.add_view("heatmap", dataset=dataset).set_props(transpose=True)
+    layer_controller = vc.add_view("layerController", dataset=dataset).set_props(disableChannelsIfRgbDetected=True)
+    obs_sets = vc.add_view("obsSets", dataset=dataset)
+    feature_list = vc.add_view("featureList", dataset=dataset)
 
     vc.link_views([spatial_sets, spatial_genes, heatmap, layer_controller, obs_sets, feature_list], ["obsType"], ["spot"])
     vc.link_views(
@@ -86,6 +86,21 @@ def create_config():
     # Left spatial view: colored by cell set. Right spatial view: colored by gene.
     vc.link_views([spatial_sets, heatmap, obs_sets], ["obsColorEncoding"], ["cellSetSelection"])
     vc.link_views([spatial_genes, feature_list], ["obsColorEncoding", "featureSelection"], ["geneSelection", ["CR2"]])
+
+    vc.layout(hconcat(
+        vconcat(
+            spatial_sets,
+            hconcat(
+                layer_controller,
+                obs_sets,
+                feature_list,
+            ),
+        ),
+        vconcat(
+            spatial_genes,
+            heatmap,
+        ),
+    ))
     return vc
 
 

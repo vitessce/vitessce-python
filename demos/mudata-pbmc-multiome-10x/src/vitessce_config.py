@@ -16,7 +16,7 @@ Jinja2 placeholder that ../../fill_template.py later replaces.
 import argparse
 import json
 
-from vitessce import VitessceConfig, AnnDataWrapper, MultivecZarrWrapper
+from vitessce import VitessceConfig, AnnDataWrapper, MultivecZarrWrapper, hconcat, vconcat
 
 BASE_URL = "{{ base_url }}"
 MUDATA_URL = f"{BASE_URL}/pbmc_multiome_10x.h5mu.zarr"
@@ -54,13 +54,13 @@ def create_config():
         zarr_url=f"{BASE_URL}/pbmc_multiome_10x.genomic-profiles.zarr",
     ))
 
-    rna_scatterplot = vc.add_view("scatterplot", dataset=dataset, x=0, y=0, w=6, h=4)
-    atac_scatterplot = vc.add_view("scatterplot", dataset=dataset, x=6, y=0, w=6, h=4)
-    obs_sets = vc.add_view("obsSets", dataset=dataset, x=0, y=4, w=4, h=4)
-    gene_list = vc.add_view("featureList", dataset=dataset, x=4, y=4, w=4, h=4)
-    gene_activity_list = vc.add_view("featureList", dataset=dataset, x=8, y=4, w=4, h=4)
-    vc.add_view("genomicProfiles", dataset=dataset, x=0, y=8, w=8, h=4).set_props(assembly="hg38")
-    obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset, x=8, y=8, w=4, h=4)
+    rna_scatterplot = vc.add_view("scatterplot", dataset=dataset)
+    atac_scatterplot = vc.add_view("scatterplot", dataset=dataset)
+    obs_sets = vc.add_view("obsSets", dataset=dataset)
+    gene_list = vc.add_view("featureList", dataset=dataset)
+    gene_activity_list = vc.add_view("featureList", dataset=dataset)
+    genomicprofiles = vc.add_view("genomicProfiles", dataset=dataset).set_props(assembly="hg38")
+    obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset)
 
     vc.link_views([rna_scatterplot, atac_scatterplot, obs_sets, gene_list, gene_activity_list, obs_set_sizes], ["obsType"], ["cell"])
     vc.link_views(
@@ -75,6 +75,23 @@ def create_config():
     )
     vc.link_views([rna_scatterplot], ["embeddingType"], ["RNA UMAP"])
     vc.link_views([atac_scatterplot], ["embeddingType"], ["ATAC UMAP"])
+
+    vc.layout(vconcat(
+        hconcat(
+            rna_scatterplot,
+            atac_scatterplot,
+        ),
+        hconcat(
+            obs_sets,
+            gene_list,
+            gene_activity_list,
+        ),
+        hconcat(
+            genomicprofiles,
+            obs_set_sizes,
+            split=[8, 4],
+        ),
+    ))
     return vc
 
 

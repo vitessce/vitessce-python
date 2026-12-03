@@ -73,7 +73,7 @@
       "x": 4,
       "y": 0,
       "w": 4,
-      "h": 4
+      "h": 6
     },
     {
       "component": "obsSetSizes",
@@ -84,7 +84,7 @@
       "x": 8,
       "y": 0,
       "w": 4,
-      "h": 4
+      "h": 6
     },
     {
       "component": "scatterplot",
@@ -99,7 +99,7 @@
       "x": 0,
       "y": 0,
       "w": 4,
-      "h": 4
+      "h": 6
     },
     {
       "component": "heatmap",
@@ -111,9 +111,9 @@
         "featureValueColormapRange": "A"
       },
       "x": 0,
-      "y": 4,
+      "y": 6,
       "w": 8,
-      "h": 4,
+      "h": 6,
       "props": {
         "transpose": true
       }
@@ -125,9 +125,9 @@
         "featureType": "A"
       },
       "x": 8,
-      "y": 4,
+      "y": 6,
       "w": 2,
-      "h": 4
+      "h": 6
     },
     {
       "component": "description",
@@ -135,9 +135,9 @@
         "dataset": "A"
       },
       "x": 10,
-      "y": 4,
+      "y": 6,
       "w": 2,
-      "h": 4
+      "h": 6
     }
   ],
   "initStrategy": "auto"

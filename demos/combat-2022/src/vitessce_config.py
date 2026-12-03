@@ -16,7 +16,7 @@ Jinja2 placeholder that ../../fill_template.py later replaces.
 import argparse
 import json
 
-from vitessce import VitessceConfig, AnnDataWrapper
+from vitessce import VitessceConfig, AnnDataWrapper, hconcat, vconcat
 
 BASE_URL = "{{ base_url }}"
 ADATA_URL = f"{BASE_URL}/combat_2022_cell.h5ad.zarr"
@@ -56,13 +56,13 @@ def create_config():
         },
     ))
 
-    obs_sets = vc.add_view("obsSets", dataset=dataset, x=7, y=0, w=3, h=4)
-    obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset, x=7, y=4, w=5, h=4)
-    gene_scatterplot = vc.add_view("scatterplot", dataset=dataset, x=0, y=0, w=4, h=4)
-    antibody_scatterplot = vc.add_view("scatterplot", dataset=dataset, x=0, y=4, w=4, h=4)
-    vc.add_view("description", dataset=dataset, x=10, y=0, w=2, h=4)
-    gene_list = vc.add_view("featureList", dataset=dataset, x=4, y=0, w=3, h=4)
-    antibody_list = vc.add_view("featureList", dataset=dataset, x=4, y=4, w=3, h=4)
+    obs_sets = vc.add_view("obsSets", dataset=dataset)
+    obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset)
+    gene_scatterplot = vc.add_view("scatterplot", dataset=dataset)
+    antibody_scatterplot = vc.add_view("scatterplot", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset)
+    gene_list = vc.add_view("featureList", dataset=dataset)
+    antibody_list = vc.add_view("featureList", dataset=dataset)
 
     # Both scatterplots share the same embedding, camera, and obsType.
     vc.link_views(
@@ -84,6 +84,26 @@ def create_config():
     )
     vc.link_views([gene_scatterplot], ["featureValueType", "featureValueColormapRange"], ["expression", [0, 0.05]])
     vc.link_views([antibody_scatterplot], ["featureValueType", "featureValueColormapRange"], ["capture", [0, 0.05]])
+
+    vc.layout(hconcat(
+        vconcat(
+            gene_scatterplot,
+            antibody_scatterplot,
+        ),
+        vconcat(
+            gene_list,
+            antibody_list,
+        ),
+        vconcat(
+            hconcat(
+                obs_sets,
+                description,
+                split=[3, 2],
+            ),
+            obs_set_sizes,
+        ),
+        split=[4, 3, 5],
+    ))
     return vc
 
 

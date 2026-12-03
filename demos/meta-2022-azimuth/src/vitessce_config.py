@@ -16,7 +16,7 @@ Jinja2 placeholder that ../../fill_template.py later replaces.
 import argparse
 import json
 
-from vitessce import VitessceConfig, AnnDataWrapper
+from vitessce import VitessceConfig, AnnDataWrapper, hconcat, vconcat
 
 BASE_URL = "{{ base_url }}"
 
@@ -62,15 +62,29 @@ def create_config():
         },
     ))
 
-    obs_sets = vc.add_view("obsSets", dataset=dataset, x=10, y=6, w=2, h=6)
-    obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset, x=8, y=1, w=4, h=5)
-    scatterplot = vc.add_view("scatterplot", dataset=dataset, mapping="UMAP", x=0, y=0, w=8, h=12)
-    feature_list = vc.add_view("featureList", dataset=dataset, x=8, y=6, w=2, h=6)
-    vc.add_view("description", dataset=dataset, x=8, y=0, w=4, h=1)
+    obs_sets = vc.add_view("obsSets", dataset=dataset)
+    obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset)
+    scatterplot = vc.add_view("scatterplot", dataset=dataset, mapping="UMAP")
+    feature_list = vc.add_view("featureList", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset)
 
     vc.link_views([obs_sets, obs_set_sizes, scatterplot], ["obsType"], ["cell"])
     vc.link_views([scatterplot, feature_list], ["featureType"], ["gene"])
     vc.link_views([scatterplot], ["featureValueType"], ["expression"])
+
+    vc.layout(hconcat(
+        scatterplot,
+        vconcat(
+            description,
+            obs_set_sizes,
+            hconcat(
+                feature_list,
+                obs_sets,
+            ),
+            split=[1, 5, 6],
+        ),
+        split=[8, 4],
+    ))
     return vc
 
 

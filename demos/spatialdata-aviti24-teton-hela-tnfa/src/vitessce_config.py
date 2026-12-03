@@ -21,6 +21,8 @@ from vitessce import (
     SpatialDataWrapper,
     CoordinationLevel as CL,
     get_initial_coordination_scope_prefix,
+    hconcat,
+    vconcat,
 )
 
 BASE_URL = "{{ base_url }}"
@@ -54,11 +56,11 @@ def create_config():
     )
     dataset = vc.add_dataset(name="AVITI24 Teton").add_object(wrapper)
 
-    spatial = vc.add_view("spatialBeta", dataset=dataset, x=0, y=0, w=6, h=12)
-    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset, x=6, y=0, w=3, h=4)
-    feature_list = vc.add_view("featureList", dataset=dataset, x=9, y=0, w=3, h=4)
-    obs_sets = vc.add_view("obsSets", dataset=dataset, x=6, y=4, w=3, h=8)
-    scatterplot = vc.add_view("scatterplot", dataset=dataset, x=9, y=4, w=3, h=8)
+    spatial = vc.add_view("spatialBeta", dataset=dataset)
+    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
+    feature_list = vc.add_view("featureList", dataset=dataset)
+    obs_sets = vc.add_view("obsSets", dataset=dataset)
+    scatterplot = vc.add_view("scatterplot", dataset=dataset)
 
     obs_type, feature_type, obs_color_encoding = vc.add_coordination("obsType", "featureType", "obsColorEncoding")
     obs_type.set_value("cell")
@@ -78,6 +80,21 @@ def create_config():
         view.use_coordination(obs_type, feature_type)
     for view in [feature_list, obs_sets, scatterplot]:
         view.use_coordination(obs_type, feature_type, obs_color_encoding)
+
+    vc.layout(hconcat(
+        spatial,
+        vconcat(
+            layer_controller,
+            obs_sets,
+            split=[4, 8],
+        ),
+        vconcat(
+            feature_list,
+            scatterplot,
+            split=[4, 8],
+        ),
+        split=[6, 3, 3],
+    ))
     return vc
 
 

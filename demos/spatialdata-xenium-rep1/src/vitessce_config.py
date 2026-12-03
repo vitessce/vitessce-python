@@ -21,6 +21,8 @@ from vitessce import (
     SpatialDataWrapper,
     CoordinationLevel as CL,
     get_initial_coordination_scope_prefix,
+    hconcat,
+    vconcat,
 )
 
 BASE_URL = "{{ base_url }}"
@@ -71,7 +73,15 @@ def create_config():
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsPoints"))
     vc.link_views([spatial, layer_controller, feature_list, obs_sets], ["obsType"], ["cell"])
 
-    vc.layout(spatial | (feature_list / layer_controller / obs_sets))
+    vc.layout(hconcat(
+        spatial,
+        vconcat(
+            feature_list,
+            layer_controller,
+            obs_sets,
+            split=[3, 3, 6],
+        ),
+    ))
     return vc
 
 

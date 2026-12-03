@@ -16,7 +16,7 @@ Jinja2 placeholder that ../../fill_template.py later replaces.
 import argparse
 import json
 
-from vitessce import VitessceConfig, AnnDataWrapper
+from vitessce import VitessceConfig, AnnDataWrapper, hconcat, vconcat
 
 BASE_URL = "{{ base_url }}"
 MUDATA_URL = f"{BASE_URL}/flex_pbmc_cite_seq.h5mu.zarr"
@@ -51,14 +51,14 @@ def create_config():
         coordination_values={"obsType": "cell", "featureType": "protein", "featureValueType": "abundance"},
     ))
 
-    gene_scatterplot = vc.add_view("scatterplot", dataset=dataset, x=0, y=0, w=4, h=5).set_props(title="UMAP (RNA), colored by gene")
-    protein_scatterplot = vc.add_view("scatterplot", dataset=dataset, x=4, y=0, w=4, h=5).set_props(title="UMAP (RNA), colored by protein")
-    obs_sets = vc.add_view("obsSets", dataset=dataset, x=8, y=0, w=4, h=5)
-    gene_list = vc.add_view("featureList", dataset=dataset, x=0, y=5, w=2, h=4).set_props(title="Genes")
-    protein_list = vc.add_view("featureList", dataset=dataset, x=2, y=5, w=2, h=4).set_props(title="Proteins")
-    heatmap = vc.add_view("heatmap", dataset=dataset, x=4, y=5, w=8, h=4).set_props(transpose=True)
-    obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset, x=0, y=9, w=6, h=3)
-    vc.add_view("description", dataset=dataset, x=6, y=9, w=6, h=3)
+    gene_scatterplot = vc.add_view("scatterplot", dataset=dataset).set_props(title="UMAP (RNA), colored by gene")
+    protein_scatterplot = vc.add_view("scatterplot", dataset=dataset).set_props(title="UMAP (RNA), colored by protein")
+    obs_sets = vc.add_view("obsSets", dataset=dataset)
+    gene_list = vc.add_view("featureList", dataset=dataset).set_props(title="Genes")
+    protein_list = vc.add_view("featureList", dataset=dataset).set_props(title="Proteins")
+    heatmap = vc.add_view("heatmap", dataset=dataset).set_props(transpose=True)
+    obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset)
 
     vc.link_views([gene_scatterplot, protein_scatterplot], ["embeddingType"], ["UMAP"])
     vc.link_views([gene_scatterplot, protein_scatterplot, obs_sets, heatmap, obs_set_sizes], ["obsType"], ["cell"])
@@ -74,6 +74,25 @@ def create_config():
         ["protein", None, "cellSetSelection"],
     )
     vc.link_views([protein_scatterplot, heatmap], ["featureValueType"], ["abundance"])
+
+    vc.layout(vconcat(
+        hconcat(
+            gene_scatterplot,
+            protein_scatterplot,
+            obs_sets,
+        ),
+        hconcat(
+            gene_list,
+            protein_list,
+            heatmap,
+            split=[2, 2, 8],
+        ),
+        hconcat(
+            obs_set_sizes,
+            description,
+        ),
+        split=[5, 4, 3],
+    ))
     return vc
 
 

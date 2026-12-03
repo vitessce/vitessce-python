@@ -20,6 +20,8 @@ from vitessce import (
     VitessceConfig,
     SpatialDataWrapper,
     CoordinationLevel as CL,
+    hconcat,
+    vconcat,
 )
 
 BASE_URL = "{{ base_url }}"
@@ -59,15 +61,15 @@ def create_config():
     )
     dataset = vc.add_dataset(name="Spatial CUT&Tag-RNA-seq mouse brain, H3K27me3 (Zhang et al. 2023)").add_object(rna).add_object(cut_and_tag)
 
-    rna_spatial = vc.add_view("spatialBeta", dataset=dataset, x=0, y=0, w=3, h=6).set_props(title="Spatial (RNA)")
-    rna_layers = vc.add_view("layerControllerBeta", dataset=dataset, x=3, y=0, w=3, h=3).set_props(title="Layers (RNA)")
-    rna_features = vc.add_view("featureList", dataset=dataset, x=3, y=3, w=3, h=3).set_props(title="RNA features")
-    ct_spatial = vc.add_view("spatialBeta", dataset=dataset, x=6, y=0, w=3, h=6).set_props(title="Spatial (H3K27me3 gene score)")
-    ct_layers = vc.add_view("layerControllerBeta", dataset=dataset, x=9, y=0, w=3, h=3).set_props(title="Layers (H3K27me3 gene score)")
-    ct_features = vc.add_view("featureList", dataset=dataset, x=9, y=3, w=3, h=3).set_props(title="H3K27me3 gene score features")
-    obs_sets = vc.add_view("obsSets", dataset=dataset, x=8, y=6, w=4, h=6)
-    rna_scatterplot = vc.add_view("scatterplot", dataset=dataset, x=0, y=6, w=4, h=6)
-    ct_scatterplot = vc.add_view("scatterplot", dataset=dataset, x=4, y=6, w=4, h=6)
+    rna_spatial = vc.add_view("spatialBeta", dataset=dataset).set_props(title="Spatial (RNA)")
+    rna_layers = vc.add_view("layerControllerBeta", dataset=dataset).set_props(title="Layers (RNA)")
+    rna_features = vc.add_view("featureList", dataset=dataset).set_props(title="RNA features")
+    ct_spatial = vc.add_view("spatialBeta", dataset=dataset).set_props(title="Spatial (H3K27me3 gene score)")
+    ct_layers = vc.add_view("layerControllerBeta", dataset=dataset).set_props(title="Layers (H3K27me3 gene score)")
+    ct_features = vc.add_view("featureList", dataset=dataset).set_props(title="H3K27me3 gene score features")
+    obs_sets = vc.add_view("obsSets", dataset=dataset)
+    rna_scatterplot = vc.add_view("scatterplot", dataset=dataset)
+    ct_scatterplot = vc.add_view("scatterplot", dataset=dataset)
 
     # The two spatial views share zoom and target.
     vc.link_views([rna_spatial, ct_spatial], ["spatialZoom", "spatialTargetX", "spatialTargetY"], [None, None, None])
@@ -112,6 +114,26 @@ def create_config():
                 }]),
             }]),
         }, scope_prefix=f"init_{modality}_")
+
+    vc.layout(vconcat(
+        hconcat(
+            rna_spatial,
+            vconcat(
+                rna_layers,
+                rna_features,
+            ),
+            ct_spatial,
+            vconcat(
+                ct_layers,
+                ct_features,
+            ),
+        ),
+        hconcat(
+            rna_scatterplot,
+            ct_scatterplot,
+            obs_sets,
+        ),
+    ))
     return vc
 
 

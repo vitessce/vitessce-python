@@ -21,6 +21,8 @@ from vitessce import (
     SpatialDataWrapper,
     CoordinationLevel as CL,
     get_initial_coordination_scope_prefix,
+    hconcat,
+    vconcat,
 )
 
 BASE_URL = "{{ base_url }}"
@@ -54,10 +56,10 @@ def create_config():
     )
     dataset = vc.add_dataset(name="Zhuang-ABCA-4").add_object(wrapper)
 
-    spatial = vc.add_view("spatialBeta", dataset=dataset, x=0, y=0, w=8, h=12)
-    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset, x=8, y=0, w=4, h=3)
-    obs_sets = vc.add_view("obsSets", dataset=dataset, x=8, y=3, w=4, h=5)
-    feature_list = vc.add_view("featureList", dataset=dataset, x=8, y=8, w=4, h=4)
+    spatial = vc.add_view("spatialBeta", dataset=dataset)
+    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
+    obs_sets = vc.add_view("obsSets", dataset=dataset)
+    feature_list = vc.add_view("featureList", dataset=dataset)
 
     vc.link_views_by_dict([spatial, layer_controller], {
         "spotLayer": CL([{
@@ -65,6 +67,17 @@ def create_config():
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsSpots"))
     vc.link_views([spatial, layer_controller, obs_sets, feature_list], ["obsType"], ["cell"])
+
+    vc.layout(hconcat(
+        spatial,
+        vconcat(
+            layer_controller,
+            obs_sets,
+            feature_list,
+            split=[3, 5, 4],
+        ),
+        split=[8, 4],
+    ))
     return vc
 
 

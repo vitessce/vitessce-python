@@ -16,7 +16,7 @@ Jinja2 placeholder that ../../fill_template.py later replaces.
 import argparse
 import json
 
-from vitessce import VitessceConfig, AnnDataWrapper
+from vitessce import VitessceConfig, AnnDataWrapper, hconcat, vconcat
 
 BASE_URL = "{{ base_url }}"
 
@@ -45,17 +45,40 @@ def create_config():
         },
     ))
 
-    scatterplot = vc.add_view("scatterplot", dataset=dataset, mapping="UMAP", x=0, y=0, w=5, h=6)
-    obs_sets = vc.add_view("obsSets", dataset=dataset, x=5, y=0, w=3, h=3)
-    obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset, x=8, y=0, w=4, h=3)
-    feature_list = vc.add_view("featureList", dataset=dataset, x=5, y=3, w=3, h=3)
-    violin = vc.add_view("obsSetFeatureValueDistribution", dataset=dataset, x=8, y=3, w=4, h=3)
-    heatmap = vc.add_view("heatmap", dataset=dataset, x=0, y=6, w=9, h=4).set_props(transpose=True)
-    vc.add_view("description", dataset=dataset, x=9, y=6, w=3, h=4)
+    scatterplot = vc.add_view("scatterplot", dataset=dataset, mapping="UMAP")
+    obs_sets = vc.add_view("obsSets", dataset=dataset)
+    obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset)
+    feature_list = vc.add_view("featureList", dataset=dataset)
+    violin = vc.add_view("obsSetFeatureValueDistribution", dataset=dataset)
+    heatmap = vc.add_view("heatmap", dataset=dataset).set_props(transpose=True)
+    description = vc.add_view("description", dataset=dataset)
 
     vc.link_views([scatterplot, obs_sets, obs_set_sizes, violin, heatmap], ["obsType"], ["cell"])
     vc.link_views([scatterplot, feature_list, violin, heatmap], ["featureType"], ["gene"])
     vc.link_views([scatterplot, violin, heatmap], ["featureValueType"], ["expression"])
+
+    vc.layout(vconcat(
+        hconcat(
+            scatterplot,
+            vconcat(
+                obs_sets,
+                feature_list,
+                split=[4, 3],
+            ),
+            vconcat(
+                obs_set_sizes,
+                violin,
+                split=[4, 3],
+            ),
+            split=[5, 3, 4],
+        ),
+        hconcat(
+            heatmap,
+            description,
+            split=[9, 3],
+        ),
+        split=[7, 5],
+    ))
     return vc
 
 

@@ -16,7 +16,7 @@ Jinja2 placeholder that ../../fill_template.py later replaces.
 import argparse
 import json
 
-from vitessce import VitessceConfig, AnnDataWrapper
+from vitessce import VitessceConfig, AnnDataWrapper, hconcat, vconcat
 
 BASE_URL = "{{ base_url }}"
 
@@ -44,13 +44,13 @@ def create_config():
         },
     ))
 
-    obs_sets = vc.add_view("obsSets", dataset=dataset, x=4, y=0, w=4, h=4)
-    obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset, x=8, y=0, w=4, h=4)
-    scatterplot = vc.add_view("scatterplot", dataset=dataset, mapping="UMAP", x=0, y=0, w=4, h=4)
-    spatial = vc.add_view("spatial", dataset=dataset, x=0, y=4, w=4, h=4)
-    layer_controller = vc.add_view("layerController", dataset=dataset, x=4, y=4, w=4, h=4)
-    feature_list = vc.add_view("featureList", dataset=dataset, x=8, y=4, w=2, h=4)
-    vc.add_view("description", dataset=dataset, x=10, y=4, w=2, h=4)
+    obs_sets = vc.add_view("obsSets", dataset=dataset)
+    obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset)
+    scatterplot = vc.add_view("scatterplot", dataset=dataset, mapping="UMAP")
+    spatial = vc.add_view("spatial", dataset=dataset)
+    layer_controller = vc.add_view("layerController", dataset=dataset)
+    feature_list = vc.add_view("featureList", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset)
 
     vc.link_views([obs_sets, obs_set_sizes, scatterplot, spatial, layer_controller, feature_list], ["obsType"], ["bead"])
     vc.link_views([scatterplot, spatial, layer_controller, feature_list], ["featureType"], ["gene"])
@@ -61,6 +61,24 @@ def create_config():
         ["spatialSegmentationLayer"],
         [{"opacity": 1, "radius": 50, "visible": True, "stroked": False}],
     )
+
+    vc.layout(hconcat(
+        vconcat(
+            scatterplot,
+            spatial,
+        ),
+        vconcat(
+            obs_sets,
+            layer_controller,
+        ),
+        vconcat(
+            obs_set_sizes,
+            hconcat(
+                feature_list,
+                description,
+            ),
+        ),
+    ))
     return vc
 
 

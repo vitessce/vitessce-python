@@ -21,6 +21,8 @@ from vitessce import (
     SpatialDataWrapper,
     CoordinationLevel as CL,
     get_initial_coordination_scope_prefix,
+    hconcat,
+    vconcat,
 )
 
 BASE_URL = "{{ base_url }}"
@@ -50,10 +52,10 @@ def create_config():
     )
     dataset = vc.add_dataset(name="MALDI-MSI").add_object(wrapper)
 
-    spatial = vc.add_view("spatialBeta", dataset=dataset, x=0, y=0, w=8, h=12)
-    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset, x=8, y=0, w=4, h=4)
-    feature_list = vc.add_view("featureList", dataset=dataset, x=8, y=4, w=4, h=4)
-    obs_sets = vc.add_view("obsSets", dataset=dataset, x=8, y=8, w=4, h=4)
+    spatial = vc.add_view("spatialBeta", dataset=dataset)
+    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
+    feature_list = vc.add_view("featureList", dataset=dataset)
+    obs_sets = vc.add_view("obsSets", dataset=dataset)
 
     obs_type, feature_type, feature_value_type, obs_color_encoding = vc.add_coordination(
         "obsType", "featureType", "featureValueType", "obsColorEncoding",
@@ -82,6 +84,16 @@ def create_config():
             }]),
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsSegmentations"))
+
+    vc.layout(hconcat(
+        spatial,
+        vconcat(
+            layer_controller,
+            feature_list,
+            obs_sets,
+        ),
+        split=[8, 4],
+    ))
     return vc
 
 

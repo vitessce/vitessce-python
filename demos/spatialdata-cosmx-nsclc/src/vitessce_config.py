@@ -21,6 +21,8 @@ from vitessce import (
     SpatialDataWrapper,
     CoordinationLevel as CL,
     get_initial_coordination_scope_prefix,
+    hconcat,
+    vconcat,
 )
 
 BASE_URL = "{{ base_url }}"
@@ -58,10 +60,10 @@ def create_config():
     )
     dataset = vc.add_dataset(name="CosMx").add_object(cells).add_object(points)
 
-    spatial = vc.add_view("spatialBeta", dataset=dataset, x=0, y=0, w=6, h=12)
-    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset, x=6, y=0, w=6, h=3)
-    feature_list = vc.add_view("featureList", dataset=dataset, x=6, y=3, w=6, h=3)
-    obs_sets = vc.add_view("obsSets", dataset=dataset, x=6, y=6, w=6, h=6)
+    spatial = vc.add_view("spatialBeta", dataset=dataset)
+    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
+    feature_list = vc.add_view("featureList", dataset=dataset)
+    obs_sets = vc.add_view("obsSets", dataset=dataset)
 
     # The cell segmentations, feature list, and cell sets share one color encoding.
     [obs_color_encoding] = vc.add_coordination("obsColorEncoding")
@@ -93,6 +95,16 @@ def create_config():
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsPoints"))
     vc.link_views([spatial, layer_controller, feature_list, obs_sets], ["obsType"], ["cell"])
+
+    vc.layout(hconcat(
+        spatial,
+        vconcat(
+            layer_controller,
+            feature_list,
+            obs_sets,
+            split=[3, 3, 6],
+        ),
+    ))
     return vc
 
 

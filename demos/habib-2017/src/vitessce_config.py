@@ -16,7 +16,7 @@ Jinja2 placeholder that ../../fill_template.py later replaces.
 import argparse
 import json
 
-from vitessce import VitessceConfig, AnnDataWrapper
+from vitessce import VitessceConfig, AnnDataWrapper, hconcat, vconcat
 
 BASE_URL = "{{ base_url }}"
 
@@ -41,16 +41,34 @@ def create_config():
         },
     ))
 
-    obs_sets = vc.add_view("obsSets", dataset=dataset, x=4, y=0, w=4, h=4)
-    obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset, x=8, y=0, w=4, h=4)
-    scatterplot = vc.add_view("scatterplot", dataset=dataset, mapping="UMAP", x=0, y=0, w=4, h=4)
-    heatmap = vc.add_view("heatmap", dataset=dataset, x=0, y=4, w=8, h=4).set_props(transpose=True)
-    feature_list = vc.add_view("featureList", dataset=dataset, x=8, y=4, w=2, h=4)
-    vc.add_view("description", dataset=dataset, x=10, y=4, w=2, h=4)
+    obs_sets = vc.add_view("obsSets", dataset=dataset)
+    obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset)
+    scatterplot = vc.add_view("scatterplot", dataset=dataset, mapping="UMAP")
+    heatmap = vc.add_view("heatmap", dataset=dataset).set_props(transpose=True)
+    feature_list = vc.add_view("featureList", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset)
 
     vc.link_views([obs_sets, obs_set_sizes, scatterplot, heatmap], ["obsType"], ["cell"])
     vc.link_views([scatterplot, heatmap, feature_list], ["featureType"], ["gene"])
     vc.link_views([scatterplot, heatmap], ["featureValueType", "featureValueColormapRange"], ["expression", [0.0, 0.35]])
+
+    vc.layout(hconcat(
+        vconcat(
+            hconcat(
+                scatterplot,
+                obs_sets,
+            ),
+            heatmap,
+        ),
+        vconcat(
+            obs_set_sizes,
+            hconcat(
+                feature_list,
+                description,
+            ),
+        ),
+        split=[8, 4],
+    ))
     return vc
 
 

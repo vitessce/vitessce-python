@@ -21,6 +21,8 @@ from vitessce import (
     SpatialDataWrapper,
     CoordinationLevel as CL,
     get_initial_coordination_scope_prefix,
+    hconcat,
+    vconcat,
 )
 
 BASE_URL = "{{ base_url }}"
@@ -64,11 +66,11 @@ def create_config():
     )
     dataset = vc.add_dataset(name="GeoMx").add_object(wrapper)
 
-    spatial = vc.add_view("spatialBeta", dataset=dataset, x=0, y=0, w=6, h=6)
-    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset, x=6, y=0, w=6, h=6)
-    feature_list = vc.add_view("featureList", dataset=dataset, x=6, y=6, w=3, h=6)
-    obs_sets = vc.add_view("obsSets", dataset=dataset, x=9, y=6, w=3, h=6)
-    heatmap = vc.add_view("heatmap", dataset=dataset, x=0, y=6, w=6, h=6)
+    spatial = vc.add_view("spatialBeta", dataset=dataset)
+    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
+    feature_list = vc.add_view("featureList", dataset=dataset)
+    obs_sets = vc.add_view("obsSets", dataset=dataset)
+    heatmap = vc.add_view("heatmap", dataset=dataset)
 
     # The AOI polygons, feature list, AOI sets, and heatmap share one color encoding.
     [obs_color_encoding] = vc.add_coordination("obsColorEncoding")
@@ -100,6 +102,20 @@ def create_config():
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsSegmentations"))
     vc.link_views([spatial, layer_controller, feature_list, obs_sets, heatmap], ["obsType"], ["AOI"])
+
+    vc.layout(hconcat(
+        vconcat(
+            spatial,
+            heatmap,
+        ),
+        vconcat(
+            layer_controller,
+            hconcat(
+                feature_list,
+                obs_sets,
+            ),
+        ),
+    ))
     return vc
 
 

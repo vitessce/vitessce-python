@@ -21,6 +21,8 @@ from vitessce import (
     SpatialDataWrapper,
     CoordinationLevel as CL,
     get_initial_coordination_scope_prefix,
+    hconcat,
+    vconcat,
 )
 
 BASE_URL = "{{ base_url }}"
@@ -49,11 +51,11 @@ def create_config():
     )
     dataset = vc.add_dataset(name="Slide-seq").add_object(wrapper)
 
-    spatial = vc.add_view("spatialBeta", dataset=dataset, x=0, y=0, w=4, h=12)
-    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset, x=4, y=0, w=4, h=6)
-    feature_list = vc.add_view("featureList", dataset=dataset, x=8, y=0, w=4, h=6)
-    obs_sets = vc.add_view("obsSets", dataset=dataset, x=8, y=6, w=4, h=6)
-    scatterplot = vc.add_view("scatterplot", dataset=dataset, mapping="UMAP", x=4, y=6, w=4, h=6)
+    spatial = vc.add_view("spatialBeta", dataset=dataset)
+    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
+    feature_list = vc.add_view("featureList", dataset=dataset)
+    obs_sets = vc.add_view("obsSets", dataset=dataset)
+    scatterplot = vc.add_view("scatterplot", dataset=dataset, mapping="UMAP")
 
     # The spot layer, feature list, cell sets, and UMAP share one color encoding.
     [obs_color_encoding] = vc.add_coordination("obsColorEncoding")
@@ -66,6 +68,18 @@ def create_config():
     for view in [feature_list, obs_sets, scatterplot]:
         view.use_coordination(obs_color_encoding)
     vc.link_views([spatial, layer_controller, feature_list, obs_sets, scatterplot], ["obsType"], ["bead"])
+
+    vc.layout(hconcat(
+        spatial,
+        vconcat(
+            layer_controller,
+            scatterplot,
+        ),
+        vconcat(
+            feature_list,
+            obs_sets,
+        ),
+    ))
     return vc
 
 

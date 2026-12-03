@@ -90,7 +90,7 @@
       "x": 4,
       "y": 0,
       "w": 4,
-      "h": 4
+      "h": 6
     },
     {
       "component": "obsSetSizes",
@@ -101,7 +101,7 @@
       "x": 8,
       "y": 0,
       "w": 4,
-      "h": 4
+      "h": 6
     },
     {
       "component": "scatterplot",
@@ -116,7 +116,7 @@
       "x": 0,
       "y": 0,
       "w": 4,
-      "h": 4
+      "h": 6
     },
     {
       "component": "spatial",
@@ -129,9 +129,9 @@
         "spatialSegmentationLayer": "A"
       },
       "x": 0,
-      "y": 4,
+      "y": 6,
       "w": 4,
-      "h": 4
+      "h": 6
     },
     {
       "component": "layerController",
@@ -143,9 +143,9 @@
         "spatialSegmentationLayer": "A"
       },
       "x": 4,
-      "y": 4,
+      "y": 6,
       "w": 4,
-      "h": 4
+      "h": 6
     },
     {
       "component": "featureList",
@@ -155,9 +155,9 @@
         "featureType": "A"
       },
       "x": 8,
-      "y": 4,
+      "y": 6,
       "w": 2,
-      "h": 4
+      "h": 6
     },
     {
       "component": "description",
@@ -165,9 +165,9 @@
         "dataset": "A"
       },
       "x": 10,
-      "y": 4,
+      "y": 6,
       "w": 2,
-      "h": 4
+      "h": 6
     }
   ],
   "initStrategy": "auto"

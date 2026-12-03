@@ -16,7 +16,7 @@ Jinja2 placeholder that ../../fill_template.py later replaces.
 import argparse
 import json
 
-from vitessce import VitessceConfig, AnnDataWrapper, MultivecZarrWrapper
+from vitessce import VitessceConfig, AnnDataWrapper, MultivecZarrWrapper, hconcat, vconcat
 
 BASE_URL = "{{ base_url }}"
 MUDATA_URL = f"{BASE_URL}/snareseq2_lung.h5mu.zarr"
@@ -59,14 +59,14 @@ def create_config():
         zarr_url=f"{BASE_URL}/snareseq2_lung.genomic-profiles.zarr",
     ))
 
-    wnn_scatterplot = vc.add_view("scatterplot", dataset=dataset, x=0, y=0, w=4, h=4)
-    rna_scatterplot = vc.add_view("scatterplot", dataset=dataset, x=4, y=0, w=4, h=4)
-    atac_scatterplot = vc.add_view("scatterplot", dataset=dataset, x=8, y=0, w=4, h=4)
-    obs_sets = vc.add_view("obsSets", dataset=dataset, x=0, y=4, w=4, h=4)
-    gene_list = vc.add_view("featureList", dataset=dataset, x=4, y=4, w=4, h=4)
-    gene_score_list = vc.add_view("featureList", dataset=dataset, x=8, y=4, w=4, h=4)
-    vc.add_view("genomicProfiles", dataset=dataset, x=0, y=8, w=8, h=4).set_props(assembly="hg38")
-    obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset, x=8, y=8, w=4, h=4)
+    wnn_scatterplot = vc.add_view("scatterplot", dataset=dataset)
+    rna_scatterplot = vc.add_view("scatterplot", dataset=dataset)
+    atac_scatterplot = vc.add_view("scatterplot", dataset=dataset)
+    obs_sets = vc.add_view("obsSets", dataset=dataset)
+    gene_list = vc.add_view("featureList", dataset=dataset)
+    gene_score_list = vc.add_view("featureList", dataset=dataset)
+    genomicprofiles = vc.add_view("genomicProfiles", dataset=dataset).set_props(assembly="hg38")
+    obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset)
 
     vc.link_views(
         [wnn_scatterplot, rna_scatterplot, atac_scatterplot, obs_sets, gene_list, gene_score_list, obs_set_sizes],
@@ -86,6 +86,26 @@ def create_config():
         ["featureType", "featureValueType", "featureSelection", "obsColorEncoding"],
         ["gene score", "accessibility", None, "cellSetSelection"],
     )
+
+    vc.layout(hconcat(
+        vconcat(
+            hconcat(
+                wnn_scatterplot,
+                rna_scatterplot,
+            ),
+            hconcat(
+                obs_sets,
+                gene_list,
+            ),
+            genomicprofiles,
+        ),
+        vconcat(
+            atac_scatterplot,
+            gene_score_list,
+            obs_set_sizes,
+        ),
+        split=[8, 4],
+    ))
     return vc
 
 

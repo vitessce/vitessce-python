@@ -22,6 +22,8 @@ from vitessce import (
     MultivecZarrWrapper,
     CoordinationLevel as CL,
     get_initial_coordination_scope_prefix,
+    hconcat,
+    vconcat,
 )
 
 BASE_URL = "{{ base_url }}"
@@ -65,14 +67,14 @@ def create_config():
         zarr_url=f"{BASE_URL}/spatial_atac_rna_mouse_brain.genomic-profiles.zarr",
     ))
 
-    spatial = vc.add_view("spatialBeta", dataset=dataset, x=0, y=0, w=5, h=8)
-    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset, x=5, y=0, w=3, h=4)
-    obs_sets = vc.add_view("obsSets", dataset=dataset, x=5, y=4, w=3, h=4)
-    gene_list = vc.add_view("featureList", dataset=dataset, x=8, y=0, w=4, h=4)
-    gene_activity_list = vc.add_view("featureList", dataset=dataset, x=8, y=4, w=4, h=4)
-    rna_scatterplot = vc.add_view("scatterplot", dataset=dataset, x=0, y=8, w=3, h=4)
-    atac_scatterplot = vc.add_view("scatterplot", dataset=dataset, x=3, y=8, w=3, h=4)
-    vc.add_view("genomicProfiles", dataset=dataset, x=6, y=8, w=6, h=4).set_props(assembly="mm10")
+    spatial = vc.add_view("spatialBeta", dataset=dataset)
+    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
+    obs_sets = vc.add_view("obsSets", dataset=dataset)
+    gene_list = vc.add_view("featureList", dataset=dataset)
+    gene_activity_list = vc.add_view("featureList", dataset=dataset)
+    rna_scatterplot = vc.add_view("scatterplot", dataset=dataset)
+    atac_scatterplot = vc.add_view("scatterplot", dataset=dataset)
+    genomicprofiles = vc.add_view("genomicProfiles", dataset=dataset).set_props(assembly="mm10")
 
     vc.link_views(
         [spatial, layer_controller, obs_sets, gene_list, gene_activity_list, rna_scatterplot, atac_scatterplot],
@@ -110,6 +112,28 @@ def create_config():
             "obsColorEncoding": rna_encoding,
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsSpots"))
+
+    vc.layout(vconcat(
+        hconcat(
+            spatial,
+            vconcat(
+                layer_controller,
+                obs_sets,
+            ),
+            vconcat(
+                gene_list,
+                gene_activity_list,
+            ),
+            split=[5, 3, 4],
+        ),
+        hconcat(
+            rna_scatterplot,
+            atac_scatterplot,
+            genomicprofiles,
+            split=[3, 3, 6],
+        ),
+        split=[8, 4],
+    ))
     return vc
 
 

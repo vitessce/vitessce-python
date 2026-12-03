@@ -21,6 +21,7 @@ from vitessce import (
     ImageOmeZarrWrapper,
     CoordinationLevel as CL,
     get_initial_coordination_scope_prefix,
+    hconcat,
 )
 
 # OME-Zarr outputs are uploaded to GCS.
@@ -40,8 +41,8 @@ def create_config():
         img_url=f"{BASE_URL_GCP}/lightsheet_hubmap_spleen.ome.zarr",
     ))
 
-    spatial = vc.add_view("spatialBeta", dataset=dataset, x=0, y=0, w=9, h=12)
-    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset, x=9, y=0, w=3, h=12)
+    spatial = vc.add_view("spatialBeta", dataset=dataset)
+    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
 
     vc.link_views_by_dict([spatial, layer_controller], {
         "imageLayer": CL([{
@@ -56,6 +57,12 @@ def create_config():
             }]),
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "image"))
+
+    vc.layout(hconcat(
+        spatial,
+        layer_controller,
+        split=[9, 3],
+    ))
     return vc
 
 

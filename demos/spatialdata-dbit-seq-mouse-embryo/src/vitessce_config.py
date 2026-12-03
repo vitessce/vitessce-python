@@ -20,6 +20,8 @@ from vitessce import (
     VitessceConfig,
     SpatialDataWrapper,
     CoordinationLevel as CL,
+    hconcat,
+    vconcat,
 )
 
 BASE_URL = "{{ base_url }}"
@@ -56,14 +58,14 @@ def create_config():
     )
     dataset = vc.add_dataset(name="DBiT-seq E10 mouse embryo (Liu et al. 2020)").add_object(rna).add_object(protein)
 
-    rna_spatial = vc.add_view("spatialBeta", dataset=dataset, x=0, y=0, w=3, h=6).set_props(title="Spatial (mRNA)")
-    rna_layers = vc.add_view("layerControllerBeta", dataset=dataset, x=3, y=0, w=3, h=3).set_props(title="Layers (mRNA)")
-    rna_features = vc.add_view("featureList", dataset=dataset, x=3, y=3, w=3, h=3).set_props(title="mRNA features")
-    protein_spatial = vc.add_view("spatialBeta", dataset=dataset, x=6, y=0, w=3, h=6).set_props(title="Spatial (Protein)")
-    protein_layers = vc.add_view("layerControllerBeta", dataset=dataset, x=9, y=0, w=3, h=3).set_props(title="Layers (Protein)")
-    protein_features = vc.add_view("featureList", dataset=dataset, x=9, y=3, w=3, h=3).set_props(title="Protein features")
-    obs_sets = vc.add_view("obsSets", dataset=dataset, x=6, y=6, w=6, h=6)
-    scatterplot = vc.add_view("scatterplot", dataset=dataset, x=0, y=6, w=6, h=6)
+    rna_spatial = vc.add_view("spatialBeta", dataset=dataset).set_props(title="Spatial (mRNA)")
+    rna_layers = vc.add_view("layerControllerBeta", dataset=dataset).set_props(title="Layers (mRNA)")
+    rna_features = vc.add_view("featureList", dataset=dataset).set_props(title="mRNA features")
+    protein_spatial = vc.add_view("spatialBeta", dataset=dataset).set_props(title="Spatial (Protein)")
+    protein_layers = vc.add_view("layerControllerBeta", dataset=dataset).set_props(title="Layers (Protein)")
+    protein_features = vc.add_view("featureList", dataset=dataset).set_props(title="Protein features")
+    obs_sets = vc.add_view("obsSets", dataset=dataset)
+    scatterplot = vc.add_view("scatterplot", dataset=dataset)
 
     # The two spatial views share zoom and target.
     vc.link_views([rna_spatial, protein_spatial], ["spatialZoom", "spatialTargetX", "spatialTargetY"], [None, None, None])
@@ -107,6 +109,29 @@ def create_config():
                 }]),
             }]),
         }, scope_prefix=f"init_{modality}_")
+
+    vc.layout(hconcat(
+        vconcat(
+            hconcat(
+                rna_spatial,
+                vconcat(
+                    rna_layers,
+                    rna_features,
+                ),
+            ),
+            scatterplot,
+        ),
+        vconcat(
+            hconcat(
+                protein_spatial,
+                vconcat(
+                    protein_layers,
+                    protein_features,
+                ),
+            ),
+            obs_sets,
+        ),
+    ))
     return vc
 
 

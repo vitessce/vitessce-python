@@ -21,6 +21,8 @@ from vitessce import (
     SpatialDataWrapper,
     CoordinationLevel as CL,
     get_initial_coordination_scope_prefix,
+    hconcat,
+    vconcat,
 )
 
 BASE_URL = "{{ base_url }}"
@@ -59,11 +61,11 @@ def create_config():
     )
     dataset = vc.add_dataset(name="Stellaromics Pyxa").add_object(cells).add_object(points)
 
-    spatial = vc.add_view("spatialBeta", dataset=dataset, x=0, y=0, w=6, h=12)
-    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset, x=6, y=0, w=3, h=6)
-    feature_list = vc.add_view("featureList", dataset=dataset, x=9, y=0, w=3, h=6)
-    obs_sets = vc.add_view("obsSets", dataset=dataset, x=6, y=6, w=3, h=6)
-    scatterplot = vc.add_view("scatterplot", dataset=dataset, x=9, y=6, w=3, h=6)
+    spatial = vc.add_view("spatialBeta", dataset=dataset)
+    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
+    feature_list = vc.add_view("featureList", dataset=dataset)
+    obs_sets = vc.add_view("obsSets", dataset=dataset)
+    scatterplot = vc.add_view("scatterplot", dataset=dataset)
 
     vc.link_views([scatterplot], ["embeddingType"], ["UMAP"])
     vc.link_views_by_dict([spatial, layer_controller], {
@@ -85,6 +87,19 @@ def create_config():
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsPoints"))
     vc.link_views([spatial, layer_controller, feature_list, obs_sets, scatterplot], ["obsType"], ["cell"])
     vc.link_views([feature_list, obs_sets, scatterplot], ["obsColorEncoding"], ["cellSetSelection"])
+
+    vc.layout(hconcat(
+        spatial,
+        vconcat(
+            layer_controller,
+            obs_sets,
+        ),
+        vconcat(
+            feature_list,
+            scatterplot,
+        ),
+        split=[6, 3, 3],
+    ))
     return vc
 
 

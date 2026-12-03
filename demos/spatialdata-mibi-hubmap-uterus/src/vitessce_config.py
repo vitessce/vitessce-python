@@ -21,6 +21,8 @@ from vitessce import (
     SpatialDataWrapper,
     CoordinationLevel as CL,
     get_initial_coordination_scope_prefix,
+    hconcat,
+    vconcat,
 )
 
 BASE_URL = "{{ base_url }}"
@@ -69,12 +71,12 @@ def create_config():
     )
     dataset = vc.add_dataset(name=NAME).add_object(wrapper)
 
-    spatial = vc.add_view("spatialBeta", dataset=dataset, x=0, y=0, w=6, h=6)
-    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset, x=6, y=0, w=3, h=6)
-    feature_list = vc.add_view("featureList", dataset=dataset, x=9, y=0, w=3, h=3)
-    obs_sets = vc.add_view("obsSets", dataset=dataset, x=9, y=3, w=3, h=3)
-    scatterplot = vc.add_view("scatterplot", dataset=dataset, x=6, y=6, w=6, h=6)
-    heatmap = vc.add_view("heatmap", dataset=dataset, x=0, y=6, w=6, h=6)
+    spatial = vc.add_view("spatialBeta", dataset=dataset)
+    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
+    feature_list = vc.add_view("featureList", dataset=dataset)
+    obs_sets = vc.add_view("obsSets", dataset=dataset)
+    scatterplot = vc.add_view("scatterplot", dataset=dataset)
+    heatmap = vc.add_view("heatmap", dataset=dataset)
 
     vc.link_views([scatterplot], ["embeddingType"], ["t-SNE"])
     # The segmentation outlines, feature list, cell sets, t-SNE, and heatmap share one color encoding.
@@ -111,6 +113,23 @@ def create_config():
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsSegmentations"))
     vc.link_views([spatial, layer_controller, feature_list, obs_sets, scatterplot, heatmap], ["obsType"], ["cell"])
+
+    vc.layout(hconcat(
+        vconcat(
+            spatial,
+            heatmap,
+        ),
+        vconcat(
+            hconcat(
+                layer_controller,
+                vconcat(
+                    feature_list,
+                    obs_sets,
+                ),
+            ),
+            scatterplot,
+        ),
+    ))
     return vc
 
 

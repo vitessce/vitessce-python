@@ -1,0 +1,71 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+
+# Visium mouse brain dataset (two sections, ST8059048 and ST8059050) from the SpatialData sandbox.
+# Reference: https://spatialdata.scverse.org/en/stable/tutorials/notebooks/datasets/README.html
+ZIP_URL = f"{SPATIALDATA_SANDBOX_URL}/visium_spatialdata_0.7.1.zip"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+# The spots are Shapes (circles) annotated by the table.
+# Compute the highly variable genes and store their log-normalized expression in obsm/X_hvg,
+# which the heatmap view loads instead of the full spot-by-gene matrix.
+rule compute_hvg:
+    input:
+        (RAW_DIR / "visium.spatialdata.zarr")
+    output:
+        directory(PROCESSED_DIR / "visium.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "compute_hvg.py")
+    shell:
+        '''
+        uv run --script {params.script} \
+            -i {input} \
+            -o {output}
+        '''
+
+# The zip file contains a single top-level data.zarr directory.
+rule unzip_data:
+    input:
+        (RAW_DIR / "visium_spatialdata_0.7.1.zip")
+    output:
+        directory(RAW_DIR / "visium.spatialdata.zarr")
+    shell:
+        '''
+        rm -rf {output}.tmp
+        unzip -q {input} -d {output}.tmp
+        mv {output}.tmp/data.zarr {output}
+        rm -rf {output}.tmp
+        '''
+
+rule download_data:
+    output:
+        (RAW_DIR / "visium_spatialdata_0.7.1.zip")
+    params:
+        file_url=ZIP_URL
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

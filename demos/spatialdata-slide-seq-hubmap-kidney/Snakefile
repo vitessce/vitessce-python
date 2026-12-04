@@ -1,0 +1,69 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+
+# Slide-seq (Slide-seqV2, academic) human kidney dataset from HuBMAP.
+#
+# Dataset: HBM537.GVTL.683, "Slide-seq [Salmon] data from the kidney (right) of a 67-year-old white male"
+# (data provider: Broad Institute RTI; processed by the HuBMAP Salmon RNA-seq pipeline, which also
+# runs Leiden clustering, UMAP, and Azimuth cell type annotation).
+# - Portal: https://portal.hubmapconsortium.org/browse/dataset/17fb6d5db17936acc8fb613ce98ab808
+# - Processed files: https://assets.hubmapconsortium.org/17fb6d5db17936acc8fb613ce98ab808/
+# - Found via the HuBMAP search API (https://search.api.hubmapconsortium.org/v3/search),
+#   dataset_type "Slide-seq [Salmon]", data_access_level "public".
+# - Pipeline: https://github.com/hubmapconsortium/salmon-rnaseq
+# - Slide-seqV2 method: Stickels et al. 2021, Nature Biotechnology, https://doi.org/10.1038/s41587-020-0739-1
+# - License/terms: HuBMAP public data, see https://hubmapconsortium.org/policies/
+#
+# Note: assets.hubmapconsortium.org returns 403 Forbidden for curl's default User-Agent,
+# so we send a generic one with -A.
+H5AD_URL = "https://assets.hubmapconsortium.org/17fb6d5db17936acc8fb613ce98ab808/secondary_analysis.h5ad"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+# Convert the HuBMAP AnnData object to a SpatialData object,
+# with beads as circle Shapes annotated by the table.
+rule convert_to_spatialdata:
+    input:
+        (RAW_DIR / "secondary_analysis.h5ad")
+    output:
+        directory(PROCESSED_DIR / "hubmap_slide_seq_kidney.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "convert_to_spatialdata.py")
+    shell:
+        '''
+        uv run --script {params.script} \
+            -i {input} \
+            -o {output}
+        '''
+
+rule download_data:
+    output:
+        (RAW_DIR / "secondary_analysis.h5ad")
+    params:
+        file_url=H5AD_URL
+    shell:
+        '''
+        curl -L -A "vitessce-demos" --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

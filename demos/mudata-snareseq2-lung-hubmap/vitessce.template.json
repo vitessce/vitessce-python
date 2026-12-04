@@ -1,0 +1,246 @@
+{
+  "version": "1.0.18",
+  "name": "SNARE-seq2 human lung (HuBMAP HBM582.RKVK.974)",
+  "description": "Joint single-nucleus RNA + ATAC (SNARE-seq2) of human lung, processed by the HuBMAP Salmon + ArchR + Muon pipeline",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "SNARE-seq2",
+      "files": [
+        {
+          "fileType": "anndata.zarr",
+          "url": "{{ base_url }}/snareseq2_lung.h5mu.zarr/mod/rna",
+          "options": {
+            "obsEmbedding": [
+              {
+                "path": "obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "RNA UMAP"
+              }
+            ],
+            "obsSets": [
+              {
+                "name": "Cell Type",
+                "path": "obs/cell_type"
+              },
+              {
+                "name": "Joint (WNN) Leiden",
+                "path": "obs/leiden_wnn"
+              },
+              {
+                "name": "RNA Leiden",
+                "path": "obs/leiden_rna"
+              },
+              {
+                "name": "ATAC Leiden",
+                "path": "obs/leiden_atac"
+              }
+            ],
+            "obsFeatureMatrix": {
+              "path": "X"
+            },
+            "featureLabels": {
+              "path": "var/hugo_symbol"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "cell",
+            "featureType": "gene",
+            "featureValueType": "expression"
+          }
+        },
+        {
+          "fileType": "anndata.zarr",
+          "url": "{{ base_url }}/snareseq2_lung.h5mu.zarr/mod/atac",
+          "options": {
+            "obsEmbedding": [
+              {
+                "path": "obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "ATAC UMAP"
+              }
+            ],
+            "obsFeatureMatrix": {
+              "path": "X"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "cell",
+            "featureType": "gene score",
+            "featureValueType": "accessibility"
+          }
+        },
+        {
+          "fileType": "anndata.zarr",
+          "url": "{{ base_url }}/snareseq2_lung.h5mu.zarr",
+          "options": {
+            "obsEmbedding": [
+              {
+                "path": "obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "Joint (WNN) UMAP"
+              }
+            ]
+          },
+          "coordinationValues": {
+            "obsType": "cell"
+          }
+        },
+        {
+          "fileType": "genomic-profiles.zarr",
+          "url": "{{ base_url }}/snareseq2_lung.genomic-profiles.zarr"
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "obsType": {
+      "A": "cell"
+    },
+    "embeddingType": {
+      "A": "Joint (WNN) UMAP",
+      "B": "RNA UMAP",
+      "C": "ATAC UMAP"
+    },
+    "featureType": {
+      "A": "gene",
+      "B": "gene score"
+    },
+    "featureValueType": {
+      "A": "expression",
+      "B": "accessibility"
+    },
+    "featureSelection": {
+      "A": null,
+      "B": null
+    },
+    "obsColorEncoding": {
+      "A": "cellSetSelection",
+      "B": "cellSetSelection"
+    }
+  },
+  "layout": [
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "embeddingType": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 4,
+      "h": 4
+    },
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "embeddingType": "B",
+        "featureType": "A",
+        "featureValueType": "A",
+        "featureSelection": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 4,
+      "y": 0,
+      "w": 4,
+      "h": 4
+    },
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "embeddingType": "C",
+        "featureType": "B",
+        "featureValueType": "B",
+        "featureSelection": "B",
+        "obsColorEncoding": "B"
+      },
+      "x": 8,
+      "y": 0,
+      "w": 4,
+      "h": 4
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A"
+      },
+      "x": 0,
+      "y": 4,
+      "w": 4,
+      "h": 4
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A",
+        "featureSelection": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 4,
+      "y": 4,
+      "w": 4,
+      "h": 4
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "B",
+        "featureValueType": "B",
+        "featureSelection": "B",
+        "obsColorEncoding": "B"
+      },
+      "x": 8,
+      "y": 4,
+      "w": 4,
+      "h": 4
+    },
+    {
+      "component": "genomicProfiles",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 0,
+      "y": 8,
+      "w": 8,
+      "h": 4,
+      "props": {
+        "assembly": "hg38"
+      }
+    },
+    {
+      "component": "obsSetSizes",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A"
+      },
+      "x": 8,
+      "y": 8,
+      "w": 4,
+      "h": 4
+    }
+  ],
+  "initStrategy": "auto"
+}

@@ -1,0 +1,120 @@
+import re
+
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+
+# Spatial CUT&Tag-RNA-seq (academic, DBiT-based) of a P22 mouse brain section: histone mark H3K27me3
+# and the transcriptome co-profiled in the same 20 um pixels (100 x 100 barcodes).
+#
+# Publication: Zhang D, Deng Y, Kukanja P, et al. "Spatial epigenome-transcriptome co-profiling of
+# mammalian tissues". Nature 616:113-122 (2023). https://doi.org/10.1038/s41586-023-05795-1
+# Data: GEO superseries GSE205055 (https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE205055),
+# Data use: see the NCBI GEO disclaimer (https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html); submitters may claim IP rights.
+# - GSM6704978 "MouseBrain, 20um, 100barcodes, H3K27me3": CUT&Tag fragments (cellranger-atac format, mm10).
+#   https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM6704978
+# - GSM6753044 "MouseBrain_20um_100barcodes_H3K27me3": RNA count matrix (genes x pixels) and a
+#   Space Ranger-style spatial/ folder (pixel positions, tissue image).
+#   https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM6753044
+# Inspiration: https://github.com/MicTott/spatialscape-examples/tree/main/spatial-atac-rna-mouse-brain
+# (the spatial ATAC-RNA-seq samples of the same paper).
+#
+# GEO has no cluster labels for these sections, so we compute Leiden clusters and UMAPs for each modality.
+# The CUT&Tag modality is represented as a gene score matrix (SnapATAC2, gene body + 2 kb upstream).
+GEO_URL = "https://ftp.ncbi.nlm.nih.gov/geo/samples"
+FILES = {
+    "GSM6704978_MouseBrain_20um_100barcodes_H3K27me3_fragments.tsv.gz": f"{GEO_URL}/GSM6704nnn/GSM6704978/suppl/GSM6704978_MouseBrain_20um_100barcodes_H3K27me3_fragments.tsv.gz",
+    "GSM6753044_MouseBrain_20um_100barcodes_H3K27me3_matrix.tsv.gz": f"{GEO_URL}/GSM6753nnn/GSM6753044/suppl/GSM6753044_MouseBrain_20um_100barcodes_H3K27me3_matrix.tsv.gz",
+    "GSM6753044_MouseBrain_20um_100barcodes_H3K27me3_spatial.tar.gz": f"{GEO_URL}/GSM6753nnn/GSM6753044/suppl/GSM6753044_MouseBrain_20um_100barcodes_H3K27me3_spatial.tar.gz",
+}
+INTERIM_DIR = DATA_DIR / "interim"
+SPATIAL_DIR = INTERIM_DIR / "MouseBrain_20um_100barcodes_H3K27me3_spatial"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+# Build a SpatialData object with the tissue image, the pixels as square polygon Shapes,
+# and one table per modality ("rna" and "cut_and_tag"), both annotating the pixels.
+rule convert_to_spatialdata:
+    input:
+        rna=(RAW_DIR / "GSM6753044_MouseBrain_20um_100barcodes_H3K27me3_matrix.tsv.gz"),
+        positions=(SPATIAL_DIR / "tissue_positions_list.csv"),
+        gene_scores=(INTERIM_DIR / "cut_and_tag_gene_scores.h5ad")
+    output:
+        directory(PROCESSED_DIR / "spatial_cut_and_tag_rna_mouse_brain_h3k27me3.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "convert_to_spatialdata.py")
+    shell:
+        # Note: the spatial/ directory is derived from an input path (rather than a param),
+        # so that the module prefix is applied when this Snakefile is used as a module of ../Snakefile.
+        '''
+        uv run --script {params.script} \
+            --rna {input.rna} \
+            --spatial "$(dirname {input.positions})" \
+            --gene_scores {input.gene_scores} \
+            -o {output}
+        '''
+
+# Compute CUT&Tag gene scores, clusters, and UMAP from the fragments of the in-tissue pixels.
+rule fragments_to_gene_scores:
+    input:
+        fragments=(RAW_DIR / "GSM6704978_MouseBrain_20um_100barcodes_H3K27me3_fragments.tsv.gz"),
+        positions=(SPATIAL_DIR / "tissue_positions_list.csv")
+    output:
+        (INTERIM_DIR / "cut_and_tag_gene_scores.h5ad")
+    params:
+        script=(SRC_DIR / "fragments_to_gene_scores.py")
+    threads: 4
+    shell:
+        '''
+        uv run --script {params.script} \
+            -f {input.fragments} \
+            -p {input.positions} \
+            -o {output} \
+            -j {threads}
+        '''
+
+rule untar_spatial:
+    input:
+        (RAW_DIR / "GSM6753044_MouseBrain_20um_100barcodes_H3K27me3_spatial.tar.gz")
+    output:
+        (SPATIAL_DIR / "tissue_positions_list.csv")
+    shell:
+        '''
+        INTERIM_DIR="$(dirname "$(dirname {output})")"
+        mkdir -p "$INTERIM_DIR"
+        tar -xzf {input} -C "$INTERIM_DIR"
+        touch {output}
+        '''
+
+rule download_data:
+    output:
+        (RAW_DIR / "{filename}")
+    wildcard_constraints:
+        filename="|".join([re.escape(f) for f in FILES.keys()])
+    params:
+        file_url=lambda w: FILES[w.filename]
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

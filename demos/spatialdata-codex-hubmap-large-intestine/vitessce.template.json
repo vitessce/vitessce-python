@@ -1,0 +1,390 @@
+{
+  "version": "1.0.18",
+  "name": "CODEX human large intestine (HuBMAP HBM996.CGFD.228)",
+  "description": "Akoya CODEX 54-channel image of human large intestine (Hickey et al. 2023) with Cytokit segmentation and SPRM cell-by-marker table, from HuBMAP",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "CODEX human large intestine (HuBMAP HBM996.CGFD.228)",
+      "files": [
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/codex_hubmap_large_intestine.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/table/X",
+              "region": "cell_labels"
+            },
+            "obsSets": {
+              "obsSets": [
+                {
+                  "name": "Leiden",
+                  "path": "tables/table/obs/leiden"
+                },
+                {
+                  "name": "SPRM K-Means [Mean] Expression",
+                  "path": "tables/table/obs/k_means_mean_expression"
+                },
+                {
+                  "name": "SPRM K-Means [Covariance] Expression",
+                  "path": "tables/table/obs/k_means_covariance_expression"
+                },
+                {
+                  "name": "SPRM K-Means [Total] Expression",
+                  "path": "tables/table/obs/k_means_total_expression"
+                },
+                {
+                  "name": "SPRM K-Means [UMAP All Features]",
+                  "path": "tables/table/obs/k_means_umap_all_features"
+                }
+              ],
+              "tablePath": "tables/table",
+              "region": "cell_labels"
+            },
+            "image": {
+              "path": "images/image",
+              "coordinateSystem": "global"
+            },
+            "obsSegmentations": {
+              "path": "labels/cell_labels",
+              "tablePath": "tables/table",
+              "coordinateSystem": "global"
+            },
+            "obsEmbedding": [
+              {
+                "path": "tables/table/obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "UMAP"
+              }
+            ]
+          },
+          "coordinationValues": {
+            "obsType": "cell",
+            "featureType": "marker"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "embeddingType": {
+      "A": "UMAP"
+    },
+    "featureType": {
+      "A": "marker"
+    },
+    "featureSelection": {
+      "A": null
+    },
+    "obsColorEncoding": {
+      "A": "cellSetSelection"
+    },
+    "imageLayer": {
+      "init_A_image_0": "__dummy__"
+    },
+    "photometricInterpretation": {
+      "init_A_image_0": "BlackIsZero"
+    },
+    "spatialLayerOpacity": {
+      "init_A_image_0": 1.0,
+      "init_A_obsSegmentations_0": 1.0
+    },
+    "imageChannel": {
+      "init_A_image_0": "__dummy__",
+      "init_A_image_1": "__dummy__",
+      "init_A_image_2": "__dummy__",
+      "init_A_image_3": "__dummy__",
+      "init_A_image_4": "__dummy__"
+    },
+    "spatialTargetC": {
+      "init_A_image_0": 0,
+      "init_A_image_1": 50,
+      "init_A_image_2": 7,
+      "init_A_image_3": 46,
+      "init_A_image_4": 25
+    },
+    "spatialChannelColor": {
+      "init_A_image_0": [
+        0,
+        0,
+        255
+      ],
+      "init_A_image_1": [
+        0,
+        255,
+        0
+      ],
+      "init_A_image_2": [
+        255,
+        0,
+        0
+      ],
+      "init_A_image_3": [
+        255,
+        255,
+        0
+      ],
+      "init_A_image_4": [
+        255,
+        0,
+        255
+      ]
+    },
+    "spatialChannelWindow": {
+      "init_A_image_0": [
+        0,
+        8000
+      ],
+      "init_A_image_1": [
+        0,
+        4000
+      ],
+      "init_A_image_2": [
+        0,
+        6000
+      ],
+      "init_A_image_3": [
+        0,
+        1500
+      ],
+      "init_A_image_4": [
+        0,
+        8000
+      ]
+    },
+    "spatialChannelVisible": {
+      "init_A_image_0": true,
+      "init_A_image_1": true,
+      "init_A_image_2": true,
+      "init_A_image_3": true,
+      "init_A_image_4": true,
+      "init_A_obsSegmentations_0": true
+    },
+    "metaCoordinationScopes": {
+      "init_A_image_0": {
+        "imageLayer": [
+          "init_A_image_0"
+        ]
+      },
+      "init_A_obsSegmentations_0": {
+        "segmentationLayer": [
+          "init_A_obsSegmentations_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_A_image_0": {
+        "imageLayer": {
+          "photometricInterpretation": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "spatialLayerOpacity": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "imageChannel": {
+            "init_A_image_0": [
+              "init_A_image_0",
+              "init_A_image_1",
+              "init_A_image_2",
+              "init_A_image_3",
+              "init_A_image_4"
+            ]
+          }
+        },
+        "imageChannel": {
+          "spatialTargetC": {
+            "init_A_image_0": "init_A_image_0",
+            "init_A_image_1": "init_A_image_1",
+            "init_A_image_2": "init_A_image_2",
+            "init_A_image_3": "init_A_image_3",
+            "init_A_image_4": "init_A_image_4"
+          },
+          "spatialChannelColor": {
+            "init_A_image_0": "init_A_image_0",
+            "init_A_image_1": "init_A_image_1",
+            "init_A_image_2": "init_A_image_2",
+            "init_A_image_3": "init_A_image_3",
+            "init_A_image_4": "init_A_image_4"
+          },
+          "spatialChannelWindow": {
+            "init_A_image_0": "init_A_image_0",
+            "init_A_image_1": "init_A_image_1",
+            "init_A_image_2": "init_A_image_2",
+            "init_A_image_3": "init_A_image_3",
+            "init_A_image_4": "init_A_image_4"
+          },
+          "spatialChannelVisible": {
+            "init_A_image_0": "init_A_image_0",
+            "init_A_image_1": "init_A_image_1",
+            "init_A_image_2": "init_A_image_2",
+            "init_A_image_3": "init_A_image_3",
+            "init_A_image_4": "init_A_image_4"
+          }
+        }
+      },
+      "init_A_obsSegmentations_0": {
+        "segmentationLayer": {
+          "spatialLayerVisible": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "spatialLayerOpacity": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "segmentationChannel": {
+            "init_A_obsSegmentations_0": [
+              "init_A_obsSegmentations_0"
+            ]
+          }
+        },
+        "segmentationChannel": {
+          "obsType": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "featureType": {
+            "init_A_obsSegmentations_0": "A"
+          },
+          "featureSelection": {
+            "init_A_obsSegmentations_0": "A"
+          },
+          "obsColorEncoding": {
+            "init_A_obsSegmentations_0": "A"
+          },
+          "spatialChannelVisible": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "spatialSegmentationFilled": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "spatialSegmentationStrokeWidth": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          }
+        }
+      }
+    },
+    "segmentationLayer": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "spatialLayerVisible": {
+      "init_A_obsSegmentations_0": true
+    },
+    "segmentationChannel": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "obsType": {
+      "init_A_obsSegmentations_0": "cell",
+      "A": "cell"
+    },
+    "spatialSegmentationFilled": {
+      "init_A_obsSegmentations_0": false
+    },
+    "spatialSegmentationStrokeWidth": {
+      "init_A_obsSegmentations_0": 1.0
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "featureType": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 6
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "featureType": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 6,
+      "y": 0,
+      "w": 3,
+      "h": 6
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "featureType": "A",
+        "featureSelection": "A",
+        "obsColorEncoding": "A",
+        "obsType": "A"
+      },
+      "x": 9,
+      "y": 0,
+      "w": 3,
+      "h": 3
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "featureType": "A",
+        "featureSelection": "A",
+        "obsColorEncoding": "A",
+        "obsType": "A"
+      },
+      "x": 9,
+      "y": 3,
+      "w": 3,
+      "h": 3
+    },
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "embeddingType": "A",
+        "featureType": "A",
+        "featureSelection": "A",
+        "obsColorEncoding": "A",
+        "obsType": "A"
+      },
+      "x": 6,
+      "y": 6,
+      "w": 6,
+      "h": 6
+    },
+    {
+      "component": "heatmap",
+      "coordinationScopes": {
+        "dataset": "A",
+        "featureType": "A",
+        "featureSelection": "A",
+        "obsColorEncoding": "A",
+        "obsType": "A"
+      },
+      "x": 0,
+      "y": 6,
+      "w": 6,
+      "h": 6
+    }
+  ],
+  "initStrategy": "auto"
+}

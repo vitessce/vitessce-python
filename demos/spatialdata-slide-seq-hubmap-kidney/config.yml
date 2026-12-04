@@ -1,0 +1,2 @@
+output:
+- hubmap_slide_seq_kidney.spatialdata.zarr

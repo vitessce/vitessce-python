@@ -1,0 +1,63 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+
+# 10x Chromium single-cell gene expression (3' v3.1) of human PBMCs.
+# Dataset: "PBMCs from a Healthy Donor: Whole Transcriptome Analysis"
+#   (Cell Ranger 4.0.0; the parent whole-transcriptome library of the
+#   10x Targeted Gene Expression demo datasets), published by 10x Genomics.
+#   https://www.10xgenomics.com/datasets/pbm-cs-from-a-healthy-donor-whole-transcriptome-analysis-3-1-standard-4-0-0
+# License: 10x Genomics public datasets are released under CC BY 4.0.
+# This is the same dataset used by the celldega Chromium tutorial:
+#   https://github.com/broadinstitute/celldega/blob/main/notebooks/Chromium_pre-process.ipynb
+# The file below is the original 10x Genomics download (no mirror).
+H5_URL = "https://cf.10xgenomics.com/samples/cell-exp/4.0.0/Parent_NGSC3_DI_PBMC/Parent_NGSC3_DI_PBMC_filtered_feature_bc_matrix.h5"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+# QC, normalize, HVG, PCA, UMAP, Leiden, marker genes, then write AnnData-Zarr.
+rule process:
+    input:
+        (RAW_DIR / "Parent_NGSC3_DI_PBMC_filtered_feature_bc_matrix.h5")
+    output:
+        directory(PROCESSED_DIR / "chromium_pbmc_healthy_donor.h5ad.zarr")
+    params:
+        script=(SRC_DIR / "process_chromium.py")
+    shell:
+        '''
+        uv run --script {params.script} \
+            -i {input} \
+            -o {output}
+        '''
+
+# Download the Cell Ranger filtered feature-barcode matrix (HDF5, ~35 MB).
+rule download_data:
+    output:
+        (RAW_DIR / "Parent_NGSC3_DI_PBMC_filtered_feature_bc_matrix.h5")
+    params:
+        file_url=H5_URL
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

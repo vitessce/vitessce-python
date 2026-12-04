@@ -1,0 +1,292 @@
+{
+  "version": "1.0.18",
+  "name": "Spatial ATAC-RNA-seq mouse brain (Zhang et al. 2023)",
+  "description": "Spatial co-profiling of chromatin accessibility and gene expression (20 um pixels) in a P21/22 mouse brain section, GEO GSE205055",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "Spatial ATAC-RNA-seq",
+      "files": [
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/spatial_atac_rna_mouse_brain.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/rna/X"
+            },
+            "obsSets": {
+              "obsSets": [
+                {
+                  "name": "RNA Cluster",
+                  "path": "tables/rna/obs/rna_cluster"
+                },
+                {
+                  "name": "ATAC Cluster",
+                  "path": "tables/rna/obs/atac_cluster"
+                }
+              ],
+              "tablePath": "tables/rna"
+            },
+            "obsSpots": {
+              "path": "shapes/pixels",
+              "tablePath": "tables/rna",
+              "coordinateSystem": "global"
+            },
+            "image": {
+              "path": "images/tissue_image",
+              "coordinateSystem": "global"
+            },
+            "obsEmbedding": [
+              {
+                "path": "tables/rna/obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "RNA UMAP"
+              }
+            ]
+          },
+          "coordinationValues": {
+            "obsType": "spot",
+            "featureType": "gene",
+            "featureValueType": "expression"
+          }
+        },
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/spatial_atac_rna_mouse_brain.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/atac/X"
+            },
+            "obsEmbedding": [
+              {
+                "path": "tables/atac/obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "ATAC UMAP"
+              }
+            ]
+          },
+          "coordinationValues": {
+            "obsType": "spot",
+            "featureType": "gene activity",
+            "featureValueType": "accessibility"
+          }
+        },
+        {
+          "fileType": "genomic-profiles.zarr",
+          "url": "{{ base_url }}/spatial_atac_rna_mouse_brain.genomic-profiles.zarr"
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "obsType": {
+      "A": "spot",
+      "init_A_obsSpots_0": "spot"
+    },
+    "embeddingType": {
+      "A": "RNA UMAP",
+      "B": "ATAC UMAP"
+    },
+    "obsColorEncoding": {
+      "A": "cellSetSelection"
+    },
+    "featureType": {
+      "A": "gene",
+      "B": "gene activity"
+    },
+    "featureValueType": {
+      "A": "expression",
+      "B": "accessibility"
+    },
+    "featureSelection": {
+      "A": null,
+      "B": null
+    },
+    "imageLayer": {
+      "init_A_image_0": "__dummy__"
+    },
+    "photometricInterpretation": {
+      "init_A_image_0": "RGB"
+    },
+    "metaCoordinationScopes": {
+      "init_A_image_0": {
+        "imageLayer": [
+          "init_A_image_0"
+        ]
+      },
+      "init_A_obsSpots_0": {
+        "spotLayer": [
+          "init_A_obsSpots_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_A_image_0": {
+        "imageLayer": {
+          "photometricInterpretation": {
+            "init_A_image_0": "init_A_image_0"
+          }
+        }
+      },
+      "init_A_obsSpots_0": {
+        "spotLayer": {
+          "obsType": {
+            "init_A_obsSpots_0": "init_A_obsSpots_0"
+          },
+          "featureType": {
+            "init_A_obsSpots_0": "A"
+          },
+          "featureValueType": {
+            "init_A_obsSpots_0": "A"
+          },
+          "featureSelection": {
+            "init_A_obsSpots_0": "A"
+          },
+          "obsColorEncoding": {
+            "init_A_obsSpots_0": "A"
+          }
+        }
+      }
+    },
+    "spotLayer": {
+      "init_A_obsSpots_0": "__dummy__"
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSpots_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSpots_0"
+        ]
+      },
+      "x": 0,
+      "y": 0,
+      "w": 5,
+      "h": 8
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSpots_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSpots_0"
+        ]
+      },
+      "x": 5,
+      "y": 0,
+      "w": 3,
+      "h": 4
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 5,
+      "y": 4,
+      "w": 3,
+      "h": 4
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A",
+        "featureSelection": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 8,
+      "y": 0,
+      "w": 4,
+      "h": 4
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "B",
+        "featureValueType": "B",
+        "featureSelection": "B",
+        "obsColorEncoding": "A"
+      },
+      "x": 8,
+      "y": 4,
+      "w": 4,
+      "h": 4
+    },
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "embeddingType": "A",
+        "featureType": "A",
+        "featureValueType": "A",
+        "featureSelection": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 0,
+      "y": 8,
+      "w": 3,
+      "h": 4
+    },
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "embeddingType": "B",
+        "featureType": "B",
+        "featureValueType": "B",
+        "featureSelection": "B",
+        "obsColorEncoding": "A"
+      },
+      "x": 3,
+      "y": 8,
+      "w": 3,
+      "h": 4
+    },
+    {
+      "component": "genomicProfiles",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 6,
+      "y": 8,
+      "w": 6,
+      "h": 4,
+      "props": {
+        "assembly": "mm10"
+      }
+    }
+  ],
+  "initStrategy": "auto"
+}

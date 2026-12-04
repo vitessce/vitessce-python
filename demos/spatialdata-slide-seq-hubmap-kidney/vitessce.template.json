@@ -1,0 +1,160 @@
+{
+  "version": "1.0.18",
+  "name": "Slide-seq human kidney (HuBMAP HBM537.GVTL.683)",
+  "description": "Slide-seqV2 beads from HuBMAP dataset HBM537.GVTL.683, with Leiden clusters, UMAP, and Azimuth cell type predictions from the HuBMAP Salmon pipeline",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "Slide-seq",
+      "files": [
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/hubmap_slide_seq_kidney.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/table/X"
+            },
+            "obsSets": {
+              "obsSets": [
+                {
+                  "name": "Leiden",
+                  "path": "tables/table/obs/leiden"
+                },
+                {
+                  "name": "Predicted cell type (Azimuth)",
+                  "path": "tables/table/obs/predicted_ASCT_celltype"
+                }
+              ],
+              "tablePath": "tables/table"
+            },
+            "obsSpots": {
+              "path": "shapes/beads",
+              "tablePath": "tables/table",
+              "coordinateSystem": "global"
+            },
+            "obsEmbedding": [
+              {
+                "path": "tables/table/obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "UMAP"
+              }
+            ]
+          },
+          "coordinationValues": {
+            "obsType": "bead"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "embeddingType": {
+      "A": "UMAP"
+    },
+    "obsColorEncoding": {
+      "A": "cellSetSelection"
+    },
+    "spotLayer": {
+      "init_A_obsSpots_0": "__dummy__"
+    },
+    "metaCoordinationScopes": {
+      "init_A_obsSpots_0": {
+        "spotLayer": [
+          "init_A_obsSpots_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_A_obsSpots_0": {
+        "spotLayer": {
+          "obsColorEncoding": {
+            "init_A_obsSpots_0": "A"
+          }
+        }
+      }
+    },
+    "obsType": {
+      "A": "bead"
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_obsSpots_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_obsSpots_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 4,
+      "h": 12
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_obsSpots_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_obsSpots_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 4,
+      "y": 0,
+      "w": 4,
+      "h": 6
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsColorEncoding": "A",
+        "obsType": "A"
+      },
+      "x": 8,
+      "y": 0,
+      "w": 4,
+      "h": 6
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsColorEncoding": "A",
+        "obsType": "A"
+      },
+      "x": 8,
+      "y": 6,
+      "w": 4,
+      "h": 6
+    },
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "embeddingType": "A",
+        "obsColorEncoding": "A",
+        "obsType": "A"
+      },
+      "x": 4,
+      "y": 6,
+      "w": 4,
+      "h": 6
+    }
+  ],
+  "initStrategy": "auto"
+}

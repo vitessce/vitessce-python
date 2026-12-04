@@ -1,110 +1,291 @@
 from pathlib import Path, PosixPath
-import yaml
 import os
-from pprint import pprint
 
-# Remote providers should be used, but cloud files are
-# not working as outputs: https://github.com/snakemake/snakemake/issues/870
-# from snakemake.remote.S3 import RemoteProvider as S3RemoteProvider
-# from snakemake.remote.GS import RemoteProvider as GSRemoteProvider
-# S3 = S3RemoteProvider()
-# GS = GSRemoteProvider()
+include: "./common.smk"
 
 BUCKET_VERSION = "0.0.34"
 BUCKET_NAME = "vitessce-data"
 BUCKET = PosixPath(BUCKET_NAME) / BUCKET_VERSION / "main"
 
-include: "./common.smk"
+# Each demo lives in its own subdirectory with its own Snakefile.
+# Demos are imported as modules (Snakemake >= 8 removed the `subworkflow` directive).
+# The `prefix` makes all of a module's input/output paths relative to its
+# subdirectory, so each demo can also be run standalone from within its directory.
+# To add a demo, append its directory name here and add
+# a corresponding `module` + `use rule` block below.
+DEMO_DIRS = [
+    "anndata-chromium-pbmc",
+    "anndata-parse-pbmc",
+    "combat-2022",
+    "habib-2017",
+    "human-lymph-node-10x-visium",
+    "kuppe-2022",
+    "marshall-2022",
+    "meta-2022-azimuth",
+    "mudata-cite-seq-pbmc",
+    "mudata-pbmc-multiome-10x",
+    "mudata-snareseq2-lung-hubmap",
+    "ome-zarr-lightsheet-hubmap-spleen",
+    "spatialdata-atera-kidney",
+    "spatialdata-aviti24-teton-hela-tnfa",
+    "spatialdata-codex-hubmap-large-intestine",
+    "spatialdata-cosmx-nsclc",
+    "spatialdata-dbit-seq-mouse-embryo",
+    "spatialdata-geomx-mouse-embryo",
+    "spatialdata-merfish-zhuang-abca-4",
+    "spatialdata-merscope-mouse-brain",
+    "spatialdata-mibi-hubmap-uterus",
+    "spatialdata-opendvp-tnbc",
+    "spatialdata-openst-mouse-hippocampus",
+    "spatialdata-slide-seq-hubmap-kidney",
+    "spatialdata-spatial-atac-rna-mouse-brain",
+    "spatialdata-spatial-cut-and-tag-rna-mouse-brain",
+    "spatialdata-stellaromics-pyxa-small",
+    "spatialdata-visium",
+    "spatialdata-visium-hd-3.0.0",
+    "spatialdata-visium-hd-4.0.1",
+    "spatialdata-xenium-rep1",
+]
 
-# All subworkflows listed here will be
-# executed as part of the 'all' rule
-# in this snakefile.
-subworkflow codeluppi_2018:
-    workdir:
-        "codeluppi-2018"
+# Demos that are registered as modules (so their rules can be run explicitly,
+# e.g. `snakemake <module>_all`) but are excluded from the default `all` target:
+# - spatialdata-illumina-stratamap-mouse-kidney: the raw data must be downloaded manually
+#   (the Illumina demo dataset is behind a registration form).
+# - spatialdata-maldi-msi-timstof-mouse-brain: Thyra can only read Bruker timsTOF .d data
+#   on Linux/Windows, and the raw download is ~19 GB.
+MANUAL_DEMO_DIRS = [
+    "spatialdata-illumina-stratamap-mouse-kidney",
+    "spatialdata-maldi-msi-timstof-mouse-brain",
+]
 
-subworkflow codeluppi_2018_via_zarr:
-    workdir:
-        "codeluppi-2018-via-zarr"
-        
-subworkflow combat_2022:
-    workdir:
-        "combat-2022"
+module combat_2022:
+    snakefile: "combat-2022/Snakefile"
+    prefix: "combat-2022"
 
-subworkflow eng_2019:
-    workdir:
-        "eng-2019"
+use rule * from combat_2022 as combat_2022_*
 
-subworkflow habib_2017:
-    workdir:
-        "habib-2017"
+module habib_2017:
+    snakefile: "habib-2017/Snakefile"
+    prefix: "habib-2017"
 
-subworkflow human_lymph_node_10x_visium:
-    workdir:
-        "human-lymph-node-10x-visium"
+use rule * from habib_2017 as habib_2017_*
 
-subworkflow kuppe_2022:
-    workdir:
-        "kuppe-2022"
+module human_lymph_node_10x_visium:
+    snakefile: "human-lymph-node-10x-visium/Snakefile"
+    prefix: "human-lymph-node-10x-visium"
 
-subworkflow marshall_2022:
-    workdir:
-        "marshall-2022"
+use rule * from human_lymph_node_10x_visium as human_lymph_node_10x_visium_*
 
-subworkflow meta_2022_azimuth:
-    workdir:
-        "meta-2022-azimuth"
+module kuppe_2022:
+    snakefile: "kuppe-2022/Snakefile"
+    prefix: "kuppe-2022"
 
-subworkflow satija_2020:
-    workdir:
-        "satija-2020"
+use rule * from kuppe_2022 as kuppe_2022_*
 
-subworkflow sn_atac_seq_hubmap_2020:
-    workdir:
-        "sn-atac-seq-hubmap-2020"
+module marshall_2022:
+    snakefile: "marshall-2022/Snakefile"
+    prefix: "marshall-2022"
 
-subworkflow wang_2018:
-    workdir:
-        "wang-2018"
+use rule * from marshall_2022 as marshall_2022_*
 
-# End subworkflow list.
+module meta_2022_azimuth:
+    snakefile: "meta-2022-azimuth/Snakefile"
+    prefix: "meta-2022-azimuth"
 
-# Only access workflow._subworkflows after all
-# subworkflows have been defined above.
-SUBWORKFLOW_KEYS = workflow._subworkflows.keys()
-SUBWORKFLOW_DIRS = dict(zip(SUBWORKFLOW_KEYS, [ v._workdir for v in workflow._subworkflows.values() ]))
+use rule * from meta_2022_azimuth as meta_2022_azimuth_*
 
-def get_subworkflow_outputs(subworkflow_key):
-    with open(Path(SUBWORKFLOW_DIRS[subworkflow_key]) / "config.yml") as f:
-        subworkflow_config = yaml.load(f, Loader=yaml.SafeLoader)
-        return subworkflow_config['output']
+module spatialdata_visium:
+    snakefile: "spatialdata-visium/Snakefile"
+    prefix: "spatialdata-visium"
+
+use rule * from spatialdata_visium as spatialdata_visium_*
+
+module spatialdata_visium_hd_3_0_0:
+    snakefile: "spatialdata-visium-hd-3.0.0/Snakefile"
+    prefix: "spatialdata-visium-hd-3.0.0"
+
+use rule * from spatialdata_visium_hd_3_0_0 as spatialdata_visium_hd_3_0_0_*
+
+module spatialdata_visium_hd_4_0_1:
+    snakefile: "spatialdata-visium-hd-4.0.1/Snakefile"
+    prefix: "spatialdata-visium-hd-4.0.1"
+
+use rule * from spatialdata_visium_hd_4_0_1 as spatialdata_visium_hd_4_0_1_*
+
+module spatialdata_xenium_rep1:
+    snakefile: "spatialdata-xenium-rep1/Snakefile"
+    prefix: "spatialdata-xenium-rep1"
+
+use rule * from spatialdata_xenium_rep1 as spatialdata_xenium_rep1_*
+
+module anndata_chromium_pbmc:
+    snakefile: "anndata-chromium-pbmc/Snakefile"
+    prefix: "anndata-chromium-pbmc"
+
+use rule * from anndata_chromium_pbmc as anndata_chromium_pbmc_*
+
+module anndata_parse_pbmc:
+    snakefile: "anndata-parse-pbmc/Snakefile"
+    prefix: "anndata-parse-pbmc"
+
+use rule * from anndata_parse_pbmc as anndata_parse_pbmc_*
+
+module mudata_cite_seq_pbmc:
+    snakefile: "mudata-cite-seq-pbmc/Snakefile"
+    prefix: "mudata-cite-seq-pbmc"
+
+use rule * from mudata_cite_seq_pbmc as mudata_cite_seq_pbmc_*
+
+module mudata_pbmc_multiome_10x:
+    snakefile: "mudata-pbmc-multiome-10x/Snakefile"
+    prefix: "mudata-pbmc-multiome-10x"
+
+use rule * from mudata_pbmc_multiome_10x as mudata_pbmc_multiome_10x_*
+
+module mudata_snareseq2_lung_hubmap:
+    snakefile: "mudata-snareseq2-lung-hubmap/Snakefile"
+    prefix: "mudata-snareseq2-lung-hubmap"
+
+use rule * from mudata_snareseq2_lung_hubmap as mudata_snareseq2_lung_hubmap_*
+
+module ome_zarr_lightsheet_hubmap_spleen:
+    snakefile: "ome-zarr-lightsheet-hubmap-spleen/Snakefile"
+    prefix: "ome-zarr-lightsheet-hubmap-spleen"
+
+use rule * from ome_zarr_lightsheet_hubmap_spleen as ome_zarr_lightsheet_hubmap_spleen_*
+
+module spatialdata_atera_kidney:
+    snakefile: "spatialdata-atera-kidney/Snakefile"
+    prefix: "spatialdata-atera-kidney"
+
+use rule * from spatialdata_atera_kidney as spatialdata_atera_kidney_*
+
+module spatialdata_aviti24_teton_hela_tnfa:
+    snakefile: "spatialdata-aviti24-teton-hela-tnfa/Snakefile"
+    prefix: "spatialdata-aviti24-teton-hela-tnfa"
+
+use rule * from spatialdata_aviti24_teton_hela_tnfa as spatialdata_aviti24_teton_hela_tnfa_*
+
+module spatialdata_codex_hubmap_large_intestine:
+    snakefile: "spatialdata-codex-hubmap-large-intestine/Snakefile"
+    prefix: "spatialdata-codex-hubmap-large-intestine"
+
+use rule * from spatialdata_codex_hubmap_large_intestine as spatialdata_codex_hubmap_large_intestine_*
+
+module spatialdata_cosmx_nsclc:
+    snakefile: "spatialdata-cosmx-nsclc/Snakefile"
+    prefix: "spatialdata-cosmx-nsclc"
+
+use rule * from spatialdata_cosmx_nsclc as spatialdata_cosmx_nsclc_*
+
+module spatialdata_dbit_seq_mouse_embryo:
+    snakefile: "spatialdata-dbit-seq-mouse-embryo/Snakefile"
+    prefix: "spatialdata-dbit-seq-mouse-embryo"
+
+use rule * from spatialdata_dbit_seq_mouse_embryo as spatialdata_dbit_seq_mouse_embryo_*
+
+module spatialdata_geomx_mouse_embryo:
+    snakefile: "spatialdata-geomx-mouse-embryo/Snakefile"
+    prefix: "spatialdata-geomx-mouse-embryo"
+
+use rule * from spatialdata_geomx_mouse_embryo as spatialdata_geomx_mouse_embryo_*
+
+module spatialdata_illumina_stratamap_mouse_kidney:
+    snakefile: "spatialdata-illumina-stratamap-mouse-kidney/Snakefile"
+    prefix: "spatialdata-illumina-stratamap-mouse-kidney"
+
+use rule * from spatialdata_illumina_stratamap_mouse_kidney as spatialdata_illumina_stratamap_mouse_kidney_*
+
+module spatialdata_maldi_msi_timstof_mouse_brain:
+    snakefile: "spatialdata-maldi-msi-timstof-mouse-brain/Snakefile"
+    prefix: "spatialdata-maldi-msi-timstof-mouse-brain"
+
+use rule * from spatialdata_maldi_msi_timstof_mouse_brain as spatialdata_maldi_msi_timstof_mouse_brain_*
+
+module spatialdata_merfish_zhuang_abca_4:
+    snakefile: "spatialdata-merfish-zhuang-abca-4/Snakefile"
+    prefix: "spatialdata-merfish-zhuang-abca-4"
+
+use rule * from spatialdata_merfish_zhuang_abca_4 as spatialdata_merfish_zhuang_abca_4_*
+
+module spatialdata_merscope_mouse_brain:
+    snakefile: "spatialdata-merscope-mouse-brain/Snakefile"
+    prefix: "spatialdata-merscope-mouse-brain"
+
+use rule * from spatialdata_merscope_mouse_brain as spatialdata_merscope_mouse_brain_*
+
+module spatialdata_mibi_hubmap_uterus:
+    snakefile: "spatialdata-mibi-hubmap-uterus/Snakefile"
+    prefix: "spatialdata-mibi-hubmap-uterus"
+
+use rule * from spatialdata_mibi_hubmap_uterus as spatialdata_mibi_hubmap_uterus_*
+
+module spatialdata_opendvp_tnbc:
+    snakefile: "spatialdata-opendvp-tnbc/Snakefile"
+    prefix: "spatialdata-opendvp-tnbc"
+
+use rule * from spatialdata_opendvp_tnbc as spatialdata_opendvp_tnbc_*
+
+module spatialdata_openst_mouse_hippocampus:
+    snakefile: "spatialdata-openst-mouse-hippocampus/Snakefile"
+    prefix: "spatialdata-openst-mouse-hippocampus"
+
+use rule * from spatialdata_openst_mouse_hippocampus as spatialdata_openst_mouse_hippocampus_*
+
+module spatialdata_slide_seq_hubmap_kidney:
+    snakefile: "spatialdata-slide-seq-hubmap-kidney/Snakefile"
+    prefix: "spatialdata-slide-seq-hubmap-kidney"
+
+use rule * from spatialdata_slide_seq_hubmap_kidney as spatialdata_slide_seq_hubmap_kidney_*
+
+module spatialdata_spatial_atac_rna_mouse_brain:
+    snakefile: "spatialdata-spatial-atac-rna-mouse-brain/Snakefile"
+    prefix: "spatialdata-spatial-atac-rna-mouse-brain"
+
+use rule * from spatialdata_spatial_atac_rna_mouse_brain as spatialdata_spatial_atac_rna_mouse_brain_*
+
+module spatialdata_spatial_cut_and_tag_rna_mouse_brain:
+    snakefile: "spatialdata-spatial-cut-and-tag-rna-mouse-brain/Snakefile"
+    prefix: "spatialdata-spatial-cut-and-tag-rna-mouse-brain"
+
+use rule * from spatialdata_spatial_cut_and_tag_rna_mouse_brain as spatialdata_spatial_cut_and_tag_rna_mouse_brain_*
+
+module spatialdata_stellaromics_pyxa_small:
+    snakefile: "spatialdata-stellaromics-pyxa-small/Snakefile"
+    prefix: "spatialdata-stellaromics-pyxa-small"
+
+use rule * from spatialdata_stellaromics_pyxa_small as spatialdata_stellaromics_pyxa_small_*
+
+# End demo module list.
+
+
+def get_demo_outputs(demo_dir):
+    return load_demo_outputs(Path(workflow.basedir) / demo_dir)
+
+
+IN_FILES = [
+    str(Path(demo_dir) / PROCESSED_DIR / demo_output)
+    for demo_dir in DEMO_DIRS
+    for demo_output in get_demo_outputs(demo_dir)
+]
+OUT_FILES = [
+    str(BUCKET / demo_dir / demo_output)
+    for demo_dir in DEMO_DIRS
+    for demo_output in get_demo_outputs(demo_dir)
+]
+
 
 rule all:
+    default_target: True
     input:
-        in_files=[
-            [
-                globals()[subworkflow_key](str(PROCESSED_DIR / subworkflow_output))
-                for subworkflow_output
-                in get_subworkflow_outputs(subworkflow_key)
-            ]
-            for subworkflow_key
-            in SUBWORKFLOW_KEYS
-        ]
+        in_files=IN_FILES
     params:
         should_upload=config.get("upload"),
-        out_files=[
-            [
-                str(BUCKET / SUBWORKFLOW_DIRS[subworkflow_key] / subworkflow_output)
-                for subworkflow_output
-                in get_subworkflow_outputs(subworkflow_key)
-            ]
-            for subworkflow_key
-            in SUBWORKFLOW_KEYS
-        ]
+        out_files=OUT_FILES
     run:
-        if str2bool(params.should_upload):
+        if str2bool(str(params.should_upload)):
             print("Uploading")
-            for in_file, out_file in zip(input.in_files, flatten(params.out_files)):
+            for in_file, out_file in zip(input.in_files, params.out_files):
                 if os.path.isdir(in_file):
                     if is_aws(out_file):
                         shell(f"aws s3 sync {in_file} s3://{out_file}")
@@ -114,21 +295,30 @@ rule all:
                     shell(f"aws s3 cp {in_file} s3://{out_file}")
         else:
             print("Not uploading. To upload, use snakemake --config upload=true")
-            for in_file, out_file in zip(input.in_files, flatten(params.out_files)):
+            for in_file, out_file in zip(input.in_files, params.out_files):
                 if is_aws(out_file):
                     shell(f"echo \"{in_file} s3://{out_file}\"")
                 else:
                     shell(f"echo \"{in_file} gs://{out_file}\"")
 
+
+# Render each demo's vitessce.template.json to vitessce.local.json and vitessce.remote.json.
+# The templates are generated by each demo module's `vitessce_config` rule
+# (which runs the demo's src/vitessce_config.py).
 rule fill_templates:
-    params:
-        subworkflow_dirs=[
-            SUBWORKFLOW_DIRS[subworkflow_key]
-            for subworkflow_key
-            in SUBWORKFLOW_KEYS
+    input:
+        templates=[
+            os.path.join(demo_dir, "vitessce.template.json")
+            for demo_dir in DEMO_DIRS + MANUAL_DEMO_DIRS
         ]
-    run:
-        for subworkflow_dir in params.subworkflow_dirs:
-            if os.path.exists(os.path.join(subworkflow_dir, 'vitessce.template.json')):
-                shell(f"python fill_template.py -d {subworkflow_dir} -t local > {os.path.join(subworkflow_dir, 'vitessce.local.json')}")
-                shell(f"python fill_template.py -d {subworkflow_dir} -t remote -v {BUCKET_VERSION} > {os.path.join(subworkflow_dir, 'vitessce.remote.json')}")
+    params:
+        version=BUCKET_VERSION
+    shell:
+        '''
+        set -e
+        for template in {input.templates}; do
+            demo_dir=$(dirname "$template")
+            uv run --script fill_template.py -d "$demo_dir" -t local > "$demo_dir/vitessce.local.json"
+            uv run --script fill_template.py -d "$demo_dir" -t remote -v {params.version} > "$demo_dir/vitessce.remote.json"
+        done
+        '''

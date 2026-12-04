@@ -1,0 +1,410 @@
+{
+  "version": "1.0.18",
+  "name": "DBiT-seq E10 mouse embryo (Liu et al. 2020)",
+  "description": "DBiT-seq 50 um pixels with co-profiled mRNA and protein (GEO GSE137986, samples GSM4189613 and GSM4202307)",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "DBiT-seq E10 mouse embryo (Liu et al. 2020)",
+      "files": [
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/dbit_seq_mouse_embryo_e10.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/rna/X",
+              "region": "pixels"
+            },
+            "obsSets": {
+              "obsSets": [
+                {
+                  "name": "Leiden (RNA)",
+                  "path": "tables/rna/obs/leiden"
+                }
+              ],
+              "tablePath": "tables/rna",
+              "region": "pixels"
+            },
+            "image": {
+              "path": "images/tissue_image",
+              "coordinateSystem": "global"
+            },
+            "obsSegmentations": {
+              "path": "shapes/pixels",
+              "tablePath": "tables/rna",
+              "coordinateSystem": "global"
+            },
+            "obsEmbedding": [
+              {
+                "path": "tables/rna/obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "UMAP"
+              }
+            ]
+          },
+          "coordinationValues": {
+            "obsType": "pixel",
+            "featureType": "gene",
+            "featureValueType": "expression"
+          }
+        },
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/dbit_seq_mouse_embryo_e10.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/protein/X",
+              "region": "pixels"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "pixel",
+            "featureType": "protein",
+            "featureValueType": "expression"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "spatialZoom": {
+      "A": null
+    },
+    "spatialTargetX": {
+      "A": null
+    },
+    "spatialTargetY": {
+      "A": null
+    },
+    "obsType": {
+      "A": "pixel",
+      "init_rna_0": "pixel",
+      "init_protein_0": "pixel"
+    },
+    "embeddingType": {
+      "A": "UMAP"
+    },
+    "obsColorEncoding": {
+      "A": "geneSelection"
+    },
+    "spatialLayerOpacity": {
+      "A": 1.0,
+      "B": 1.0
+    },
+    "featureType": {
+      "A": "gene",
+      "B": "protein"
+    },
+    "featureValueType": {
+      "A": "expression",
+      "B": "expression"
+    },
+    "featureSelection": {
+      "A": [
+        "Hbb-y"
+      ],
+      "B": [
+        "CD326-Ep-CAM"
+      ]
+    },
+    "imageLayer": {
+      "init_rna_0": "__dummy__",
+      "init_protein_0": "__dummy__"
+    },
+    "photometricInterpretation": {
+      "init_rna_0": "RGB",
+      "init_protein_0": "RGB"
+    },
+    "segmentationLayer": {
+      "init_rna_0": "__dummy__",
+      "init_protein_0": "__dummy__"
+    },
+    "segmentationChannel": {
+      "init_rna_0": "__dummy__",
+      "init_protein_0": "__dummy__"
+    },
+    "spatialChannelOpacity": {
+      "init_rna_0": 0.8,
+      "init_protein_0": 0.8
+    },
+    "spatialSegmentationFilled": {
+      "init_rna_0": true,
+      "init_protein_0": true
+    },
+    "spatialChannelVisible": {
+      "init_rna_0": true,
+      "init_protein_0": true
+    },
+    "metaCoordinationScopes": {
+      "init_rna_0": {
+        "imageLayer": [
+          "init_rna_0"
+        ],
+        "segmentationLayer": [
+          "init_rna_0"
+        ]
+      },
+      "init_protein_0": {
+        "imageLayer": [
+          "init_protein_0"
+        ],
+        "segmentationLayer": [
+          "init_protein_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_rna_0": {
+        "imageLayer": {
+          "photometricInterpretation": {
+            "init_rna_0": "init_rna_0"
+          },
+          "spatialLayerOpacity": {
+            "init_rna_0": "A"
+          }
+        },
+        "segmentationLayer": {
+          "spatialLayerOpacity": {
+            "init_rna_0": "B"
+          },
+          "segmentationChannel": {
+            "init_rna_0": [
+              "init_rna_0"
+            ]
+          }
+        },
+        "segmentationChannel": {
+          "obsType": {
+            "init_rna_0": "init_rna_0"
+          },
+          "featureType": {
+            "init_rna_0": "A"
+          },
+          "featureValueType": {
+            "init_rna_0": "A"
+          },
+          "featureSelection": {
+            "init_rna_0": "A"
+          },
+          "obsColorEncoding": {
+            "init_rna_0": "A"
+          },
+          "spatialChannelOpacity": {
+            "init_rna_0": "init_rna_0"
+          },
+          "spatialSegmentationFilled": {
+            "init_rna_0": "init_rna_0"
+          },
+          "spatialChannelVisible": {
+            "init_rna_0": "init_rna_0"
+          }
+        }
+      },
+      "init_protein_0": {
+        "imageLayer": {
+          "photometricInterpretation": {
+            "init_protein_0": "init_protein_0"
+          },
+          "spatialLayerOpacity": {
+            "init_protein_0": "A"
+          }
+        },
+        "segmentationLayer": {
+          "spatialLayerOpacity": {
+            "init_protein_0": "B"
+          },
+          "segmentationChannel": {
+            "init_protein_0": [
+              "init_protein_0"
+            ]
+          }
+        },
+        "segmentationChannel": {
+          "obsType": {
+            "init_protein_0": "init_protein_0"
+          },
+          "featureType": {
+            "init_protein_0": "B"
+          },
+          "featureValueType": {
+            "init_protein_0": "B"
+          },
+          "featureSelection": {
+            "init_protein_0": "B"
+          },
+          "obsColorEncoding": {
+            "init_protein_0": "A"
+          },
+          "spatialChannelOpacity": {
+            "init_protein_0": "init_protein_0"
+          },
+          "spatialSegmentationFilled": {
+            "init_protein_0": "init_protein_0"
+          },
+          "spatialChannelVisible": {
+            "init_protein_0": "init_protein_0"
+          }
+        }
+      }
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "spatialZoom": "A",
+        "spatialTargetX": "A",
+        "spatialTargetY": "A",
+        "obsType": "A",
+        "metaCoordinationScopes": [
+          "init_rna_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_rna_0"
+        ]
+      },
+      "x": 0,
+      "y": 0,
+      "w": 3,
+      "h": 6,
+      "props": {
+        "title": "Spatial (mRNA)"
+      }
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "metaCoordinationScopes": [
+          "init_rna_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_rna_0"
+        ]
+      },
+      "x": 3,
+      "y": 0,
+      "w": 3,
+      "h": 3,
+      "props": {
+        "title": "Layers (mRNA)"
+      }
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A",
+        "featureSelection": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 3,
+      "y": 3,
+      "w": 3,
+      "h": 3,
+      "props": {
+        "title": "mRNA features"
+      }
+    },
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "spatialZoom": "A",
+        "spatialTargetX": "A",
+        "spatialTargetY": "A",
+        "obsType": "A",
+        "metaCoordinationScopes": [
+          "init_protein_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_protein_0"
+        ]
+      },
+      "x": 6,
+      "y": 0,
+      "w": 3,
+      "h": 6,
+      "props": {
+        "title": "Spatial (Protein)"
+      }
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "metaCoordinationScopes": [
+          "init_protein_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_protein_0"
+        ]
+      },
+      "x": 9,
+      "y": 0,
+      "w": 3,
+      "h": 3,
+      "props": {
+        "title": "Layers (Protein)"
+      }
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "B",
+        "featureValueType": "B",
+        "featureSelection": "B",
+        "obsColorEncoding": "A"
+      },
+      "x": 9,
+      "y": 3,
+      "w": 3,
+      "h": 3,
+      "props": {
+        "title": "Protein features"
+      }
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 6,
+      "y": 6,
+      "w": 6,
+      "h": 6
+    },
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "embeddingType": "A",
+        "featureType": "A",
+        "featureValueType": "A",
+        "featureSelection": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 0,
+      "y": 6,
+      "w": 6,
+      "h": 6
+    }
+  ],
+  "initStrategy": "auto"
+}

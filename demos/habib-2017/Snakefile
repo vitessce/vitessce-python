@@ -1,5 +1,10 @@
 include: "../common.smk"
-configfile: "config.yml"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
 
 # https://www.covid19cellatlas.org/index.healthy.html#habib17
 
@@ -8,7 +13,8 @@ H5AD_URL = "https://covid19.cog.sanger.ac.uk/habib17.processed.h5ad"
 # Rules
 rule all:
     input:
-        [ (PROCESSED_DIR / f) for f in config['output'] ]
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
 
 # Convert the raw AnnData .h5ad file to a processed AnnData .zarr store.
 rule convert_to_zarr:
@@ -20,7 +26,7 @@ rule convert_to_zarr:
         script=(SRC_DIR / "convert_to_zarr.py")
     shell:
         '''
-        python {params.script} \
+        uv run --script {params.script} \
             -i {input} \
             -o {output}
         '''
@@ -36,3 +42,16 @@ rule download_data:
         curl -L -o {output} {params.file_url}
         '''
 
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

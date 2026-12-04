@@ -1,0 +1,3 @@
+output:
+- spatial_atac_rna_mouse_brain.spatialdata.zarr
+- spatial_atac_rna_mouse_brain.genomic-profiles.zarr

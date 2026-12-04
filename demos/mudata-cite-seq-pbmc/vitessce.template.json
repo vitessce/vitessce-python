@@ -1,0 +1,237 @@
+{
+  "version": "1.0.15",
+  "name": "10x Flex v2 PBMC CITE-seq (TotalSeq-C)",
+  "description": "Paired gene expression and surface protein (184 TotalSeq-C antibodies) of ~12k human PBMCs from four samples, profiled with 10x GEM-X Flex v2. Stored as MuData-Zarr; each modality (mod/rna, mod/prot) is loaded as AnnData-Zarr. Leiden clusters and UMAP computed from RNA; protein values are CLR-normalized.",
+  "datasets": [
+    {
+      "uid": "flex-cite-seq-pbmc",
+      "name": "Flex CITE-seq PBMC",
+      "files": [
+        {
+          "fileType": "anndata.zarr",
+          "url": "{{ base_url }}/flex_pbmc_cite_seq.h5mu.zarr/mod/rna",
+          "options": {
+            "obsEmbedding": [
+              {
+                "path": "obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "UMAP"
+              },
+              {
+                "path": "obsm/X_umap_prot",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "UMAP (protein)"
+              }
+            ],
+            "obsSets": [
+              {
+                "name": "Leiden Cluster (RNA)",
+                "path": "obs/leiden"
+              },
+              {
+                "name": "Sample",
+                "path": "obs/sample"
+              }
+            ],
+            "obsFeatureMatrix": {
+              "path": "X"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "cell",
+            "featureType": "gene",
+            "featureValueType": "expression"
+          }
+        },
+        {
+          "fileType": "anndata.zarr",
+          "url": "{{ base_url }}/flex_pbmc_cite_seq.h5mu.zarr/mod/prot",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "X"
+            },
+            "featureLabels": {
+              "path": "var/target"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "cell",
+            "featureType": "protein",
+            "featureValueType": "abundance"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "flex-cite-seq-pbmc"
+    },
+    "embeddingType": {
+      "A": "UMAP"
+    },
+    "embeddingZoom": {
+      "A": null
+    },
+    "embeddingTargetX": {
+      "A": null
+    },
+    "embeddingTargetY": {
+      "A": null
+    },
+    "obsType": {
+      "A": "cell"
+    },
+    "featureType": {
+      "A": "gene",
+      "B": "protein"
+    },
+    "featureSelection": {
+      "A": null,
+      "B": null
+    },
+    "obsColorEncoding": {
+      "A": "cellSetSelection",
+      "B": "cellSetSelection"
+    },
+    "featureValueType": {
+      "A": "expression",
+      "B": "abundance"
+    }
+  },
+  "layout": [
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "embeddingType": "A",
+        "embeddingZoom": "A",
+        "embeddingTargetX": "A",
+        "embeddingTargetY": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureSelection": "A",
+        "obsColorEncoding": "A",
+        "featureValueType": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 4,
+      "h": 5,
+      "props": {
+        "title": "UMAP (RNA), colored by gene"
+      }
+    },
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "embeddingType": "A",
+        "embeddingZoom": "A",
+        "embeddingTargetX": "A",
+        "embeddingTargetY": "A",
+        "obsType": "A",
+        "featureType": "B",
+        "featureSelection": "B",
+        "obsColorEncoding": "B",
+        "featureValueType": "B"
+      },
+      "x": 4,
+      "y": 0,
+      "w": 4,
+      "h": 5,
+      "props": {
+        "title": "UMAP (RNA), colored by protein"
+      }
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A"
+      },
+      "x": 8,
+      "y": 0,
+      "w": 4,
+      "h": 5
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "featureType": "A",
+        "featureSelection": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 0,
+      "y": 5,
+      "w": 2,
+      "h": 4,
+      "props": {
+        "title": "Genes"
+      }
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "featureType": "B",
+        "featureSelection": "B",
+        "obsColorEncoding": "B"
+      },
+      "x": 2,
+      "y": 5,
+      "w": 2,
+      "h": 4,
+      "props": {
+        "title": "Proteins"
+      }
+    },
+    {
+      "component": "heatmap",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "B",
+        "featureSelection": "B",
+        "obsColorEncoding": "B",
+        "featureValueType": "B"
+      },
+      "x": 4,
+      "y": 5,
+      "w": 8,
+      "h": 4,
+      "props": {
+        "transpose": true
+      }
+    },
+    {
+      "component": "obsSetSizes",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A"
+      },
+      "x": 0,
+      "y": 9,
+      "w": 6,
+      "h": 3
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 6,
+      "y": 9,
+      "w": 6,
+      "h": 3
+    }
+  ],
+  "initStrategy": "auto"
+}

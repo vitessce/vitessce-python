@@ -1,0 +1,2 @@
+output:
+- xenium_rep1_io.spatialdata.zarr

@@ -1,0 +1,2 @@
+output:
+- merscope_mouse_brain_slice2_replicate1.spatialdata.zarr

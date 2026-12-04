@@ -1,0 +1,157 @@
+{
+  "version": "1.0.18",
+  "name": "MERFISH whole mouse brain (Zhuang-ABCA-4)",
+  "description": "Zhuang lab MERFISH (Zhang et al. 2023), three sagittal sections laid out side by side, with ABC atlas cell type labels",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "Zhuang-ABCA-4",
+      "files": [
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/zhuang_abca_4.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/table/X"
+            },
+            "obsSets": {
+              "obsSets": [
+                {
+                  "name": "Class",
+                  "path": "tables/table/obs/class"
+                },
+                {
+                  "name": "Subclass",
+                  "path": "tables/table/obs/subclass"
+                },
+                {
+                  "name": "Supertype",
+                  "path": "tables/table/obs/supertype"
+                },
+                {
+                  "name": "Neurotransmitter",
+                  "path": "tables/table/obs/neurotransmitter"
+                },
+                {
+                  "name": "Brain section",
+                  "path": "tables/table/obs/brain_section_label"
+                }
+              ],
+              "tablePath": "tables/table"
+            },
+            "obsSpots": {
+              "path": "shapes/cell_circles",
+              "tablePath": "tables/table",
+              "coordinateSystem": "global"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "cell"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "obsColorEncoding": {
+      "A": "cellSetSelection"
+    },
+    "featureSelection": {
+      "A": null
+    },
+    "spotLayer": {
+      "init_A_obsSpots_0": "__dummy__"
+    },
+    "obsType": {
+      "init_A_obsSpots_0": "cell",
+      "A": "cell"
+    },
+    "metaCoordinationScopes": {
+      "init_A_obsSpots_0": {
+        "spotLayer": [
+          "init_A_obsSpots_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_A_obsSpots_0": {
+        "spotLayer": {
+          "obsType": {
+            "init_A_obsSpots_0": "init_A_obsSpots_0"
+          },
+          "obsColorEncoding": {
+            "init_A_obsSpots_0": "A"
+          },
+          "featureSelection": {
+            "init_A_obsSpots_0": "A"
+          }
+        }
+      }
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_obsSpots_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_obsSpots_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 8,
+      "h": 12
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_obsSpots_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_obsSpots_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 8,
+      "y": 0,
+      "w": 4,
+      "h": 3
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsColorEncoding": "A",
+        "obsType": "A"
+      },
+      "x": 8,
+      "y": 3,
+      "w": 4,
+      "h": 5
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsColorEncoding": "A",
+        "featureSelection": "A",
+        "obsType": "A"
+      },
+      "x": 8,
+      "y": 8,
+      "w": 4,
+      "h": 4
+    }
+  ],
+  "initStrategy": "auto"
+}

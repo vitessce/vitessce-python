@@ -1,0 +1,119 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#   "vitessce[all]",
+# ]
+#
+# [tool.uv.sources]
+# # Use the local (repository) version of vitessce.
+# vitessce = { path = "../../..", editable = true }
+# ///
+"""Build the Vitessce configuration template for this demo.
+
+Writes vitessce.template.json, in which file URLs contain the `{{ base_url }}`
+Jinja2 placeholder that ../../fill_template.py later replaces.
+"""
+import argparse
+import json
+
+from vitessce import VitessceConfig, AnnDataWrapper, MultivecZarrWrapper, hconcat, vconcat
+
+BASE_URL = "{{ base_url }}"
+MUDATA_URL = f"{BASE_URL}/snareseq2_lung.h5mu.zarr"
+
+
+def create_config():
+    vc = VitessceConfig(
+        schema_version="1.0.18",
+        name="SNARE-seq2 human lung (HuBMAP HBM582.RKVK.974)",
+        description="Joint single-nucleus RNA + ATAC (SNARE-seq2) of human lung, processed by the HuBMAP Salmon + ArchR + Muon pipeline",
+    )
+    dataset = vc.add_dataset(name="SNARE-seq2")
+    # Each MuData modality is an AnnData object within the MuData-Zarr store.
+    dataset.add_object(AnnDataWrapper(
+        adata_url=f"{MUDATA_URL}/mod/rna",
+        obs_embedding_paths=["obsm/X_umap"],
+        obs_embedding_names=["RNA UMAP"],
+        obs_set_paths=["obs/cell_type", "obs/leiden_wnn", "obs/leiden_rna", "obs/leiden_atac"],
+        obs_set_names=["Cell Type", "Joint (WNN) Leiden", "RNA Leiden", "ATAC Leiden"],
+        obs_feature_matrix_path="X",
+        feature_labels_path="var/hugo_symbol",
+        coordination_values={"obsType": "cell", "featureType": "gene", "featureValueType": "expression"},
+    ))
+    dataset.add_object(AnnDataWrapper(
+        adata_url=f"{MUDATA_URL}/mod/atac",
+        obs_embedding_paths=["obsm/X_umap"],
+        obs_embedding_names=["ATAC UMAP"],
+        obs_feature_matrix_path="X",
+        coordination_values={"obsType": "cell", "featureType": "gene score", "featureValueType": "accessibility"},
+    ))
+    # The joint (WNN) UMAP is stored at the root of the MuData object.
+    dataset.add_object(AnnDataWrapper(
+        adata_url=MUDATA_URL,
+        obs_embedding_paths=["obsm/X_umap"],
+        obs_embedding_names=["Joint (WNN) UMAP"],
+        coordination_values={"obsType": "cell"},
+    ))
+    # Pseudobulk ATAC profiles per cell type.
+    dataset.add_object(MultivecZarrWrapper(
+        zarr_url=f"{BASE_URL}/snareseq2_lung.genomic-profiles.zarr",
+    ))
+
+    wnn_scatterplot = vc.add_view("scatterplot", dataset=dataset)
+    rna_scatterplot = vc.add_view("scatterplot", dataset=dataset)
+    atac_scatterplot = vc.add_view("scatterplot", dataset=dataset)
+    obs_sets = vc.add_view("obsSets", dataset=dataset)
+    gene_list = vc.add_view("featureList", dataset=dataset)
+    gene_score_list = vc.add_view("featureList", dataset=dataset)
+    genomicprofiles = vc.add_view("genomicProfiles", dataset=dataset).set_props(assembly="hg38")
+    obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset)
+
+    vc.link_views(
+        [wnn_scatterplot, rna_scatterplot, atac_scatterplot, obs_sets, gene_list, gene_score_list, obs_set_sizes],
+        ["obsType"],
+        ["cell"],
+    )
+    vc.link_views([wnn_scatterplot], ["embeddingType"], ["Joint (WNN) UMAP"])
+    vc.link_views([rna_scatterplot], ["embeddingType"], ["RNA UMAP"])
+    vc.link_views([atac_scatterplot], ["embeddingType"], ["ATAC UMAP"])
+    vc.link_views(
+        [rna_scatterplot, gene_list],
+        ["featureType", "featureValueType", "featureSelection", "obsColorEncoding"],
+        ["gene", "expression", None, "cellSetSelection"],
+    )
+    vc.link_views(
+        [atac_scatterplot, gene_score_list],
+        ["featureType", "featureValueType", "featureSelection", "obsColorEncoding"],
+        ["gene score", "accessibility", None, "cellSetSelection"],
+    )
+
+    vc.layout(hconcat(
+        vconcat(
+            hconcat(
+                wnn_scatterplot,
+                rna_scatterplot,
+            ),
+            hconcat(
+                obs_sets,
+                gene_list,
+            ),
+            genomicprofiles,
+        ),
+        vconcat(
+            atac_scatterplot,
+            gene_score_list,
+            obs_set_sizes,
+        ),
+        split=[8, 4],
+    ))
+    return vc
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-o", "--output", type=str, required=True, help="Output vitessce.template.json")
+    args = parser.parse_args()
+    config = create_config().to_dict()
+    with open(args.output, "w") as f:
+        json.dump(config, f, indent=2)
+        f.write("\n")

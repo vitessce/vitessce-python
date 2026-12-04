@@ -1,0 +1,164 @@
+{
+  "version": "1.0.15",
+  "name": "Parse Biosciences Evercode WT PBMCs",
+  "description": "Parse Biosciences Evercode Whole Transcriptome (WT v1, split-pool combinatorial barcoding) of ~10k PBMCs from four healthy donors. Processed with Scanpy (QC, normalization, HVG, PCA, UMAP, Leiden clustering, marker genes).",
+  "datasets": [
+    {
+      "uid": "parse-pbmc",
+      "name": "Parse PBMC",
+      "files": [
+        {
+          "fileType": "anndata.zarr",
+          "url": "{{ base_url }}/parse_pbmc_wt_v1.h5ad.zarr",
+          "options": {
+            "obsEmbedding": [
+              {
+                "path": "obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "UMAP"
+              }
+            ],
+            "obsSets": [
+              {
+                "name": "Leiden Cluster",
+                "path": "obs/leiden"
+              },
+              {
+                "name": "Donor",
+                "path": "obs/sample"
+              }
+            ],
+            "obsFeatureMatrix": {
+              "path": "X"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "cell",
+            "featureType": "gene",
+            "featureValueType": "expression"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "parse-pbmc"
+    },
+    "embeddingType": {
+      "A": "UMAP"
+    },
+    "obsType": {
+      "A": "cell"
+    },
+    "featureType": {
+      "A": "gene"
+    },
+    "featureValueType": {
+      "A": "expression"
+    }
+  },
+  "layout": [
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "embeddingType": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 5,
+      "h": 7
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A"
+      },
+      "x": 5,
+      "y": 0,
+      "w": 3,
+      "h": 4
+    },
+    {
+      "component": "obsSetSizes",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A"
+      },
+      "x": 8,
+      "y": 0,
+      "w": 4,
+      "h": 4
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "featureType": "A"
+      },
+      "x": 5,
+      "y": 4,
+      "w": 3,
+      "h": 3
+    },
+    {
+      "component": "obsSetFeatureValueDistribution",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "x": 8,
+      "y": 4,
+      "w": 4,
+      "h": 3
+    },
+    {
+      "component": "heatmap",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "x": 0,
+      "y": 7,
+      "w": 6,
+      "h": 5,
+      "props": {
+        "transpose": true
+      }
+    },
+    {
+      "component": "treemap",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A"
+      },
+      "x": 6,
+      "y": 7,
+      "w": 3,
+      "h": 5
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 9,
+      "y": 7,
+      "w": 3,
+      "h": 5
+    }
+  ],
+  "initStrategy": "auto"
+}

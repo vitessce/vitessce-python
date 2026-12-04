@@ -1,0 +1,2 @@
+output:
+- stratamap_mouse_kidney.spatialdata.zarr

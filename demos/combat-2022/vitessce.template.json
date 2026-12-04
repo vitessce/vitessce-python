@@ -2,70 +2,70 @@
   "version": "1.0.15",
   "name": "COMBAT Consortium, 2022 Cell",
   "description": "COVID-19 Multi-omic Blood Atlas",
-  "datasets": [{
-    "uid": "a",
-    "name": "CITE-Seq",
-    "files": [
-      {
-        "fileType": "obsEmbedding.anndata.zarr",
-        "url": "{{ base_url }}/combat_2022_cell.h5ad.zarr",
-        "coordinationValues": {
-          "obsType": "cell",
-          "embeddingType": "UMAP"
-        },
-        "options": {
-          "path": "obsm/X_umap"
-        }
-      },
-      {
-        "fileType": "obsSets.anndata.zarr",
-        "url": "{{ base_url }}/combat_2022_cell.h5ad.zarr",
-        "coordinationValues": {
-          "obsType": "cell"
-        },
-        "options": [
-          {
-            "name": "Cell Type",
-            "path": "obs/cell_type"
+  "datasets": [
+    {
+      "uid": "a",
+      "name": "CITE-Seq",
+      "files": [
+        {
+          "fileType": "anndata.zarr",
+          "url": "{{ base_url }}/combat_2022_cell.h5ad.zarr",
+          "options": {
+            "obsEmbedding": [
+              {
+                "path": "obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "UMAP"
+              }
+            ],
+            "obsSets": [
+              {
+                "name": "Cell Type",
+                "path": "obs/cell_type"
+              },
+              {
+                "name": "Source",
+                "path": "obs/Source"
+              }
+            ],
+            "obsFeatureMatrix": {
+              "path": "obsm/X_gene_expression_uint8",
+              "featureFilterPath": "var/is_gene_expression"
+            }
           },
-          {
-            "name": "Source",
-            "path": "obs/Source"
+          "coordinationValues": {
+            "obsType": "cell",
+            "featureType": "gene",
+            "featureValueType": "expression"
           }
-        ]
-      },
-      {
-        "fileType": "obsFeatureMatrix.anndata.zarr",
-        "url": "{{ base_url }}/combat_2022_cell.h5ad.zarr",
-        "coordinationValues": {
-          "obsType": "cell",
-          "featureType": "gene",
-          "featureValueType": "expression"
         },
-        "options": {
-          "path": "obsm/X_gene_expression_uint8",
-          "featureFilterPath": "var/is_gene_expression"
+        {
+          "fileType": "anndata.zarr",
+          "url": "{{ base_url }}/combat_2022_cell.h5ad.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "obsm/X_antibody_capture_uint8",
+              "featureFilterPath": "var/is_antibody_capture"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "cell",
+            "featureType": "antibody",
+            "featureValueType": "capture"
+          }
         }
-      },
-      {
-        "fileType": "obsFeatureMatrix.anndata.zarr",
-        "url": "{{ base_url }}/combat_2022_cell.h5ad.zarr",
-        "coordinationValues": {
-          "obsType": "cell",
-          "featureType": "antibody",
-          "featureValueType": "capture"
-        },
-        "options": {
-          "path": "obsm/X_antibody_capture_uint8",
-          "featureFilterPath": "var/is_antibody_capture"
-        }
-      }
-    ]
-  }],
-  "initStrategy": "auto",
+      ]
+    }
+  ],
   "coordinationSpace": {
+    "dataset": {
+      "A": "a"
+    },
     "embeddingType": {
-      "UMAP": "UMAP"
+      "A": "UMAP"
     },
     "embeddingZoom": {
       "A": null
@@ -86,10 +86,6 @@
       "A": "gene",
       "B": "antibody"
     },
-    "featureValueType": {
-      "A": "expression",
-      "B": "capture"
-    },
     "obsColorEncoding": {
       "A": "cellSetSelection",
       "B": "cellSetSelection"
@@ -98,110 +94,124 @@
       "A": null,
       "B": null
     },
+    "featureValueType": {
+      "A": "expression",
+      "B": "capture"
+    },
     "featureValueColormapRange": {
-      "A": [0, 0.05],
-      "B": [0, 0.05]
+      "A": [
+        0,
+        0.05
+      ],
+      "B": [
+        0,
+        0.05
+      ]
     }
   },
-  "layout": [{
+  "layout": [
+    {
       "component": "obsSets",
-      "h": 4,
-      "w": 3,
-      "x": 7,
-      "y": 0,
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A"
       },
-      "uid": "A"
+      "x": 7,
+      "y": 0,
+      "w": 3,
+      "h": 6
     },
     {
       "component": "obsSetSizes",
-      "h": 4,
-      "w": 5,
-      "x": 7,
-      "y": 4,
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A"
       },
-      "uid": "B"
+      "x": 7,
+      "y": 6,
+      "w": 5,
+      "h": 6
     },
     {
       "component": "scatterplot",
-      "h": 4,
-      "w": 4,
-      "x": 0,
-      "y": 0,
       "coordinationScopes": {
-        "embeddingType": "UMAP",
+        "dataset": "A",
+        "embeddingType": "A",
+        "embeddingZoom": "A",
+        "embeddingTargetX": "A",
+        "embeddingTargetY": "A",
+        "embeddingObsSetLabelsVisible": "A",
         "obsType": "A",
         "featureType": "A",
-        "featureValueType": "A",
         "obsColorEncoding": "A",
         "featureSelection": "A",
-        "embeddingZoom": "A",
-        "embeddingTargetX": "A",
-        "embeddingTargetY": "A",
-        "embeddingObsSetLabelsVisible": "A",
+        "featureValueType": "A",
         "featureValueColormapRange": "A"
       },
-      "uid": "C"
+      "x": 0,
+      "y": 0,
+      "w": 4,
+      "h": 6
     },
     {
       "component": "scatterplot",
-      "h": 4,
-      "w": 4,
-      "x": 0,
-      "y": 4,
       "coordinationScopes": {
-        "embeddingType": "UMAP",
-        "obsType": "A",
-        "featureType": "B",
-        "featureValueType": "B",
-        "obsColorEncoding": "B",
-        "featureSelection": "B",
+        "dataset": "A",
+        "embeddingType": "A",
         "embeddingZoom": "A",
         "embeddingTargetX": "A",
         "embeddingTargetY": "A",
         "embeddingObsSetLabelsVisible": "A",
+        "obsType": "A",
+        "featureType": "B",
+        "obsColorEncoding": "B",
+        "featureSelection": "B",
+        "featureValueType": "B",
         "featureValueColormapRange": "B"
       },
-      "uid": "D"
+      "x": 0,
+      "y": 6,
+      "w": 4,
+      "h": 6
     },
     {
       "component": "description",
-      "h": 4,
-      "w": 2,
+      "coordinationScopes": {
+        "dataset": "A"
+      },
       "x": 10,
       "y": 0,
-      "uid": "E"
+      "w": 2,
+      "h": 6
     },
     {
       "component": "featureList",
-      "h": 4,
-      "w": 3,
-      "x": 4,
-      "y": 0,
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A",
         "featureType": "A",
         "obsColorEncoding": "A",
         "featureSelection": "A"
       },
-      "uid": "F"
+      "x": 4,
+      "y": 0,
+      "w": 3,
+      "h": 6
     },
     {
       "component": "featureList",
-      "h": 4,
-      "w": 3,
-      "x": 4,
-      "y": 4,
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A",
         "featureType": "B",
         "obsColorEncoding": "B",
         "featureSelection": "B"
       },
-      "uid": "G"
+      "x": 4,
+      "y": 6,
+      "w": 3,
+      "h": 6
     }
-  ]
+  ],
+  "initStrategy": "auto"
 }

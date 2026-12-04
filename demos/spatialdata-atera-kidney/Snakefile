@@ -1,0 +1,89 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+
+# 10x Genomics Atera: whole-transcriptome (WTA) in situ, non-diseased human kidney (FFPE).
+# 399,120 cells, ~18,000 genes, ~1.08 billion high-quality transcripts; Atera Onboard Analysis v1.0.4.
+# Source (10x Genomics dataset release; direct download, no login or form needed):
+#   https://www.10xgenomics.com/datasets/atera-wta-ffpe-human-nd-kidney
+# License: CC BY 4.0.
+# The output bundle includes Leiden clusters, Azimuth cell type annotations, and a UMAP.
+# Also see https://github.com/broadinstitute/Celldega_Atera_v1_WTA_Kidney_non_diseased_FFPE
+# (Celldega visualization of the same dataset) and
+# https://github.com/MicTott/spatialscape-examples/tree/main/atera (the WTA preview datasets).
+#
+# Download size: 45.7 GB (zip), plus about the same again once unzipped.
+#
+# The Atera output bundle format is read with the (not yet released) spatialdata-io Atera reader;
+# see the PEP 723 dependencies in src/to_spatialdata.py.
+#
+# The `tiny_atera_dataset` (a 3.6 MB synthetic bundle, 13 cells x 132 features, that 10x provides to
+# demonstrate the Atera output format, CC BY 4.0, from
+# https://www.10xgenomics.com/support/software/atera-onboard-analysis/latest/resources/example-data)
+# can be used to test the pipeline quickly:
+#   snakemake -j 1 data/processed/tiny_atera_dataset.spatialdata.zarr
+BUNDLE_URLS = {
+    "Atera_v1_WTA_Kidney_non_diseased_FFPE": "https://cf.10xgenomics.com/samples/atera/1.0.4/Atera_v1_WTA_Kidney_non_diseased_FFPE/Atera_v1_WTA_Kidney_non_diseased_FFPE_outs.zip",
+    "tiny_atera_dataset": "https://cf.10xgenomics.com/samples/atera/1.0.0/tiny_atera_dataset/tiny_atera_dataset_outs.zip",
+}
+
+wildcard_constraints:
+    bundle="|".join(BUNDLE_URLS.keys())
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+# Convert the output bundle to SpatialData, and add a morton-sorted copy of the
+# transcripts (with quality value >= 20) for tiled access in Vitessce.
+rule to_spatialdata:
+    input:
+        (RAW_DIR / "{bundle}_outs")
+    output:
+        directory(PROCESSED_DIR / "{bundle}.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "to_spatialdata.py")
+    shell:
+        '''
+        uv run --script {params.script} -i {input} -o {output}
+        '''
+
+rule unzip_bundle:
+    input:
+        (RAW_DIR / "{bundle}_outs.zip")
+    output:
+        directory(RAW_DIR / "{bundle}_outs")
+    shell:
+        '''
+        rm -rf {output}
+        unzip -q {input} -d {output}
+        '''
+
+rule download_bundle:
+    output:
+        (RAW_DIR / "{bundle}_outs.zip")
+    params:
+        file_url=lambda w: BUNDLE_URLS[w.bundle]
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

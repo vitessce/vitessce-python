@@ -45,10 +45,13 @@ def create_config():
     layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
 
     vc.link_views_by_dict([spatial, layer_controller], {
-        # TODO: begin in 3D rendering mode
+        # Begin in 3D (volumetric) rendering mode.
+        "spatialRenderingMode": "3D",
         "imageLayer": CL([{
             "photometricInterpretation": "BlackIsZero",
             "spatialLayerOpacity": 1.0,
+            # null lets Vitessce choose a resolution level that fits the 3D texture budget.
+            "spatialTargetResolution": None,
             "imageChannel": CL([{
                 "spatialTargetC": 0,
                 "spatialChannelColor": [255, 255, 255],

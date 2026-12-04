@@ -62,18 +62,21 @@ def create_config():
     genomicprofiles = vc.add_view("genomicProfiles", dataset=dataset).set_props(assembly="hg38")
     obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset)
 
-    vc.link_views([rna_scatterplot, atac_scatterplot, obs_sets, gene_list, gene_activity_list, obs_set_sizes], ["obsType"], ["cell"])
+    all_cell_views = [rna_scatterplot, atac_scatterplot, obs_sets, gene_list, gene_activity_list, obs_set_sizes]
+    vc.link_views(all_cell_views, ["obsType"], ["cell"])
+    # All views share the cell set selection and the color encoding,
+    # so that selecting a cell set (or a feature) recolors both scatterplots.
+    vc.link_views(all_cell_views, ["obsColorEncoding", "obsSetSelection"], ["cellSetSelection", None])
 
-    # TODO: all views should share obsColorEncoding and obsSetSelection?
     vc.link_views(
         [rna_scatterplot, gene_list],
-        ["featureType", "featureValueType", "featureSelection", "obsColorEncoding"],
-        ["gene", "expression", None, "cellSetSelection"],
+        ["featureType", "featureValueType", "featureSelection"],
+        ["gene", "expression", None],
     )
     vc.link_views(
         [atac_scatterplot, gene_activity_list],
-        ["featureType", "featureValueType", "featureSelection", "obsColorEncoding"],
-        ["gene activity", "accessibility", None, "cellSetSelection"],
+        ["featureType", "featureValueType", "featureSelection"],
+        ["gene activity", "accessibility", None],
     )
     vc.link_views([rna_scatterplot], ["embeddingType"], ["RNA UMAP"])
     vc.link_views([atac_scatterplot], ["embeddingType"], ["ATAC UMAP"])

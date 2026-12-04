@@ -20,6 +20,7 @@ from vitessce import (
     VitessceConfig,
     SpatialDataWrapper,
     CoordinationLevel as CL,
+    get_initial_coordination_scope_prefix,
     hconcat,
     vconcat,
 )
@@ -93,39 +94,72 @@ def create_config():
     obs_sets.use_coordination(obs_color_encoding)
 
     # Each spatial view shows the tissue image and the pixels colored by one modality.
-    # TODO: do not use a for loop over modalities
-    for modality, spatial, layers, features, scatterplot, feature_type, feature_value_type, feature in [
-        ("rna", rna_spatial, rna_layers, rna_features, rna_scatterplot, "gene", "expression", "Mbp"),
-        ("cut_and_tag", ct_spatial, ct_layers, ct_features, ct_scatterplot, "geneScore", "score", "Hoxa9"),
-    ]:
-        f_type, f_value_type, f_selection = vc.add_coordination(
-            "featureType", "featureValueType", "featureSelection",
-        )
-        f_type.set_value(feature_type)
-        f_value_type.set_value(feature_value_type)
-        f_selection.set_value([feature])
-        for view in [features, scatterplot]:
-            view.use_coordination(f_type, f_value_type, f_selection, obs_color_encoding)
-        vc.link_views_by_dict([spatial, layers], {
-            "imageLayer": CL([{
-                "photometricInterpretation": "RGB",
-                "spatialLayerOpacity": image_opacity,
+    # RNA: features, coloring of the UMAP, and coloring of the pixels in the RNA spatial view.
+    rna_f_type, rna_f_value_type, rna_f_selection = vc.add_coordination(
+        "featureType", "featureValueType", "featureSelection",
+    )
+    rna_f_type.set_value("gene")
+    rna_f_value_type.set_value("expression")
+    rna_f_selection.set_value(["Mbp"])
+    for view in [rna_features, rna_scatterplot]:
+        view.use_coordination(rna_f_type, rna_f_value_type, rna_f_selection, obs_color_encoding)
+
+    # H3K27me3 CUT&Tag: likewise, for the gene scores.
+    ct_f_type, ct_f_value_type, ct_f_selection = vc.add_coordination(
+        "featureType", "featureValueType", "featureSelection",
+    )
+    ct_f_type.set_value("geneScore")
+    ct_f_value_type.set_value("score")
+    ct_f_selection.set_value(["Hoxa9"])
+    for view in [ct_features, ct_scatterplot]:
+        view.use_coordination(ct_f_type, ct_f_value_type, ct_f_selection, obs_color_encoding)
+
+    image_scope_prefix = get_initial_coordination_scope_prefix("A", "image")
+    segmentations_scope_prefix = get_initial_coordination_scope_prefix("A", "obsSegmentations")
+
+    vc.link_views_by_dict([rna_spatial, rna_layers], {
+        "imageLayer": CL([{
+            "photometricInterpretation": "RGB",
+            "spatialLayerOpacity": image_opacity,
+        }]),
+    }, scope_prefix=image_scope_prefix)
+    vc.link_views_by_dict([rna_spatial, rna_layers], {
+        "segmentationLayer": CL([{
+            "spatialLayerOpacity": segmentation_opacity,
+            "segmentationChannel": CL([{
+                "obsType": "pixel",
+                "featureType": rna_f_type,
+                "featureValueType": rna_f_value_type,
+                "featureSelection": rna_f_selection,
+                "obsColorEncoding": obs_color_encoding,
+                "spatialChannelOpacity": 0.8,
+                "spatialSegmentationFilled": True,
+                "spatialChannelVisible": True,
             }]),
-            "segmentationLayer": CL([{
-                "spatialLayerOpacity": segmentation_opacity,
-                "segmentationChannel": CL([{
-                    "obsType": "pixel",
-                    "featureType": f_type,
-                    "featureValueType": f_value_type,
-                    "featureSelection": f_selection,
-                    "obsColorEncoding": obs_color_encoding,
-                    "spatialChannelOpacity": 0.8,
-                    "spatialSegmentationFilled": True,
-                    "spatialChannelVisible": True,
-                }]),
+        }]),
+    }, scope_prefix=segmentations_scope_prefix)
+
+    vc.link_views_by_dict([ct_spatial, ct_layers], {
+        "imageLayer": CL([{
+            "photometricInterpretation": "RGB",
+            "spatialLayerOpacity": image_opacity,
+        }]),
+    }, scope_prefix=image_scope_prefix)
+    vc.link_views_by_dict([ct_spatial, ct_layers], {
+        "segmentationLayer": CL([{
+            "spatialLayerOpacity": segmentation_opacity,
+            "segmentationChannel": CL([{
+                "obsType": "pixel",
+                "featureType": ct_f_type,
+                "featureValueType": ct_f_value_type,
+                "featureSelection": ct_f_selection,
+                "obsColorEncoding": obs_color_encoding,
+                "spatialChannelOpacity": 0.8,
+                "spatialSegmentationFilled": True,
+                "spatialChannelVisible": True,
             }]),
-            # TODO: use get_initial_coordination_scope_prefix here
-        }, scope_prefix=f"init_{modality}_")
+        }]),
+    }, scope_prefix=segmentations_scope_prefix)
 
     vc.layout(vconcat(
         hconcat(

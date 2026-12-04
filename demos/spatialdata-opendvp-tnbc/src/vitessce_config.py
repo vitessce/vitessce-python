@@ -61,8 +61,8 @@ def create_config():
         region="cell_labels",
         obs_feature_matrix_path="tables/table/X",
         obs_segmentations_path="labels/cell_labels",
-        obs_set_paths=["tables/table/obs/phenotype", "tables/table/obs/leiden", "tables/table/obs/artefact"],
-        obs_set_names=["Phenotype (openDVP gating)", "Leiden", "Artefact annotation"],
+        obs_set_paths=["tables/table/obs/phenotype", "tables/table/obs/leiden"],
+        obs_set_names=["Phenotype (openDVP gating)", "Leiden"],
         obs_embedding_paths=["tables/table/obsm/X_umap"],
         obs_embedding_names=["UMAP"],
         coordinate_system="global",
@@ -79,19 +79,7 @@ def create_config():
         coordinate_system="global",
         coordination_values={"obsType": "LMD region", "featureType": "protein", "fileUid": "lmd_regions"},
     )
-
-    # TODO: remove the artefact stuff (Data configuration part and visualization/link_views configuration parts)
-    artefacts = SpatialDataWrapper(
-        sdata_url=SDATA_URL,
-        table_path="tables/artefact_annotations",
-        region="artefacts",
-        obs_segmentations_path="shapes/artefacts",
-        obs_set_paths=["tables/artefact_annotations/obs/artefact_class"],
-        obs_set_names=["Artefact class"],
-        coordinate_system="global",
-        coordination_values={"obsType": "artefact", "fileUid": "artefacts"},
-    )
-    dataset = vc.add_dataset(name=NAME).add_object(cells).add_object(lmd_regions).add_object(artefacts)
+    dataset = vc.add_dataset(name=NAME).add_object(cells).add_object(lmd_regions)
 
     spatial = vc.add_view("spatialBeta", dataset=dataset)
     layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
@@ -187,20 +175,6 @@ def create_config():
                     "spatialChannelVisible": True,
                     "spatialChannelOpacity": 0.5,
                     "spatialSegmentationFilled": True,
-                }]),
-            },
-            {
-                # The manual artefact annotations are hidden initially.
-                "fileUid": "artefacts",
-                "spatialLayerVisible": False,
-                "spatialLayerOpacity": 1.0,
-                "segmentationChannel": CL([{
-                    "obsType": "artefact",
-                    "obsColorEncoding": "cellSetSelection",
-                    "spatialChannelVisible": True,
-                    "spatialChannelOpacity": 1.0,
-                    "spatialSegmentationFilled": False,
-                    "spatialSegmentationStrokeWidth": 3.0,
                 }]),
             },
         ]),

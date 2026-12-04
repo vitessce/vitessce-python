@@ -1,7 +1,7 @@
 {
   "version": "1.0.18",
   "name": "CosMx SMI NSCLC (Lung9_Rep1)",
-  "description": "NanoString CosMx non-small-cell lung cancer FFPE dataset (He et al. 2022), section Lung9_Rep1: stitched CellComposite image, cell boundaries, Leiden clusters, and morton-sorted transcripts",
+  "description": "NanoString CosMx non-small-cell lung cancer FFPE dataset (He et al. 2022), section Lung9_Rep1: stitched CellComposite image, cell segmentation masks, Leiden clusters, and morton-sorted transcripts",
   "datasets": [
     {
       "uid": "A",
@@ -12,7 +12,8 @@
           "url": "{{ base_url }}/cosmx_nsclc_lung9_rep1.spatialdata.zarr",
           "options": {
             "obsFeatureMatrix": {
-              "path": "tables/table/X"
+              "path": "tables/table/X",
+              "region": "cell_labels"
             },
             "obsSets": {
               "obsSets": [
@@ -25,14 +26,15 @@
                   "path": "tables/table/obs/fov"
                 }
               ],
-              "tablePath": "tables/table"
+              "tablePath": "tables/table",
+              "region": "cell_labels"
             },
             "image": {
               "path": "images/composite",
               "coordinateSystem": "global"
             },
             "obsSegmentations": {
-              "path": "shapes/cell_boundaries",
+              "path": "labels/cell_labels",
               "tablePath": "tables/table",
               "coordinateSystem": "global"
             }
@@ -205,7 +207,10 @@
       "x": 6,
       "y": 0,
       "w": 6,
-      "h": 3
+      "h": 3,
+      "props": {
+        "layerPerFeatureForPoints": true
+      }
     },
     {
       "component": "featureList",

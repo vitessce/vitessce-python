@@ -44,6 +44,7 @@ from shapely import affinity
 from spatialdata import SpatialData
 from spatialdata.models import Image2DModel, ShapesModel, TableModel
 from spatialdata.transformations import Identity
+from vitessce.data_utils import sort_var_axis
 
 CS = "global"
 NS = {"ome": "http://www.openmicroscopy.org/Schemas/OME/2016-06"}
@@ -140,11 +141,13 @@ def load_table(xlsx_path, scan_label):
     var = var[[c for c in ["HUGOSymbol", "TargetGroup", "CodeClass"] if c in var.columns]].astype(str)
     var.index.name = None
 
-    # TODO: use vitessce's sort_var_axis to ensure the var axis has a more meaningful ordering (e.g., to improve how the heatmap looks)
-
     q3 = counts.T.to_numpy(dtype=np.float32)
     adata = AnnData(X=np.log2(q3 + 1.0), obs=obs, var=var)
     adata.layers["q3"] = q3
+
+    # Order the var axis by hierarchical clustering of the genes,
+    # so that genes with similar expression are adjacent in the heatmap.
+    adata = adata[:, sort_var_axis(adata.X, adata.var.index)].copy()
 
     return adata
 

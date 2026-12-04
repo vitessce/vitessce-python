@@ -46,15 +46,16 @@ def create_config():
 
     scatterplot = vc.add_view("scatterplot", dataset=dataset, mapping="UMAP")
     obs_sets = vc.add_view("obsSets", dataset=dataset)
-    obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset)
     feature_list = vc.add_view("featureList", dataset=dataset)
     violin = vc.add_view("obsSetFeatureValueDistribution", dataset=dataset)
     heatmap = vc.add_view("heatmap", dataset=dataset).set_props(transpose=True)
+    dot_plot = vc.add_view("dotPlot", dataset=dataset)
+    histogram = vc.add_view("featureValueHistogram", dataset=dataset)
     description = vc.add_view("description", dataset=dataset)
 
-    vc.link_views([scatterplot, obs_sets, obs_set_sizes, violin, heatmap], ["obsType"], ["cell"])
-    vc.link_views([scatterplot, feature_list, violin, heatmap], ["featureType"], ["gene"])
-    vc.link_views([scatterplot, violin, heatmap], ["featureValueType"], ["expression"])
+    vc.link_views([scatterplot, obs_sets, violin, heatmap, dot_plot, histogram], ["obsType"], ["cell"])
+    vc.link_views([scatterplot, feature_list, violin, heatmap, dot_plot, histogram], ["featureType"], ["gene"])
+    vc.link_views([scatterplot, violin, heatmap, dot_plot, histogram], ["featureValueType"], ["expression"])
 
     vc.layout(vconcat(
         hconcat(
@@ -65,7 +66,7 @@ def create_config():
                 split=[4, 3],
             ),
             vconcat(
-                obs_set_sizes,
+                dot_plot,
                 violin,
                 split=[4, 3],
             ),
@@ -73,8 +74,9 @@ def create_config():
         ),
         hconcat(
             heatmap,
+            histogram,
             description,
-            split=[9, 3],
+            split=[6, 3, 3],
         ),
         split=[7, 5],
     ))

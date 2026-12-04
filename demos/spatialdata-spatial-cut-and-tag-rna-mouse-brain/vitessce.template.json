@@ -96,8 +96,8 @@
     },
     "obsType": {
       "A": "pixel",
-      "init_rna_0": "pixel",
-      "init_cut_and_tag_0": "pixel"
+      "init_A_obsSegmentations_0": "pixel",
+      "init_A_obsSegmentations_1": "pixel"
     },
     "embeddingType": {
       "A": "UMAP (RNA)",
@@ -127,144 +127,152 @@
       ]
     },
     "imageLayer": {
-      "init_rna_0": "__dummy__",
-      "init_cut_and_tag_0": "__dummy__"
+      "init_A_image_0": "__dummy__",
+      "init_A_image_1": "__dummy__"
     },
     "photometricInterpretation": {
-      "init_rna_0": "RGB",
-      "init_cut_and_tag_0": "RGB"
-    },
-    "segmentationLayer": {
-      "init_rna_0": "__dummy__",
-      "init_cut_and_tag_0": "__dummy__"
-    },
-    "segmentationChannel": {
-      "init_rna_0": "__dummy__",
-      "init_cut_and_tag_0": "__dummy__"
-    },
-    "spatialChannelOpacity": {
-      "init_rna_0": 0.8,
-      "init_cut_and_tag_0": 0.8
-    },
-    "spatialSegmentationFilled": {
-      "init_rna_0": true,
-      "init_cut_and_tag_0": true
-    },
-    "spatialChannelVisible": {
-      "init_rna_0": true,
-      "init_cut_and_tag_0": true
+      "init_A_image_0": "RGB",
+      "init_A_image_1": "RGB"
     },
     "metaCoordinationScopes": {
-      "init_rna_0": {
+      "init_A_image_0": {
         "imageLayer": [
-          "init_rna_0"
-        ],
-        "segmentationLayer": [
-          "init_rna_0"
+          "init_A_image_0"
         ]
       },
-      "init_cut_and_tag_0": {
-        "imageLayer": [
-          "init_cut_and_tag_0"
-        ],
+      "init_A_obsSegmentations_0": {
         "segmentationLayer": [
-          "init_cut_and_tag_0"
+          "init_A_obsSegmentations_0"
+        ]
+      },
+      "init_A_image_1": {
+        "imageLayer": [
+          "init_A_image_1"
+        ]
+      },
+      "init_A_obsSegmentations_1": {
+        "segmentationLayer": [
+          "init_A_obsSegmentations_1"
         ]
       }
     },
     "metaCoordinationScopesBy": {
-      "init_rna_0": {
+      "init_A_image_0": {
         "imageLayer": {
           "photometricInterpretation": {
-            "init_rna_0": "init_rna_0"
+            "init_A_image_0": "init_A_image_0"
           },
           "spatialLayerOpacity": {
-            "init_rna_0": "A"
-          }
-        },
-        "segmentationLayer": {
-          "spatialLayerOpacity": {
-            "init_rna_0": "B"
-          },
-          "segmentationChannel": {
-            "init_rna_0": [
-              "init_rna_0"
-            ]
-          }
-        },
-        "segmentationChannel": {
-          "obsType": {
-            "init_rna_0": "init_rna_0"
-          },
-          "featureType": {
-            "init_rna_0": "A"
-          },
-          "featureValueType": {
-            "init_rna_0": "A"
-          },
-          "featureSelection": {
-            "init_rna_0": "A"
-          },
-          "obsColorEncoding": {
-            "init_rna_0": "A"
-          },
-          "spatialChannelOpacity": {
-            "init_rna_0": "init_rna_0"
-          },
-          "spatialSegmentationFilled": {
-            "init_rna_0": "init_rna_0"
-          },
-          "spatialChannelVisible": {
-            "init_rna_0": "init_rna_0"
+            "init_A_image_0": "A"
           }
         }
       },
-      "init_cut_and_tag_0": {
-        "imageLayer": {
-          "photometricInterpretation": {
-            "init_cut_and_tag_0": "init_cut_and_tag_0"
-          },
-          "spatialLayerOpacity": {
-            "init_cut_and_tag_0": "A"
-          }
-        },
+      "init_A_obsSegmentations_0": {
         "segmentationLayer": {
           "spatialLayerOpacity": {
-            "init_cut_and_tag_0": "B"
+            "init_A_obsSegmentations_0": "B"
           },
           "segmentationChannel": {
-            "init_cut_and_tag_0": [
-              "init_cut_and_tag_0"
+            "init_A_obsSegmentations_0": [
+              "init_A_obsSegmentations_0"
             ]
           }
         },
         "segmentationChannel": {
           "obsType": {
-            "init_cut_and_tag_0": "init_cut_and_tag_0"
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
           },
           "featureType": {
-            "init_cut_and_tag_0": "B"
+            "init_A_obsSegmentations_0": "A"
           },
           "featureValueType": {
-            "init_cut_and_tag_0": "B"
+            "init_A_obsSegmentations_0": "A"
           },
           "featureSelection": {
-            "init_cut_and_tag_0": "B"
+            "init_A_obsSegmentations_0": "A"
           },
           "obsColorEncoding": {
-            "init_cut_and_tag_0": "A"
+            "init_A_obsSegmentations_0": "A"
           },
           "spatialChannelOpacity": {
-            "init_cut_and_tag_0": "init_cut_and_tag_0"
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
           },
           "spatialSegmentationFilled": {
-            "init_cut_and_tag_0": "init_cut_and_tag_0"
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
           },
           "spatialChannelVisible": {
-            "init_cut_and_tag_0": "init_cut_and_tag_0"
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          }
+        }
+      },
+      "init_A_image_1": {
+        "imageLayer": {
+          "photometricInterpretation": {
+            "init_A_image_1": "init_A_image_1"
+          },
+          "spatialLayerOpacity": {
+            "init_A_image_1": "A"
+          }
+        }
+      },
+      "init_A_obsSegmentations_1": {
+        "segmentationLayer": {
+          "spatialLayerOpacity": {
+            "init_A_obsSegmentations_1": "B"
+          },
+          "segmentationChannel": {
+            "init_A_obsSegmentations_1": [
+              "init_A_obsSegmentations_1"
+            ]
+          }
+        },
+        "segmentationChannel": {
+          "obsType": {
+            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1"
+          },
+          "featureType": {
+            "init_A_obsSegmentations_1": "B"
+          },
+          "featureValueType": {
+            "init_A_obsSegmentations_1": "B"
+          },
+          "featureSelection": {
+            "init_A_obsSegmentations_1": "B"
+          },
+          "obsColorEncoding": {
+            "init_A_obsSegmentations_1": "A"
+          },
+          "spatialChannelOpacity": {
+            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1"
+          },
+          "spatialSegmentationFilled": {
+            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1"
+          },
+          "spatialChannelVisible": {
+            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1"
           }
         }
       }
+    },
+    "segmentationLayer": {
+      "init_A_obsSegmentations_0": "__dummy__",
+      "init_A_obsSegmentations_1": "__dummy__"
+    },
+    "segmentationChannel": {
+      "init_A_obsSegmentations_0": "__dummy__",
+      "init_A_obsSegmentations_1": "__dummy__"
+    },
+    "spatialChannelOpacity": {
+      "init_A_obsSegmentations_0": 0.8,
+      "init_A_obsSegmentations_1": 0.8
+    },
+    "spatialSegmentationFilled": {
+      "init_A_obsSegmentations_0": true,
+      "init_A_obsSegmentations_1": true
+    },
+    "spatialChannelVisible": {
+      "init_A_obsSegmentations_0": true,
+      "init_A_obsSegmentations_1": true
     }
   },
   "layout": [
@@ -277,10 +285,12 @@
         "spatialTargetY": "A",
         "obsType": "A",
         "metaCoordinationScopes": [
-          "init_rna_0"
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
         ],
         "metaCoordinationScopesBy": [
-          "init_rna_0"
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
         ]
       },
       "x": 0,
@@ -297,10 +307,12 @@
         "dataset": "A",
         "obsType": "A",
         "metaCoordinationScopes": [
-          "init_rna_0"
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
         ],
         "metaCoordinationScopesBy": [
-          "init_rna_0"
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
         ]
       },
       "x": 3,
@@ -338,10 +350,12 @@
         "spatialTargetY": "A",
         "obsType": "A",
         "metaCoordinationScopes": [
-          "init_cut_and_tag_0"
+          "init_A_image_1",
+          "init_A_obsSegmentations_1"
         ],
         "metaCoordinationScopesBy": [
-          "init_cut_and_tag_0"
+          "init_A_image_1",
+          "init_A_obsSegmentations_1"
         ]
       },
       "x": 6,
@@ -358,10 +372,12 @@
         "dataset": "A",
         "obsType": "A",
         "metaCoordinationScopes": [
-          "init_cut_and_tag_0"
+          "init_A_image_1",
+          "init_A_obsSegmentations_1"
         ],
         "metaCoordinationScopesBy": [
-          "init_cut_and_tag_0"
+          "init_A_image_1",
+          "init_A_obsSegmentations_1"
         ]
       },
       "x": 9,

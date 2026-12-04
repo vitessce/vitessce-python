@@ -76,6 +76,15 @@
     "embeddingType": {
       "A": "UMAP"
     },
+    "embeddingZoom": {
+      "A": null
+    },
+    "embeddingTargetX": {
+      "A": null
+    },
+    "embeddingTargetY": {
+      "A": null
+    },
     "obsType": {
       "A": "cell"
     },
@@ -102,6 +111,9 @@
       "coordinationScopes": {
         "dataset": "A",
         "embeddingType": "A",
+        "embeddingZoom": "A",
+        "embeddingTargetX": "A",
+        "embeddingTargetY": "A",
         "obsType": "A",
         "featureType": "A",
         "featureSelection": "A",
@@ -121,6 +133,9 @@
       "coordinationScopes": {
         "dataset": "A",
         "embeddingType": "A",
+        "embeddingZoom": "A",
+        "embeddingTargetX": "A",
+        "embeddingTargetY": "A",
         "obsType": "A",
         "featureType": "B",
         "featureSelection": "B",

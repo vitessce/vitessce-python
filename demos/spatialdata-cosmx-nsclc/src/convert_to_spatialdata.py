@@ -6,9 +6,8 @@
 #   "anndata==0.12.19",  # anndata 0.13 exposes X as layers[None], which spatialdata 0.7.3 TableModel.parse rejects.
 #   "scikit-learn",
 #   "igraph",
-#   "rasterio",
-#   "shapely",
-#   "geopandas",
+#   "scipy",
+#   "dask",
 #   "pillow",
 #   "tifffile",
 #   "imagecodecs",
@@ -23,10 +22,12 @@
 
 Elements written:
 - images/composite: the per-FOV CellComposite RGB images stitched into one multiscale image.
-- shapes/cell_boundaries: one polygon per cell, traced from the per-FOV CellLabels masks.
+- labels/cell_labels: the per-FOV CellLabels segmentation masks (filled) stitched into one
+  multiscale label image. Each cell's label value is fov * FOV_LABEL_OFFSET + cell_ID.
 - points/transcripts: all transcripts, morton-sorted for tiled access in Vitessce.
 - tables/table: cell-by-gene AnnData (X = log-normalized, layers/counts = raw counts),
-  with the cell metadata and Leiden clusters; annotates shapes/cell_boundaries.
+  with the cell metadata and Leiden clusters; annotates labels/cell_labels
+  (instance key: obs/label_id).
 
 Coordinate system ("global"): pixels of the stitched image (0.18 um per pixel).
 CosMx global coordinates count y upwards (within a FOV, the local y of a pixel in image row r
@@ -39,20 +40,18 @@ from os.path import join
 
 import numpy as np
 import pandas as pd
-import geopandas as gpd
 import igraph as ig
 import scipy.sparse as sp
+from scipy import ndimage
 import tifffile
+import dask.array as da
 import dask.dataframe as dd
 from anndata import AnnData
 from sklearn.decomposition import PCA
 from sklearn.neighbors import NearestNeighbors
 from PIL import Image
-from rasterio.features import shapes as raster_shapes
-from affine import Affine
-from shapely.geometry import shape as to_shape
 from spatialdata import SpatialData, read_zarr
-from spatialdata.models import Image2DModel, ShapesModel, PointsModel, TableModel
+from spatialdata.models import Image2DModel, Labels2DModel, PointsModel, TableModel
 from spatialdata.transformations import Identity
 from vitessce.data_utils import (
     sdata_morton_sort_points,
@@ -61,12 +60,18 @@ from vitessce.data_utils import (
 )
 
 FOV_W, FOV_H = 5472, 3648  # CosMx FOV size in pixels.
+# Label value of a cell in the stitched label image: fov * FOV_LABEL_OFFSET + (per-FOV) cell_ID.
+FOV_LABEL_OFFSET = 100_000
 CS = "global"
 NON_GENE_PREFIXES = ("NegPrb", "SystemControl", "FalseCode")
 
 
 def cell_key(fov, cell_id):
     return f"{int(fov)}_{int(cell_id)}"
+
+
+def label_id(fov, cell_id):
+    return int(fov) * FOV_LABEL_OFFSET + int(cell_id)
 
 
 def load_fov_positions(flat_dir, section):
@@ -98,33 +103,43 @@ def stitch_composite(flat_dir, pos, x_min, y_top, width, height):
     return np.moveaxis(canvas, -1, 0)  # (c, y, x)
 
 
-def trace_boundaries(flat_dir, pos, x_min, y_top, meta):
-    geoms, ids, offsets = [], [], []
+def stitch_labels(flat_dir, pos, x_min, y_top, width, height, meta, cell_keys):
+    """Stitch the per-FOV CellLabels masks into one label image, like stitch_composite.
+
+    Label values are made unique across FOVs (see label_id).
+    Cells that are not in `cell_keys` (i.e., not in the table) are removed from the masks.
+    """
+    canvas = np.zeros((height, width), dtype=np.uint32)
+    offsets = []
     for fov, row in pos.iterrows():
-        labels = tifffile.imread(join(flat_dir, "CellLabels", f"CellLabels_F{fov:03d}.tif")).astype(np.int32)
+        labels = tifffile.imread(join(flat_dir, "CellLabels", f"CellLabels_F{fov:03d}.tif")).astype(np.uint32)
         assert labels.shape == (FOV_H, FOV_W), labels.shape
+        assert labels.max() < FOV_LABEL_OFFSET
         ox, oy = fov_offsets(row, x_min, y_top)
-        # Keep the largest connected piece of each label.
-        best = {}
-        for geom, value in raster_shapes(labels, mask=labels > 0, connectivity=4, transform=Affine.translation(ox, oy)):
-            poly = to_shape(geom)
-            value = int(value)
-            if value not in best or poly.area > best[value].area:
-                best[value] = poly
-        for value, poly in best.items():
-            ids.append(cell_key(fov, value))
-            geoms.append(poly.simplify(0.5, preserve_topology=True))
-        # Orientation check on a sample of cells: polygon centroid vs. metadata center.
+
+        # Orientation check on a sample of cells: mask centroid vs. metadata center.
         fov_meta = meta[meta["fov"] == fov].set_index("cell_ID")
-        for value in list(best.keys())[:200]:
-            if value in fov_meta.index:
-                c = best[value].centroid
-                m = fov_meta.loc[value]
-                offsets.append(np.hypot(c.x - (m["CenterX_global_px"] - x_min), c.y - (y_top - m["CenterY_global_px"])))
+        sample = [v for v in np.unique(labels)[1:201] if v in fov_meta.index]
+        for value, (cy, cx) in zip(sample, ndimage.center_of_mass(labels > 0, labels, sample)):
+            m = fov_meta.loc[value]
+            offsets.append(np.hypot(ox + cx - (m["CenterX_global_px"] - x_min), oy + cy - (y_top - m["CenterY_global_px"])))
+
+        local_ids = np.unique(labels)
+        local_ids = local_ids[local_ids > 0]
+        keep = np.array([cell_key(fov, v) in cell_keys for v in local_ids], dtype=bool)
+        labels[~np.isin(labels, local_ids[keep])] = 0
+        canvas[oy:oy + FOV_H, ox:ox + FOV_W] = np.where(labels > 0, labels + fov * FOV_LABEL_OFFSET, 0)
     med = float(np.median(offsets))
     print(f"Median distance between mask centroids and metadata cell centers: {med:.2f} px")
     assert med < 10, "Label masks do not line up with the cell metadata; check the y-axis orientation."
-    return gpd.GeoDataFrame({"geometry": geoms}, index=pd.Index(ids, name="cell_id"))
+
+    # Overlapping FOVs overwrite each other (as in stitch_composite), so collect the remaining cells.
+    present = set()
+    for fov, row in pos.iterrows():
+        ox, oy = fov_offsets(row, x_min, y_top)
+        present.update(np.unique(canvas[oy:oy + FOV_H, ox:ox + FOV_W]).tolist())
+    present.discard(0)
+    return canvas, present
 
 
 def build_table(flat_dir, section, x_min, y_top, tx_targets):
@@ -149,8 +164,9 @@ def build_table(flat_dir, section, x_min, y_top, tx_targets):
     obs = meta.drop(columns=["fov", "cell_ID"]).copy()
     obs.insert(0, "fov", pd.Categorical(meta["fov"].astype(str)))
     obs.insert(1, "fov_cell_ID", meta["cell_ID"].astype(int).to_numpy())
-    obs["region"] = pd.Categorical(["cell_boundaries"] * len(obs))
+    obs["region"] = pd.Categorical(["cell_labels"] * len(obs))
     obs["cell_id"] = obs.index.to_numpy()
+    obs["label_id"] = np.array([label_id(f, c) for f, c in zip(meta["fov"], meta["cell_ID"])], dtype=np.int64)
     adata = AnnData(X=counts, obs=obs, var=pd.DataFrame(index=pd.Index(var_names)))
     adata.obs_names = pd.Index(obs_index)
     adata.obsm["spatial"] = np.stack([
@@ -216,11 +232,10 @@ def process(flat_dir, section, output_path):
     adata, meta = build_table(flat_dir, section, x_min, y_top, tx_targets)
     print(f"{adata.n_obs:,} cells x {adata.n_vars} genes; {adata.obs['leiden'].nunique()} Leiden clusters")
 
-    boundaries = trace_boundaries(flat_dir, pos, x_min, y_top, meta)
-    boundaries = boundaries.loc[boundaries.index.intersection(adata.obs_names)]
-    # Keep only cells that have a boundary, in the same order as the boundaries.
-    adata = adata[adata.obs_names.isin(boundaries.index)].copy()
-    boundaries = boundaries.loc[adata.obs_names]
+    labels, present = stitch_labels(flat_dir, pos, x_min, y_top, width, height, meta, set(adata.obs_names))
+    # Keep only cells that are in the label image.
+    adata = adata[adata.obs["label_id"].isin(present).to_numpy()].copy()
+    print(f"{adata.n_obs:,} cells in the label image")
 
     image = stitch_composite(flat_dir, pos, x_min, y_top, width, height)
 
@@ -232,9 +247,13 @@ def process(flat_dir, section, output_path):
                 scale_factors=[2, 2, 2, 2, 2], chunks=(3, 1024, 1024), transformations=identity,
             ),
         },
-        # TODO: store the cell masks (filled) as a label image
-        shapes={"cell_boundaries": ShapesModel.parse(boundaries, transformations=identity)},
-        tables={"table": TableModel.parse(adata, region="cell_boundaries", region_key="region", instance_key="cell_id")},
+        labels={
+            "cell_labels": Labels2DModel.parse(
+                da.from_array(labels, chunks=(1024, 1024)), dims=("y", "x"),
+                scale_factors=[2, 2, 2, 2, 2], chunks=(1024, 1024), transformations=identity,
+            ),
+        },
+        tables={"table": TableModel.parse(adata, region="cell_labels", region_key="region", instance_key="label_id")},
     )
     sdata.points["transcripts"] = PointsModel.parse(
         dd.from_pandas(tx, npartitions=max(1, len(tx) // 2_000_000)),

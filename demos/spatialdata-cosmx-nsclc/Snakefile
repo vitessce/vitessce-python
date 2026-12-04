@@ -29,7 +29,7 @@ rule all:
         [ (PROCESSED_DIR / f) for f in OUTPUTS ],
         "vitessce.template.json"
 
-# Stitch the per-FOV images, trace the cell boundaries from the label masks,
+# Stitch the per-FOV images and the per-FOV cell label masks,
 # build the cell-by-gene table, and add the morton-sorted transcripts.
 rule convert_to_spatialdata:
     input:

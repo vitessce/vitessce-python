@@ -35,7 +35,7 @@ def create_config():
         name="CosMx SMI NSCLC (Lung9_Rep1)",
         description=(
             "NanoString CosMx non-small-cell lung cancer FFPE dataset (He et al. 2022), section Lung9_Rep1: "
-            "stitched CellComposite image, cell boundaries, Leiden clusters, and morton-sorted transcripts"
+            "stitched CellComposite image, cell segmentation masks, Leiden clusters, and morton-sorted transcripts"
         ),
     )
     cells = SpatialDataWrapper(
@@ -43,7 +43,8 @@ def create_config():
         image_path="images/composite",
         table_path="tables/table",
         obs_feature_matrix_path="tables/table/X",
-        obs_segmentations_path="shapes/cell_boundaries",
+        obs_segmentations_path="labels/cell_labels",
+        region="cell_labels",
         obs_set_paths=["tables/table/obs/leiden", "tables/table/obs/fov"],
         obs_set_names=["Leiden", "FOV"],
         coordinate_system="global",

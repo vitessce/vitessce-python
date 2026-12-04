@@ -51,9 +51,10 @@ def create_config():
     feature_list = vc.add_view("featureList", dataset=dataset)
     violin = vc.add_view("obsSetFeatureValueDistribution", dataset=dataset)
     heatmap = vc.add_view("heatmap", dataset=dataset).set_props(transpose=True)
+    treemap = vc.add_view("treemap", dataset=dataset)
     description = vc.add_view("description", dataset=dataset)
 
-    vc.link_views([scatterplot, obs_sets, obs_set_sizes, violin, heatmap], ["obsType"], ["cell"])
+    vc.link_views([scatterplot, obs_sets, obs_set_sizes, violin, heatmap, treemap], ["obsType"], ["cell"])
     vc.link_views([scatterplot, feature_list, violin, heatmap], ["featureType"], ["gene"])
     vc.link_views([scatterplot, violin, heatmap], ["featureValueType"], ["expression"])
 
@@ -74,8 +75,9 @@ def create_config():
         ),
         hconcat(
             heatmap,
+            treemap,
             description,
-            split=[9, 3],
+            split=[6, 3, 3],
         ),
         split=[7, 5],
     ))

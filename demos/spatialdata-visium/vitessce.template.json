@@ -12,8 +12,9 @@
           "url": "{{ base_url }}/visium.spatialdata.zarr",
           "options": {
             "obsFeatureMatrix": {
-              "path": "tables/table/X",
-              "region": "ST8059048"
+              "path": "tables/table/obsm/X_hvg",
+              "region": "ST8059048",
+              "featureFilterPath": "tables/table/var/highly_variable"
             },
             "obsSpots": {
               "path": "shapes/ST8059048",
@@ -79,6 +80,9 @@
     },
     "obsType": {
       "A": "spot"
+    },
+    "featureType": {
+      "A": "gene"
     }
   },
   "layout": [
@@ -94,23 +98,25 @@
           "init_A_image_0",
           "init_A_obsSpots_0"
         ],
-        "obsType": "A"
+        "obsType": "A",
+        "featureType": "A"
       },
       "x": 0,
       "y": 0,
-      "w": 6,
-      "h": 12
+      "w": 8,
+      "h": 7
     },
     {
       "component": "featureList",
       "coordinationScopes": {
         "dataset": "A",
-        "obsType": "A"
+        "obsType": "A",
+        "featureType": "A"
       },
-      "x": 6,
+      "x": 8,
       "y": 0,
-      "w": 6,
-      "h": 6
+      "w": 4,
+      "h": 3
     },
     {
       "component": "layerControllerBeta",
@@ -124,12 +130,28 @@
           "init_A_image_0",
           "init_A_obsSpots_0"
         ],
-        "obsType": "A"
+        "obsType": "A",
+        "featureType": "A"
       },
-      "x": 6,
-      "y": 6,
-      "w": 6,
-      "h": 6
+      "x": 8,
+      "y": 3,
+      "w": 4,
+      "h": 3
+    },
+    {
+      "component": "heatmap",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A"
+      },
+      "x": 0,
+      "y": 7,
+      "w": 12,
+      "h": 5,
+      "props": {
+        "transpose": true
+      }
     }
   ],
   "initStrategy": "auto"

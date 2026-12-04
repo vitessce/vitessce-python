@@ -24,10 +24,6 @@
                 {
                   "name": "Leiden",
                   "path": "tables/table/obs/leiden"
-                },
-                {
-                  "name": "Artefact annotation",
-                  "path": "tables/table/obs/artefact"
                 }
               ],
               "tablePath": "tables/table",
@@ -92,31 +88,6 @@
             "featureType": "protein",
             "fileUid": "lmd_regions"
           }
-        },
-        {
-          "fileType": "spatialdata.zarr",
-          "url": "{{ base_url }}/opendvp_tnbc.spatialdata.zarr",
-          "options": {
-            "obsSets": {
-              "obsSets": [
-                {
-                  "name": "Artefact class",
-                  "path": "tables/artefact_annotations/obs/artefact_class"
-                }
-              ],
-              "tablePath": "tables/artefact_annotations",
-              "region": "artefacts"
-            },
-            "obsSegmentations": {
-              "path": "shapes/artefacts",
-              "tablePath": "tables/artefact_annotations",
-              "coordinateSystem": "global"
-            }
-          },
-          "coordinationValues": {
-            "obsType": "artefact",
-            "fileUid": "artefacts"
-          }
         }
       ]
     }
@@ -130,8 +101,7 @@
     },
     "obsType": {
       "A": "cell",
-      "B": "LMD region",
-      "init_A_obsSegmentations_0": "artefact"
+      "B": "LMD region"
     },
     "featureType": {
       "A": "marker",
@@ -143,8 +113,7 @@
     },
     "obsColorEncoding": {
       "A": "cellSetSelection",
-      "B": "cellSetSelection",
-      "init_A_obsSegmentations_0": "cellSetSelection"
+      "B": "cellSetSelection"
     },
     "obsSetSelection": {
       "A": [
@@ -190,8 +159,7 @@
     "fileUid": {
       "init_A_image_0": "cells",
       "init_A_obsSegmentations_0": "cells",
-      "init_A_obsSegmentations_1": "lmd_regions",
-      "init_A_obsSegmentations_2": "artefacts"
+      "init_A_obsSegmentations_1": "lmd_regions"
     },
     "photometricInterpretation": {
       "init_A_image_0": "BlackIsZero"
@@ -199,14 +167,12 @@
     "spatialLayerOpacity": {
       "init_A_image_0": 1.0,
       "init_A_obsSegmentations_0": 1.0,
-      "init_A_obsSegmentations_1": 1.0,
-      "init_A_obsSegmentations_2": 1.0
+      "init_A_obsSegmentations_1": 1.0
     },
     "spatialLayerVisible": {
       "init_A_image_0": true,
       "init_A_obsSegmentations_0": true,
-      "init_A_obsSegmentations_1": true,
-      "init_A_obsSegmentations_2": false
+      "init_A_obsSegmentations_1": true
     },
     "imageChannel": {
       "init_A_image_0": "__dummy__",
@@ -278,8 +244,7 @@
       "init_A_image_3": true,
       "init_A_image_4": true,
       "init_A_obsSegmentations_0": true,
-      "init_A_obsSegmentations_1": true,
-      "init_A_obsSegmentations_2": true
+      "init_A_obsSegmentations_1": true
     },
     "spatialChannelOpacity": {
       "init_A_image_0": 1.0,
@@ -288,8 +253,7 @@
       "init_A_image_3": 1.0,
       "init_A_image_4": 1.0,
       "init_A_obsSegmentations_0": 1.0,
-      "init_A_obsSegmentations_1": 0.5,
-      "init_A_obsSegmentations_2": 1.0
+      "init_A_obsSegmentations_1": 0.5
     },
     "metaCoordinationScopes": {
       "init_A_image_0": {
@@ -300,8 +264,7 @@
       "init_A_obsSegmentations_0": {
         "segmentationLayer": [
           "init_A_obsSegmentations_0",
-          "init_A_obsSegmentations_1",
-          "init_A_obsSegmentations_2"
+          "init_A_obsSegmentations_1"
         ]
       }
     },
@@ -372,18 +335,15 @@
         "segmentationLayer": {
           "fileUid": {
             "init_A_obsSegmentations_0": "init_A_obsSegmentations_0",
-            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1",
-            "init_A_obsSegmentations_2": "init_A_obsSegmentations_2"
+            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1"
           },
           "spatialLayerVisible": {
             "init_A_obsSegmentations_0": "init_A_obsSegmentations_0",
-            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1",
-            "init_A_obsSegmentations_2": "init_A_obsSegmentations_2"
+            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1"
           },
           "spatialLayerOpacity": {
             "init_A_obsSegmentations_0": "init_A_obsSegmentations_0",
-            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1",
-            "init_A_obsSegmentations_2": "init_A_obsSegmentations_2"
+            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1"
           },
           "segmentationChannel": {
             "init_A_obsSegmentations_0": [
@@ -391,17 +351,13 @@
             ],
             "init_A_obsSegmentations_1": [
               "init_A_obsSegmentations_1"
-            ],
-            "init_A_obsSegmentations_2": [
-              "init_A_obsSegmentations_2"
             ]
           }
         },
         "segmentationChannel": {
           "obsType": {
             "init_A_obsSegmentations_0": "A",
-            "init_A_obsSegmentations_1": "B",
-            "init_A_obsSegmentations_2": "init_A_obsSegmentations_0"
+            "init_A_obsSegmentations_1": "B"
           },
           "featureType": {
             "init_A_obsSegmentations_0": "A",
@@ -413,27 +369,22 @@
           },
           "obsColorEncoding": {
             "init_A_obsSegmentations_0": "A",
-            "init_A_obsSegmentations_1": "B",
-            "init_A_obsSegmentations_2": "init_A_obsSegmentations_0"
+            "init_A_obsSegmentations_1": "B"
           },
           "spatialChannelVisible": {
             "init_A_obsSegmentations_0": "init_A_obsSegmentations_0",
-            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1",
-            "init_A_obsSegmentations_2": "init_A_obsSegmentations_2"
+            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1"
           },
           "spatialChannelOpacity": {
             "init_A_obsSegmentations_0": "init_A_obsSegmentations_0",
-            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1",
-            "init_A_obsSegmentations_2": "init_A_obsSegmentations_2"
+            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1"
           },
           "spatialSegmentationFilled": {
             "init_A_obsSegmentations_0": "init_A_obsSegmentations_0",
-            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1",
-            "init_A_obsSegmentations_2": "init_A_obsSegmentations_2"
+            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1"
           },
           "spatialSegmentationStrokeWidth": {
-            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0",
-            "init_A_obsSegmentations_2": "init_A_obsSegmentations_1"
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
           },
           "obsSetSelection": {
             "init_A_obsSegmentations_1": "A"
@@ -446,22 +397,18 @@
     },
     "segmentationLayer": {
       "init_A_obsSegmentations_0": "__dummy__",
-      "init_A_obsSegmentations_1": "__dummy__",
-      "init_A_obsSegmentations_2": "__dummy__"
+      "init_A_obsSegmentations_1": "__dummy__"
     },
     "segmentationChannel": {
       "init_A_obsSegmentations_0": "__dummy__",
-      "init_A_obsSegmentations_1": "__dummy__",
-      "init_A_obsSegmentations_2": "__dummy__"
+      "init_A_obsSegmentations_1": "__dummy__"
     },
     "spatialSegmentationFilled": {
       "init_A_obsSegmentations_0": false,
-      "init_A_obsSegmentations_1": true,
-      "init_A_obsSegmentations_2": false
+      "init_A_obsSegmentations_1": true
     },
     "spatialSegmentationStrokeWidth": {
-      "init_A_obsSegmentations_0": 1.0,
-      "init_A_obsSegmentations_1": 3.0
+      "init_A_obsSegmentations_0": 1.0
     }
   },
   "layout": [

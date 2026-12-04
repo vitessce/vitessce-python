@@ -15,13 +15,29 @@ rule all:
         [ (PROCESSED_DIR / f) for f in OUTPUTS ],
         "vitessce.template.json"
 
-# No processing is needed beyond unzipping: the spots are Shapes (circles) annotated by the table.
+# The spots are Shapes (circles) annotated by the table.
+# Compute the highly variable genes and store their log-normalized expression in obsm/X_hvg,
+# which the heatmap view loads instead of the full spot-by-gene matrix.
+rule compute_hvg:
+    input:
+        (RAW_DIR / "visium.spatialdata.zarr")
+    output:
+        directory(PROCESSED_DIR / "visium.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "compute_hvg.py")
+    shell:
+        '''
+        uv run --script {params.script} \
+            -i {input} \
+            -o {output}
+        '''
+
 # The zip file contains a single top-level data.zarr directory.
 rule unzip_data:
     input:
         (RAW_DIR / "visium_spatialdata_0.7.1.zip")
     output:
-        directory(PROCESSED_DIR / "visium.spatialdata.zarr")
+        directory(RAW_DIR / "visium.spatialdata.zarr")
     shell:
         '''
         rm -rf {output}.tmp

@@ -30,7 +30,7 @@ BASE_URL = "{{ base_url }}"
 
 DESCRIPTION_MD = (
     "This dataset contains spatial gene expression of adult mouse brain sections, profiled with 10x Genomics Visium. "
-    "The data are described in Kleshchevnikov et al., Nature Biotechnology 2022 ([doi.org/10.1038/s41587-021-01139-4](https://doi.org/10.1038/s41587-021-01139-4))."
+    "The data are described in [Kleshchevnikov et al., Nature Biotechnology 2022](https://doi.org/10.1038/s41587-021-01139-4)."
 )
 
 
@@ -82,7 +82,7 @@ def create_config():
                 feature_list,
                 layer_controller,
                 description,
-                split=[3, 2, 2],
+                split=[3, 3, 1],
             ),
             split=[8, 4],
         ),

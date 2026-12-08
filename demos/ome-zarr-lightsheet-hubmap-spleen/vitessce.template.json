@@ -133,7 +133,7 @@
       "x": 9,
       "y": 0,
       "w": 3,
-      "h": 9
+      "h": 11
     },
     {
       "component": "description",
@@ -141,11 +141,11 @@
         "dataset": "A"
       },
       "x": 9,
-      "y": 9,
+      "y": 11,
       "w": 3,
-      "h": 3,
+      "h": 1,
       "props": {
-        "description": "This dataset contains 3D light-sheet fluorescence microscopy (Zeiss Lightsheet Z.1) of cleared human spleen stained for Iba1, from the HuBMAP University of Florida TMC. HuBMAP is described in HuBMAP Consortium, Nature 2019 ([doi.org/10.1038/s41586-019-1629-x](https://doi.org/10.1038/s41586-019-1629-x)).",
+        "description": "This dataset contains 3D light-sheet fluorescence microscopy (Zeiss Lightsheet Z.1) of cleared human spleen stained for Iba1, from the HuBMAP University of Florida TMC. HuBMAP is described in [HuBMAP Consortium, Nature 2019](https://doi.org/10.1038/s41586-019-1629-x) and [Turner et al., Nature Communications 2026](https://doi.org/10.1038/s41467-026-77835-z).",
         "descriptionType": "markdown"
       }
     }

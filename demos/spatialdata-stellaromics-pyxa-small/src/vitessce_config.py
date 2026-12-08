@@ -118,7 +118,7 @@ def create_config():
             feature_list,
             scatterplot,
             description,
-            split=[4, 4, 4],
+            split=[6, 5, 1],
         ),
         split=[6, 3, 3],
     ))

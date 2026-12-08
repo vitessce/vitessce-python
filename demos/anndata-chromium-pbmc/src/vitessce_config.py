@@ -87,9 +87,12 @@ def create_config():
         ),
         hconcat(
             heatmap,
-            histogram,
-            description,
-            split=[6, 3, 3],
+            vconcat(
+                histogram,
+                description,
+                split=[4, 1],
+            ),
+            split=[8, 4],
         ),
         split=[7, 5],
     ))

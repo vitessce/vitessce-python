@@ -89,8 +89,9 @@ def create_config():
             feature_list,
             obs_sets,
             description,
-            split=[3, 3, 4, 2],
+            split=[3, 3, 5, 1],
         ),
+        split=[8, 4],
     ))
     return vc
 

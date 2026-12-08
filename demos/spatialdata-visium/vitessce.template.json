@@ -138,7 +138,7 @@
       "x": 8,
       "y": 3,
       "w": 4,
-      "h": 2,
+      "h": 3,
       "coordinationScopesBy": {}
     },
     {
@@ -163,11 +163,11 @@
         "dataset": "A"
       },
       "x": 8,
-      "y": 5,
+      "y": 6,
       "w": 4,
-      "h": 2,
+      "h": 1,
       "props": {
-        "description": "This dataset contains spatial gene expression of adult mouse brain sections, profiled with 10x Genomics Visium. The data are described in Kleshchevnikov et al., Nature Biotechnology 2022 ([doi.org/10.1038/s41587-021-01139-4](https://doi.org/10.1038/s41587-021-01139-4)).",
+        "description": "This dataset contains spatial gene expression of adult mouse brain sections, profiled with 10x Genomics Visium. The data are described in [Kleshchevnikov et al., Nature Biotechnology 2022](https://doi.org/10.1038/s41587-021-01139-4).",
         "descriptionType": "markdown"
       }
     }

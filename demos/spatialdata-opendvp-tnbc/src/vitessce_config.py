@@ -54,7 +54,7 @@ RCN_COLORS = [
 
 DESCRIPTION_MD = (
     "This dataset contains Deep Visual Proteomics (multiplexed immunofluorescence, laser microdissection, and mass spectrometry proteomics) of human triple-negative breast cancer, processed with openDVP. "
-    "The method is described in Mund et al., Nature Biotechnology 2022 ([doi.org/10.1038/s41587-022-01302-5](https://doi.org/10.1038/s41587-022-01302-5))."
+    "The method is described in [Mund et al., Nature Biotechnology 2022](https://doi.org/10.1038/s41587-022-01302-5)."
 )
 
 
@@ -200,6 +200,7 @@ def create_config():
             hconcat(
                 cell_heatmap,
                 protein_heatmap,
+                split=[4, 3],
             ),
             split=[2, 1],
         ),
@@ -210,16 +211,18 @@ def create_config():
                     cell_features,
                     cell_sets,
                 ),
+                split=[2, 3],
             ),
             hconcat(
                 umap,
                 vconcat(
                     protein_features,
                     region_sets,
+                    description,
+                    split=[3, 2, 1],
                 ),
+                split=[3, 2],
             ),
-            description,
-            split=[5, 5, 2],
         ),
         split=[7, 5],
     ))

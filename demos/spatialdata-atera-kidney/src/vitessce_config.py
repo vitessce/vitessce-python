@@ -137,7 +137,7 @@ def create_config():
             layer_controller,
             feature_list,
             description,
-            split=[5, 5, 2],
+            split=[6, 5, 1],
         ),
         vconcat(
             obs_sets,

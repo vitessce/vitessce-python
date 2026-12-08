@@ -23,7 +23,7 @@ BASE_URL = "{{ base_url }}"
 
 DESCRIPTION_MD = (
     "This dataset contains single-nucleus RNA-seq of archived frozen adult human post-mortem brain tissue, profiled with DroNc-seq. "
-    "The data are described in Habib et al., Nature Methods 2017 ([doi.org/10.1038/nmeth.4407](https://doi.org/10.1038/nmeth.4407))."
+    "The data are described in [Habib et al., Nature Methods 2017](https://doi.org/10.1038/nmeth.4407)."
 )
 
 
@@ -73,10 +73,9 @@ def create_config():
         ),
         vconcat(
             obs_set_sizes,
-            hconcat(
-                feature_list,
-                description,
-            ),
+            feature_list,
+            description,
+            split=[6, 5, 1],
         ),
         split=[8, 4],
     ))

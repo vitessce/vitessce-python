@@ -45,7 +45,8 @@ IMAGE_CHANNELS = [
 
 DESCRIPTION_MD = (
     "This dataset contains multiplexed immunofluorescence imaging of human large intestine, profiled with Akoya Biosciences CODEX (PhenoCycler) by the HuBMAP Stanford TMC. "
-    "The data are described in Hickey et al., Nature 2023 ([doi.org/10.1038/s41586-023-05915-x](https://doi.org/10.1038/s41586-023-05915-x))."
+    "The data are described in [Hickey et al., Nature 2023](https://doi.org/10.1038/s41586-023-05915-x). "
+    "HuBMAP is described in [HuBMAP Consortium, Nature 2019](https://doi.org/10.1038/s41586-019-1629-x) and [Turner et al., Nature Communications 2026](https://doi.org/10.1038/s41467-026-77835-z)."
 )
 
 
@@ -145,15 +146,17 @@ def create_config():
         ),
         vconcat(
             hconcat(
-                layer_controller,
+                vconcat(
+                    layer_controller,
+                    description,
+                    split=[5, 1],
+                ),
                 vconcat(
                     feature_list,
                     obs_sets,
                 ),
             ),
             scatterplot,
-            description,
-            split=[5, 5, 2],
         ),
     ))
     return vc

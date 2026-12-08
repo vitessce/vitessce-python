@@ -31,7 +31,7 @@ SDATA_URL = f"{BASE_URL}/spatial_cut_and_tag_rna_mouse_brain_h3k27me3.spatialdat
 
 DESCRIPTION_MD = (
     "This dataset contains spatial co-profiling of the histone mark H3K27me3 and gene expression in a postnatal day 22 (P22) mouse brain section, using the DBiT-based Spatial CUT&Tag-RNA-seq method. "
-    "The data are described in Zhang et al., Nature 2023 ([doi.org/10.1038/s41586-023-05795-1](https://doi.org/10.1038/s41586-023-05795-1))."
+    "The data are described in [Zhang et al., Nature 2023](https://doi.org/10.1038/s41586-023-05795-1)."
 )
 
 
@@ -198,9 +198,11 @@ def create_config():
         hconcat(
             rna_scatterplot,
             ct_scatterplot,
-            obs_sets,
-            description,
-            split=[4, 4, 2, 2],
+            vconcat(
+                obs_sets,
+                description,
+                split=[5, 1],
+            ),
         ),
     ))
     return vc

@@ -92,19 +92,25 @@ def create_config():
         hconcat(
             gene_scatterplot,
             protein_scatterplot,
-            obs_sets,
+            vconcat(
+                description,
+                obs_sets,
+                split=[1, 4],
+            ),
         ),
         hconcat(
-            gene_list,
-            protein_list,
+            vconcat(
+                hconcat(
+                    gene_list,
+                    protein_list,
+                ),
+                obs_set_sizes,
+                split=[4, 3],
+            ),
             heatmap,
-            split=[2, 2, 8],
+            split=[4, 8],
         ),
-        hconcat(
-            obs_set_sizes,
-            description,
-        ),
-        split=[5, 4, 3],
+        split=[5, 7],
     ))
     return vc
 

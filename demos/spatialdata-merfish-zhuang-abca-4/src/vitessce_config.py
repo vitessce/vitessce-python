@@ -30,7 +30,7 @@ BASE_URL = "{{ base_url }}"
 
 DESCRIPTION_MD = (
     "This dataset contains spatial transcriptomics (1,122-gene panel) of sagittal sections of an adult mouse brain, profiled with MERFISH by the Zhuang lab. "
-    "The data are described in Zhang et al., Nature 2023 ([doi.org/10.1038/s41586-023-06808-9](https://doi.org/10.1038/s41586-023-06808-9))."
+    "The data are described in [Zhang et al., Nature 2023](https://doi.org/10.1038/s41586-023-06808-9)."
 )
 
 
@@ -94,7 +94,7 @@ def create_config():
             obs_sets,
             feature_list,
             description,
-            split=[3, 4, 3, 2],
+            split=[3, 5, 3, 1],
         ),
         split=[8, 4],
     ))

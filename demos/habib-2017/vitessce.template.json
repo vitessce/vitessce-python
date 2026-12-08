@@ -131,8 +131,8 @@
       },
       "x": 8,
       "y": 6,
-      "w": 2,
-      "h": 6,
+      "w": 4,
+      "h": 5,
       "coordinationScopesBy": {}
     },
     {
@@ -140,12 +140,12 @@
       "coordinationScopes": {
         "dataset": "A"
       },
-      "x": 10,
-      "y": 6,
-      "w": 2,
-      "h": 6,
+      "x": 8,
+      "y": 11,
+      "w": 4,
+      "h": 1,
       "props": {
-        "description": "This dataset contains single-nucleus RNA-seq of archived frozen adult human post-mortem brain tissue, profiled with DroNc-seq. The data are described in Habib et al., Nature Methods 2017 ([doi.org/10.1038/nmeth.4407](https://doi.org/10.1038/nmeth.4407)).",
+        "description": "This dataset contains single-nucleus RNA-seq of archived frozen adult human post-mortem brain tissue, profiled with DroNc-seq. The data are described in [Habib et al., Nature Methods 2017](https://doi.org/10.1038/nmeth.4407).",
         "descriptionType": "markdown"
       }
     }

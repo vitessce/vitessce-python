@@ -31,7 +31,7 @@ SDATA_URL = f"{BASE_URL}/xenium_rep1_io.spatialdata.zarr"
 
 DESCRIPTION_MD = (
     "This dataset contains in situ gene expression of an FFPE human breast cancer section, profiled with 10x Genomics Xenium In Situ. "
-    "The data are described in Janesick et al., Nature Communications 2023 ([doi.org/10.1038/s41467-023-43458-x](https://doi.org/10.1038/s41467-023-43458-x))."
+    "The data are described in [Janesick et al., Nature Communications 2023](https://doi.org/10.1038/s41467-023-43458-x)."
 )
 
 
@@ -87,8 +87,9 @@ def create_config():
             layer_controller,
             obs_sets,
             description,
-            split=[3, 3, 4, 2],
+            split=[3, 3, 5, 1],
         ),
+        split=[8, 4],
     ))
     return vc
 

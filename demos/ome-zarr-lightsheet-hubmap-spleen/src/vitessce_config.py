@@ -31,7 +31,7 @@ BASE_URL_GCP = "{{ base_url_gcp }}"
 
 DESCRIPTION_MD = (
     "This dataset contains 3D light-sheet fluorescence microscopy (Zeiss Lightsheet Z.1) of cleared human spleen stained for Iba1, from the HuBMAP University of Florida TMC. "
-    "HuBMAP is described in HuBMAP Consortium, Nature 2019 ([doi.org/10.1038/s41586-019-1629-x](https://doi.org/10.1038/s41586-019-1629-x))."
+    "HuBMAP is described in [HuBMAP Consortium, Nature 2019](https://doi.org/10.1038/s41586-019-1629-x) and [Turner et al., Nature Communications 2026](https://doi.org/10.1038/s41467-026-77835-z)."
 )
 
 
@@ -75,7 +75,7 @@ def create_config():
         vconcat(
             layer_controller,
             description,
-            split=[9, 3],
+            split=[11, 1],
         ),
         split=[9, 3],
     ))

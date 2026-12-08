@@ -32,7 +32,7 @@ SDATA_URL = f"{BASE_URL}/spatial_atac_rna_mouse_brain.spatialdata.zarr"
 
 DESCRIPTION_MD = (
     "This dataset contains spatial co-profiling of chromatin accessibility and gene expression in a postnatal day 21 (P21) mouse brain section, using the DBiT-based Spatial ATAC-RNA-seq method. "
-    "The data are described in Zhang et al., Nature 2023 ([doi.org/10.1038/s41586-023-05795-1](https://doi.org/10.1038/s41586-023-05795-1))."
+    "The data are described in [Zhang et al., Nature 2023](https://doi.org/10.1038/s41586-023-05795-1)."
 )
 
 
@@ -147,7 +147,7 @@ def create_config():
                 gene_list,
                 gene_activity_list,
                 description,
-                split=[3, 3, 2],
+                split=[4, 3, 1],
             ),
             split=[5, 3, 4],
         ),

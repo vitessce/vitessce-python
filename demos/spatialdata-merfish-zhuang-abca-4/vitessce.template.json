@@ -139,7 +139,7 @@
       "x": 8,
       "y": 3,
       "w": 4,
-      "h": 4,
+      "h": 5,
       "coordinationScopesBy": {}
     },
     {
@@ -151,7 +151,7 @@
         "obsType": "A"
       },
       "x": 8,
-      "y": 7,
+      "y": 8,
       "w": 4,
       "h": 3,
       "coordinationScopesBy": {}
@@ -162,11 +162,11 @@
         "dataset": "A"
       },
       "x": 8,
-      "y": 10,
+      "y": 11,
       "w": 4,
-      "h": 2,
+      "h": 1,
       "props": {
-        "description": "This dataset contains spatial transcriptomics (1,122-gene panel) of sagittal sections of an adult mouse brain, profiled with MERFISH by the Zhuang lab. The data are described in Zhang et al., Nature 2023 ([doi.org/10.1038/s41586-023-06808-9](https://doi.org/10.1038/s41586-023-06808-9)).",
+        "description": "This dataset contains spatial transcriptomics (1,122-gene panel) of sagittal sections of an adult mouse brain, profiled with MERFISH by the Zhuang lab. The data are described in [Zhang et al., Nature 2023](https://doi.org/10.1038/s41586-023-06808-9).",
         "descriptionType": "markdown"
       }
     }

@@ -30,7 +30,8 @@ BASE_URL = "{{ base_url }}"
 
 DESCRIPTION_MD = (
     "This dataset contains spatial transcriptomics of human kidney cortex, profiled with Slide-seqV2 by the HuBMAP Broad Institute RTI. "
-    "The method is described in Stickels et al., Nature Biotechnology 2021 ([doi.org/10.1038/s41587-020-0739-1](https://doi.org/10.1038/s41587-020-0739-1))."
+    "The method is described in [Stickels et al., Nature Biotechnology 2021](https://doi.org/10.1038/s41587-020-0739-1). "
+    "HuBMAP is described in [HuBMAP Consortium, Nature 2019](https://doi.org/10.1038/s41586-019-1629-x) and [Turner et al., Nature Communications 2026](https://doi.org/10.1038/s41467-026-77835-z)."
 )
 
 
@@ -87,7 +88,7 @@ def create_config():
             feature_list,
             obs_sets,
             description,
-            split=[5, 5, 2],
+            split=[6, 5, 1],
         ),
     ))
     return vc

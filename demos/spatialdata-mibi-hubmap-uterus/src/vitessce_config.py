@@ -45,7 +45,8 @@ IMAGE_CHANNELS = [
 
 DESCRIPTION_MD = (
     "This dataset contains multiplexed ion beam imaging of human uterus (decidua basalis at the maternal-fetal interface), profiled with the Ionpath MIBIscope by the HuBMAP Stanford RTI. "
-    "The data are described in Greenbaum et al., Nature 2023 ([doi.org/10.1038/s41586-023-06298-9](https://doi.org/10.1038/s41586-023-06298-9))."
+    "The data are described in [Greenbaum et al., Nature 2023](https://doi.org/10.1038/s41586-023-06298-9). "
+    "HuBMAP is described in [HuBMAP Consortium, Nature 2019](https://doi.org/10.1038/s41586-019-1629-x) and [Turner et al., Nature Communications 2026](https://doi.org/10.1038/s41467-026-77835-z)."
 )
 
 
@@ -145,15 +146,17 @@ def create_config():
         ),
         vconcat(
             hconcat(
-                layer_controller,
+                vconcat(
+                    layer_controller,
+                    description,
+                    split=[5, 1],
+                ),
                 vconcat(
                     feature_list,
                     obs_sets,
                 ),
             ),
             scatterplot,
-            description,
-            split=[5, 5, 2],
         ),
     ))
     return vc

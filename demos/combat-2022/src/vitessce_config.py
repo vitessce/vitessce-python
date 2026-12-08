@@ -24,7 +24,7 @@ ADATA_URL = f"{BASE_URL}/combat_2022_cell.h5ad.zarr"
 
 DESCRIPTION_MD = (
     "This dataset contains CITE-seq (RNA and surface protein) of human blood cells from COVID-19 patients and comparison groups. "
-    "The data are described in COMBAT Consortium, Cell 2022 ([doi.org/10.1016/j.cell.2022.01.012](https://doi.org/10.1016/j.cell.2022.01.012))."
+    "The data are described in [COMBAT Consortium, Cell 2022](https://doi.org/10.1016/j.cell.2022.01.012)."
 )
 
 
@@ -109,13 +109,11 @@ def create_config():
         vconcat(
             gene_list,
             antibody_list,
+            description,
+            split=[6, 5, 1],
         ),
         vconcat(
-            hconcat(
-                obs_sets,
-                description,
-                split=[3, 2],
-            ),
+            obs_sets,
             obs_set_sizes,
         ),
         split=[4, 3, 5],

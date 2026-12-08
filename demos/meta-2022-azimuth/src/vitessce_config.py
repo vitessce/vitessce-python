@@ -23,7 +23,7 @@ BASE_URL = "{{ base_url }}"
 
 DESCRIPTION_MD = (
     "This dataset contains single-cell RNA-seq of healthy and diseased human lung from 10 datasets, annotated with the Azimuth reference mapping method from the Satija Lab. "
-    "Azimuth is described in Hao et al., Cell 2021 ([doi.org/10.1016/j.cell.2021.04.048](https://doi.org/10.1016/j.cell.2021.04.048))."
+    "Azimuth is described in [Hao et al., Cell 2021](https://doi.org/10.1016/j.cell.2021.04.048)."
 )
 
 
@@ -87,7 +87,7 @@ def create_config():
                 feature_list,
                 obs_sets,
             ),
-            split=[2, 4, 6],
+            split=[1, 5, 6],
         ),
         split=[8, 4],
     ))

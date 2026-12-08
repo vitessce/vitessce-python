@@ -30,7 +30,7 @@ BASE_URL = "{{ base_url }}"
 
 DESCRIPTION_MD = (
     "This dataset contains MALDI mass spectrometry imaging of a sagittal mouse brain section, acquired on a Bruker timsTOF fleX. "
-    "The data are described in Visvikis et al., bioRxiv 2026 ([doi.org/10.64898/2026.01.26.700792](https://doi.org/10.64898/2026.01.26.700792))."
+    "The data are described in [Visvikis et al., bioRxiv 2026](https://doi.org/10.64898/2026.01.26.700792)."
 )
 
 
@@ -106,7 +106,7 @@ def create_config():
             feature_list,
             obs_sets,
             description,
-            split=[3, 3, 4, 2],
+            split=[3, 3, 5, 1],
         ),
         split=[8, 4],
     ))

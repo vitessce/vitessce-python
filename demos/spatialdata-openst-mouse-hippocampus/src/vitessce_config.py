@@ -36,7 +36,7 @@ DESCRIPTION = (
 
 DESCRIPTION_MD = (
     "This dataset contains spatial transcriptomics of an adult mouse hippocampus section, profiled with Open-ST from the Rajewsky lab (MDC Berlin). "
-    "The data are described in Schott et al., Cell 2024 ([doi.org/10.1016/j.cell.2024.05.055](https://doi.org/10.1016/j.cell.2024.05.055))."
+    "The data are described in [Schott et al., Cell 2024](https://doi.org/10.1016/j.cell.2024.05.055)."
 )
 
 
@@ -111,7 +111,7 @@ def create_config():
             feature_list,
             obs_sets,
             description,
-            split=[5, 5, 2],
+            split=[6, 5, 1],
         ),
         split=[6, 3, 3],
     ))

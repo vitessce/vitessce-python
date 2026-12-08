@@ -112,7 +112,7 @@
       },
       "x": 0,
       "y": 0,
-      "w": 6,
+      "w": 8,
       "h": 12,
       "coordinationScopesBy": {}
     },
@@ -122,10 +122,10 @@
         "dataset": "A",
         "obsType": "A"
       },
-      "x": 6,
+      "x": 8,
       "y": 0,
-      "w": 6,
-      "h": 5,
+      "w": 4,
+      "h": 6,
       "coordinationScopesBy": {}
     },
     {
@@ -142,9 +142,9 @@
         ],
         "obsType": "A"
       },
-      "x": 6,
-      "y": 5,
-      "w": 6,
+      "x": 8,
+      "y": 6,
+      "w": 4,
       "h": 5,
       "coordinationScopesBy": {}
     },
@@ -153,10 +153,10 @@
       "coordinationScopes": {
         "dataset": "A"
       },
-      "x": 6,
-      "y": 10,
-      "w": 6,
-      "h": 2,
+      "x": 8,
+      "y": 11,
+      "w": 4,
+      "h": 1,
       "props": {
         "description": "This dataset contains spatial gene expression of a fresh frozen mouse brain section, profiled with 10x Genomics Visium HD 3'.",
         "descriptionType": "markdown"

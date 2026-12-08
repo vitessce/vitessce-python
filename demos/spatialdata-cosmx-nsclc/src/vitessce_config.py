@@ -31,7 +31,7 @@ SDATA_URL = f"{BASE_URL}/cosmx_nsclc_lung9_rep1.spatialdata.zarr"
 
 DESCRIPTION_MD = (
     "This dataset contains in situ imaging of a 960-gene RNA panel in an FFPE human non-small-cell lung cancer section, profiled with the Bruker (NanoString) CosMx Spatial Molecular Imager. "
-    "The data are described in He et al., Nature Biotechnology 2022 ([doi.org/10.1038/s41587-022-01483-z](https://doi.org/10.1038/s41587-022-01483-z))."
+    "The data are described in [He et al., Nature Biotechnology 2022](https://doi.org/10.1038/s41587-022-01483-z)."
 )
 
 
@@ -114,8 +114,9 @@ def create_config():
             feature_list,
             obs_sets,
             description,
-            split=[3, 3, 4, 2],
+            split=[3, 3, 5, 1],
         ),
+        split=[8, 4],
     ))
     return vc
 

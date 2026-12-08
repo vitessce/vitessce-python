@@ -23,7 +23,7 @@ BASE_URL = "{{ base_url }}"
 
 DESCRIPTION_MD = (
     "This dataset contains single-cell RNA-seq of human peripheral blood mononuclear cells (PBMCs), profiled with Parse Biosciences Evercode Whole Transcriptome (split-pool combinatorial barcoding). "
-    "The data are described in Tran et al., bioRxiv 2022 ([doi.org/10.1101/2022.08.27.505512](https://doi.org/10.1101/2022.08.27.505512))."
+    "The data are described in [Tran et al., bioRxiv 2022](https://doi.org/10.1101/2022.08.27.505512)."
 )
 
 
@@ -85,9 +85,12 @@ def create_config():
         ),
         hconcat(
             heatmap,
-            treemap,
-            description,
-            split=[6, 3, 3],
+            vconcat(
+                treemap,
+                description,
+                split=[4, 1],
+            ),
+            split=[8, 4],
         ),
         split=[7, 5],
     ))

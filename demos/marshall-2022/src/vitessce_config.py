@@ -32,7 +32,7 @@ SPOT_RADIUS = 10
 
 DESCRIPTION_MD = (
     "This dataset contains spatial transcriptomics of healthy human kidney, profiled with Slide-seqV2. "
-    "The data are described in Marshall et al., iScience 2022 ([doi.org/10.1016/j.isci.2022.104097](https://doi.org/10.1016/j.isci.2022.104097))."
+    "The data are described in [Marshall et al., iScience 2022](https://doi.org/10.1016/j.isci.2022.104097)."
 )
 
 
@@ -110,10 +110,9 @@ def create_config():
         ),
         vconcat(
             obs_set_sizes,
-            hconcat(
-                feature_list,
-                description,
-            ),
+            feature_list,
+            description,
+            split=[6, 5, 1],
         ),
     ))
     return vc

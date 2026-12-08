@@ -184,7 +184,7 @@
       "x": 8,
       "y": 6,
       "w": 4,
-      "h": 4,
+      "h": 5,
       "coordinationScopesBy": {}
     },
     {
@@ -193,11 +193,11 @@
         "dataset": "A"
       },
       "x": 8,
-      "y": 10,
+      "y": 11,
       "w": 4,
-      "h": 2,
+      "h": 1,
       "props": {
-        "description": "This dataset contains MALDI mass spectrometry imaging of a sagittal mouse brain section, acquired on a Bruker timsTOF fleX. The data are described in Visvikis et al., bioRxiv 2026 ([doi.org/10.64898/2026.01.26.700792](https://doi.org/10.64898/2026.01.26.700792)).",
+        "description": "This dataset contains MALDI mass spectrometry imaging of a sagittal mouse brain section, acquired on a Bruker timsTOF fleX. The data are described in [Visvikis et al., bioRxiv 2026](https://doi.org/10.64898/2026.01.26.700792).",
         "descriptionType": "markdown"
       }
     }

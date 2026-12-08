@@ -117,10 +117,12 @@ def create_config():
             layer_controller,
             hconcat(
                 feature_list,
-                obs_sets,
+                vconcat(
+                    obs_sets,
+                    description,
+                    split=[5, 1],
+                ),
             ),
-            description,
-            split=[5, 5, 2],
         ),
     ))
     return vc

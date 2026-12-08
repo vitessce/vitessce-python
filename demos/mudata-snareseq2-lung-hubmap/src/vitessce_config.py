@@ -24,7 +24,7 @@ MUDATA_URL = f"{BASE_URL}/snareseq2_lung.h5mu.zarr"
 
 DESCRIPTION_MD = (
     "This dataset contains joint single-nucleus RNA-seq and ATAC-seq of human lung, profiled with SNARE-seq2 by the HuBMAP UCSD TMC. "
-    "HuBMAP is described in HuBMAP Consortium, Nature 2019 ([doi.org/10.1038/s41586-019-1629-x](https://doi.org/10.1038/s41586-019-1629-x))."
+    "HuBMAP is described in [HuBMAP Consortium, Nature 2019](https://doi.org/10.1038/s41586-019-1629-x) and [Turner et al., Nature Communications 2026](https://doi.org/10.1038/s41467-026-77835-z)."
 )
 
 
@@ -115,7 +115,7 @@ def create_config():
             gene_score_list,
             obs_set_sizes,
             description,
-            split=[4, 3, 3, 2],
+            split=[4, 4, 3, 1],
         ),
         split=[8, 4],
     ))

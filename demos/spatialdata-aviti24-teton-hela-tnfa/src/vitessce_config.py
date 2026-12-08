@@ -30,7 +30,7 @@ BASE_URL = "{{ base_url }}"
 
 DESCRIPTION_MD = (
     "This dataset contains targeted transcript counts and cell paint morphology of human HeLa cells (a cell line) stimulated with TNF-alpha over a time course, profiled with Element Biosciences AVITI24 Teton CytoProfiling. "
-    "The data are described in Lopez et al., bioRxiv 2025 ([doi.org/10.1101/2025.05.03.651997](https://doi.org/10.1101/2025.05.03.651997))."
+    "The data are described in [Lopez et al., bioRxiv 2025](https://doi.org/10.1101/2025.05.03.651997)."
 )
 
 
@@ -101,7 +101,7 @@ def create_config():
             feature_list,
             scatterplot,
             description,
-            split=[4, 6, 2],
+            split=[4, 7, 1],
         ),
         split=[6, 3, 3],
     ))

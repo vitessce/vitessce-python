@@ -99,9 +99,12 @@ def create_config():
         ),
         hconcat(
             genomicprofiles,
-            obs_set_sizes,
-            description,
-            split=[7, 3, 2],
+            vconcat(
+                obs_set_sizes,
+                description,
+                split=[3, 1],
+            ),
+            split=[8, 4],
         ),
     ))
     return vc

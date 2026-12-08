@@ -76,8 +76,9 @@ def create_config():
             feature_list,
             layer_controller,
             description,
-            split=[5, 5, 2],
+            split=[6, 5, 1],
         ),
+        split=[8, 4],
     ))
     return vc
 

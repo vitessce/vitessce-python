@@ -228,7 +228,7 @@
       "x": 8,
       "y": 0,
       "w": 4,
-      "h": 3,
+      "h": 4,
       "coordinationScopesBy": {}
     },
     {
@@ -242,7 +242,7 @@
         "obsColorEncoding": "A"
       },
       "x": 8,
-      "y": 3,
+      "y": 4,
       "w": 4,
       "h": 3,
       "coordinationScopesBy": {}
@@ -300,11 +300,11 @@
         "dataset": "A"
       },
       "x": 8,
-      "y": 6,
+      "y": 7,
       "w": 4,
-      "h": 2,
+      "h": 1,
       "props": {
-        "description": "This dataset contains spatial co-profiling of chromatin accessibility and gene expression in a postnatal day 21 (P21) mouse brain section, using the DBiT-based Spatial ATAC-RNA-seq method. The data are described in Zhang et al., Nature 2023 ([doi.org/10.1038/s41586-023-05795-1](https://doi.org/10.1038/s41586-023-05795-1)).",
+        "description": "This dataset contains spatial co-profiling of chromatin accessibility and gene expression in a postnatal day 21 (P21) mouse brain section, using the DBiT-based Spatial ATAC-RNA-seq method. The data are described in [Zhang et al., Nature 2023](https://doi.org/10.1038/s41586-023-05795-1).",
         "descriptionType": "markdown"
       }
     }

@@ -118,14 +118,16 @@ def create_config():
             hconcat(
                 layer_controller,
                 obs_sets,
-                feature_list,
+                vconcat(
+                    feature_list,
+                    description,
+                    split=[5, 1],
+                ),
             ),
         ),
         vconcat(
             spatial_genes,
             heatmap,
-            description,
-            split=[5, 5, 2],
         ),
     ))
     return vc

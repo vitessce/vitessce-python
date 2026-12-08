@@ -37,7 +37,7 @@ SPOT_RADIUS = 7.75
 
 DESCRIPTION_MD = (
     "This dataset contains single-nucleus RNA-seq, single-nucleus ATAC-seq, and 10x Genomics Visium data from human heart tissue after myocardial infarction. "
-    "The data are described in Kuppe et al., Nature 2022 ([doi.org/10.1038/s41586-022-05060-x](https://doi.org/10.1038/s41586-022-05060-x))."
+    "The data are described in [Kuppe et al., Nature 2022](https://doi.org/10.1038/s41586-022-05060-x)."
 )
 
 
@@ -163,13 +163,16 @@ def create_config():
             spatial,
         ),
         hconcat(
-            description,
             vconcat(
                 cell_sets,
                 spot_sets,
             ),
             feature_list,
-            layer_controller,
+            vconcat(
+                layer_controller,
+                description,
+                split=[5, 1],
+            ),
         ),
     ))
     return vc

@@ -231,7 +231,7 @@
       "x": 9,
       "y": 0,
       "w": 3,
-      "h": 5,
+      "h": 6,
       "coordinationScopesBy": {}
     },
     {
@@ -243,7 +243,7 @@
         "obsType": "A"
       },
       "x": 9,
-      "y": 5,
+      "y": 6,
       "w": 3,
       "h": 5,
       "coordinationScopesBy": {}
@@ -269,11 +269,11 @@
         "dataset": "A"
       },
       "x": 9,
-      "y": 10,
+      "y": 11,
       "w": 3,
-      "h": 2,
+      "h": 1,
       "props": {
-        "description": "This dataset contains spatial transcriptomics of an adult mouse hippocampus section, profiled with Open-ST from the Rajewsky lab (MDC Berlin). The data are described in Schott et al., Cell 2024 ([doi.org/10.1016/j.cell.2024.05.055](https://doi.org/10.1016/j.cell.2024.05.055)).",
+        "description": "This dataset contains spatial transcriptomics of an adult mouse hippocampus section, profiled with Open-ST from the Rajewsky lab (MDC Berlin). The data are described in [Schott et al., Cell 2024](https://doi.org/10.1016/j.cell.2024.05.055).",
         "descriptionType": "markdown"
       }
     }

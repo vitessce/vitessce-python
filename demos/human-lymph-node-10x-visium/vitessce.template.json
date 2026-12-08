@@ -200,7 +200,7 @@
       "x": 6,
       "y": 0,
       "w": 6,
-      "h": 5,
+      "h": 6,
       "props": {
         "title": "Spatial (CR2)"
       },
@@ -214,9 +214,9 @@
         "obsColorEncoding": "A"
       },
       "x": 6,
-      "y": 5,
+      "y": 6,
       "w": 6,
-      "h": 5,
+      "h": 6,
       "props": {
         "transpose": true
       },
@@ -268,7 +268,7 @@
       "x": 4,
       "y": 6,
       "w": 2,
-      "h": 6,
+      "h": 5,
       "coordinationScopesBy": {}
     },
     {
@@ -276,10 +276,10 @@
       "coordinationScopes": {
         "dataset": "A"
       },
-      "x": 6,
-      "y": 10,
-      "w": 6,
-      "h": 2,
+      "x": 4,
+      "y": 11,
+      "w": 2,
+      "h": 1,
       "props": {
         "description": "This dataset contains spatial gene expression of a fresh frozen human lymph node section, profiled with 10x Genomics Visium.",
         "descriptionType": "markdown"

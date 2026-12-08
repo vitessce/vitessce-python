@@ -30,7 +30,7 @@ SDATA_URL = f"{BASE_URL}/dbit_seq_mouse_embryo_e10.spatialdata.zarr"
 
 DESCRIPTION_MD = (
     "This dataset contains spatial co-profiling of the transcriptome and 22 proteins in an embryonic day 10 (E10) mouse embryo section, using DBiT-seq (deterministic barcoding in tissue). "
-    "The data are described in Liu et al., Cell 2020 ([doi.org/10.1016/j.cell.2020.10.026](https://doi.org/10.1016/j.cell.2020.10.026))."
+    "The data are described in [Liu et al., Cell 2020](https://doi.org/10.1016/j.cell.2020.10.026)."
 )
 
 
@@ -162,12 +162,11 @@ def create_config():
                 vconcat(
                     protein_layers,
                     protein_features,
+                    description,
+                    split=[2, 3, 1],
                 ),
             ),
-            hconcat(
-                obs_sets,
-                description,
-            ),
+            obs_sets,
         ),
     ))
     return vc

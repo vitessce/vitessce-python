@@ -29,13 +29,19 @@ BASE_URL = "{{ base_url }}"
 SDATA_URL = f"{BASE_URL}/stellaromics_pyxa_small.spatialdata.zarr"
 
 
+DESCRIPTION_MD = (
+    "This dataset contains 3D in situ spatial transcriptomics of mouse brain tissue, profiled with Stellaromics Pyxa."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
-        name="Stellaromics Pyxa (small demo region)",
+        name="Stellaromics Pyxa (small demo region, middle z-plane)",
         description=(
             "3D in situ transcriptomics from the Stellaromics/demo Hugging Face dataset (small/), "
-            "read with the spatialdata-io pyxa reader, with Leiden clusters and morton-sorted transcripts"
+            "read with the spatialdata-io pyxa reader and subset to the middle-most z-plane (shown in 2D), "
+            "with Leiden clusters and morton-sorted transcripts"
         ),
     )
     cells = SpatialDataWrapper(
@@ -62,17 +68,18 @@ def create_config():
     dataset = vc.add_dataset(name="Stellaromics Pyxa").add_object(cells).add_object(points)
 
     spatial = vc.add_view("spatialBeta", dataset=dataset)
-    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
+    layer_controller = vc.add_view("layerControllerBeta", dataset=dataset).set_props(layerPerFeatureForPoints=True)
     feature_list = vc.add_view("featureList", dataset=dataset).set_props(enableMultiSelect=True, requireShiftForMultiSelect=False)
     obs_sets = vc.add_view("obsSets", dataset=dataset)
     scatterplot = vc.add_view("scatterplot", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     vc.link_views_by_dict([scatterplot], {"embeddingType": "UMAP"}, meta=False)
     vc.link_views_by_dict([spatial, layer_controller], {
         "imageLayer": CL([{
             "photometricInterpretation": "BlackIsZero",
             "spatialLayerOpacity": 1.0,
-            # The 3D image has a single DAPI channel (uint8).
+            # The image (one z-plane) has a single DAPI channel (uint8).
             "imageChannel": CL([{
                 "spatialTargetC": 0,
                 "spatialChannelColor": [255, 255, 255],
@@ -93,6 +100,7 @@ def create_config():
     vc.link_views_by_dict([spatial, layer_controller], {
         "pointLayer": CL([{
             "obsType": "point",
+            # TODO: Random color per feature color encoding for points.
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsPoints"))
     vc.link_views_by_dict([spatial, layer_controller, feature_list, obs_sets, scatterplot], {
@@ -109,6 +117,8 @@ def create_config():
         vconcat(
             feature_list,
             scatterplot,
+            description,
+            split=[4, 4, 4],
         ),
         split=[6, 3, 3],
     ))

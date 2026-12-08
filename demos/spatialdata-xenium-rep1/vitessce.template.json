@@ -169,8 +169,22 @@
       "x": 6,
       "y": 6,
       "w": 6,
-      "h": 6,
+      "h": 4,
       "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 6,
+      "y": 10,
+      "w": 6,
+      "h": 2,
+      "props": {
+        "description": "This dataset contains in situ gene expression of an FFPE human breast cancer section, profiled with 10x Genomics Xenium In Situ. The data are described in Janesick et al., Nature Communications 2023 ([doi.org/10.1038/s41467-023-43458-x](https://doi.org/10.1038/s41467-023-43458-x)).",
+        "descriptionType": "markdown"
+      }
     }
   ],
   "initStrategy": "auto"

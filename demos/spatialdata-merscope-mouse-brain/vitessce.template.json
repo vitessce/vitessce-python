@@ -312,7 +312,7 @@
       "x": 6,
       "y": 0,
       "w": 3,
-      "h": 6,
+      "h": 5,
       "coordinationScopesBy": {}
     },
     {
@@ -334,9 +334,9 @@
         "obsType": "A"
       },
       "x": 6,
-      "y": 6,
+      "y": 5,
       "w": 3,
-      "h": 6,
+      "h": 5,
       "props": {
         "enableMultiSelect": true,
         "requireShiftForMultiSelect": false
@@ -355,6 +355,20 @@
       "w": 3,
       "h": 6,
       "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 6,
+      "y": 10,
+      "w": 3,
+      "h": 2,
+      "props": {
+        "description": "This dataset contains spatial transcriptomics (483-gene panel) of a coronal mouse brain section, profiled with Vizgen MERSCOPE (MERFISH).",
+        "descriptionType": "markdown"
+      }
     }
   ],
   "initStrategy": "auto"

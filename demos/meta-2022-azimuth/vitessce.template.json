@@ -115,9 +115,9 @@
         "obsType": "A"
       },
       "x": 8,
-      "y": 1,
+      "y": 2,
       "w": 4,
-      "h": 5,
+      "h": 4,
       "coordinationScopesBy": {}
     },
     {
@@ -155,7 +155,11 @@
       "x": 8,
       "y": 0,
       "w": 4,
-      "h": 1
+      "h": 2,
+      "props": {
+        "description": "This dataset contains single-cell RNA-seq of healthy and diseased human lung from 10 datasets, annotated with the Azimuth reference mapping method from the Satija Lab. Azimuth is described in Hao et al., Cell 2021 ([doi.org/10.1016/j.cell.2021.04.048](https://doi.org/10.1016/j.cell.2021.04.048)).",
+        "descriptionType": "markdown"
+      }
     }
   ],
   "initStrategy": "auto"

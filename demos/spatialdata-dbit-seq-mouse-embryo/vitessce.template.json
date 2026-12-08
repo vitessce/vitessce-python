@@ -392,7 +392,7 @@
       },
       "x": 6,
       "y": 6,
-      "w": 6,
+      "w": 3,
       "h": 6,
       "coordinationScopesBy": {}
     },
@@ -412,6 +412,20 @@
       "w": 6,
       "h": 6,
       "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 9,
+      "y": 6,
+      "w": 3,
+      "h": 6,
+      "props": {
+        "description": "This dataset contains spatial co-profiling of the transcriptome and 22 proteins in an embryonic day 10 (E10) mouse embryo section, using DBiT-seq (deterministic barcoding in tissue). The data are described in Liu et al., Cell 2020 ([doi.org/10.1016/j.cell.2020.10.026](https://doi.org/10.1016/j.cell.2020.10.026)).",
+        "descriptionType": "markdown"
+      }
     }
   ],
   "initStrategy": "auto"

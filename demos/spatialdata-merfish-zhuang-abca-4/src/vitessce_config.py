@@ -28,6 +28,12 @@ from vitessce import (
 BASE_URL = "{{ base_url }}"
 
 
+DESCRIPTION_MD = (
+    "This dataset contains spatial transcriptomics (1,122-gene panel) of sagittal sections of an adult mouse brain, profiled with MERFISH by the Zhuang lab. "
+    "The data are described in Zhang et al., Nature 2023 ([doi.org/10.1038/s41586-023-06808-9](https://doi.org/10.1038/s41586-023-06808-9))."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -60,6 +66,7 @@ def create_config():
     layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
     obs_sets = vc.add_view("obsSets", dataset=dataset)
     feature_list = vc.add_view("featureList", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     # The cell spot layer, cell sets, and feature list share one color encoding
     # (and feature selection), so selecting a set or a gene recolors the cells.
@@ -86,7 +93,8 @@ def create_config():
             layer_controller,
             obs_sets,
             feature_list,
-            split=[3, 5, 4],
+            description,
+            split=[3, 4, 3, 2],
         ),
         split=[8, 4],
     ))

@@ -21,6 +21,12 @@ from vitessce import VitessceConfig, AnnDataWrapper, hconcat, vconcat
 BASE_URL = "{{ base_url }}"
 
 
+DESCRIPTION_MD = (
+    "This dataset contains single-cell RNA-seq of human peripheral blood mononuclear cells (PBMCs), profiled with Parse Biosciences Evercode Whole Transcriptome (split-pool combinatorial barcoding). "
+    "The data are described in Tran et al., bioRxiv 2022 ([doi.org/10.1101/2022.08.27.505512](https://doi.org/10.1101/2022.08.27.505512))."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -54,7 +60,7 @@ def create_config():
     violin = vc.add_view("obsSetFeatureValueDistribution", dataset=dataset)
     heatmap = vc.add_view("heatmap", dataset=dataset).set_props(transpose=True)
     treemap = vc.add_view("treemap", dataset=dataset)
-    description = vc.add_view("description", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     vc.link_views_by_dict([scatterplot, obs_sets, obs_set_sizes, violin, heatmap, treemap], {
         "obsType": "cell",

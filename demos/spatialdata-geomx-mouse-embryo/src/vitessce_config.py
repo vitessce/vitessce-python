@@ -37,6 +37,11 @@ IMAGE_CHANNELS = [
 ]
 
 
+DESCRIPTION_MD = (
+    "This dataset contains whole-transcriptome profiling of regions in a fixed frozen embryonic day 11 (E11) mouse embryo section, using the Bruker (NanoString) GeoMx Digital Spatial Profiler."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -71,6 +76,7 @@ def create_config():
     feature_list = vc.add_view("featureList", dataset=dataset)
     obs_sets = vc.add_view("obsSets", dataset=dataset)
     heatmap = vc.add_view("heatmap", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     # The AOI polygons, feature list, AOI sets, and heatmap share one color encoding.
     [obs_color_encoding] = vc.add_coordination("obsColorEncoding")
@@ -113,6 +119,8 @@ def create_config():
                 feature_list,
                 obs_sets,
             ),
+            description,
+            split=[5, 5, 2],
         ),
     ))
     return vc

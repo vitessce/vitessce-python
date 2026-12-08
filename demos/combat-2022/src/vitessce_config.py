@@ -22,6 +22,12 @@ BASE_URL = "{{ base_url }}"
 ADATA_URL = f"{BASE_URL}/combat_2022_cell.h5ad.zarr"
 
 
+DESCRIPTION_MD = (
+    "This dataset contains CITE-seq (RNA and surface protein) of human blood cells from COVID-19 patients and comparison groups. "
+    "The data are described in COMBAT Consortium, Cell 2022 ([doi.org/10.1016/j.cell.2022.01.012](https://doi.org/10.1016/j.cell.2022.01.012))."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -60,7 +66,7 @@ def create_config():
     obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset)
     gene_scatterplot = vc.add_view("scatterplot", dataset=dataset)
     antibody_scatterplot = vc.add_view("scatterplot", dataset=dataset)
-    description = vc.add_view("description", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
     gene_list = vc.add_view("featureList", dataset=dataset)
     antibody_list = vc.add_view("featureList", dataset=dataset)
 

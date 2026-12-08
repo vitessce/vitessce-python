@@ -29,6 +29,12 @@ BASE_URL = "{{ base_url }}"
 SDATA_URL = f"{BASE_URL}/cosmx_nsclc_lung9_rep1.spatialdata.zarr"
 
 
+DESCRIPTION_MD = (
+    "This dataset contains in situ imaging of a 960-gene RNA panel in an FFPE human non-small-cell lung cancer section, profiled with the Bruker (NanoString) CosMx Spatial Molecular Imager. "
+    "The data are described in He et al., Nature Biotechnology 2022 ([doi.org/10.1038/s41587-022-01483-z](https://doi.org/10.1038/s41587-022-01483-z))."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -66,6 +72,7 @@ def create_config():
     layer_controller = vc.add_view("layerControllerBeta", dataset=dataset).set_props(layerPerFeatureForPoints=True)
     feature_list = vc.add_view("featureList", dataset=dataset).set_props(enableMultiSelect=True, requireShiftForMultiSelect=False)
     obs_sets = vc.add_view("obsSets", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     # The cell segmentations, feature list, and cell sets share one color encoding.
     [obs_color_encoding] = vc.add_coordination("obsColorEncoding")
@@ -106,7 +113,8 @@ def create_config():
             layer_controller,
             feature_list,
             obs_sets,
-            split=[3, 3, 6],
+            description,
+            split=[3, 3, 4, 2],
         ),
     ))
     return vc

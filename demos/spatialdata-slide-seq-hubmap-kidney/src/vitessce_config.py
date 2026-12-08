@@ -28,6 +28,12 @@ from vitessce import (
 BASE_URL = "{{ base_url }}"
 
 
+DESCRIPTION_MD = (
+    "This dataset contains spatial transcriptomics of human kidney cortex, profiled with Slide-seqV2 by the HuBMAP Broad Institute RTI. "
+    "The method is described in Stickels et al., Nature Biotechnology 2021 ([doi.org/10.1038/s41587-020-0739-1](https://doi.org/10.1038/s41587-020-0739-1))."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -56,6 +62,7 @@ def create_config():
     feature_list = vc.add_view("featureList", dataset=dataset)
     obs_sets = vc.add_view("obsSets", dataset=dataset)
     scatterplot = vc.add_view("scatterplot", dataset=dataset, mapping="UMAP")
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     # The spot layer, feature list, cell sets, and UMAP share one color encoding.
     [obs_color_encoding] = vc.add_coordination("obsColorEncoding")
@@ -79,6 +86,8 @@ def create_config():
         vconcat(
             feature_list,
             obs_sets,
+            description,
+            split=[5, 5, 2],
         ),
     ))
     return vc

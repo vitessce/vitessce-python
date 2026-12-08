@@ -34,8 +34,10 @@ rule all:
 
 # Read the Pyxa output files into a SpatialData object (3D image, 3D transcripts,
 # 2D cell footprints and per-z-plane cell polygons, and the cell x gene table),
-# add Leiden clusters and a UMAP to the table, write the SpatialData store,
-# and add a morton-sorted copy of the transcripts Points element for tiled access.
+# add Leiden clusters and a UMAP to the table (using all cells),
+# subset every element to the middle-most z-plane of the image (2D image, 2D transcripts,
+# the cell polygons in that z-plane, and the table rows of those cells),
+# write the SpatialData store, and add a morton-sorted copy of the transcripts Points element for tiled access.
 rule convert_to_spatialdata:
     input:
         [ (PYXA_RAW_DIR / f) for f in PYXA_FILES ]

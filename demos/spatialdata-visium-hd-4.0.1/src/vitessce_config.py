@@ -28,6 +28,11 @@ from vitessce import (
 BASE_URL = "{{ base_url }}"
 
 
+DESCRIPTION_MD = (
+    "This dataset contains spatial gene expression of a fresh frozen mouse brain section, profiled with 10x Genomics Visium HD 3'."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -48,6 +53,7 @@ def create_config():
     spatial = vc.add_view("spatialBeta", dataset=dataset)
     feature_list = vc.add_view("featureList", dataset=dataset)
     layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     vc.link_views_by_dict([spatial, layer_controller], {
         "imageLayer": CL([{
@@ -69,6 +75,8 @@ def create_config():
         vconcat(
             feature_list,
             layer_controller,
+            description,
+            split=[5, 5, 2],
         ),
     ))
     return vc

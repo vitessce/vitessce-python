@@ -28,6 +28,12 @@ BASE_URL = "{{ base_url }}"
 SDATA_URL = f"{BASE_URL}/dbit_seq_mouse_embryo_e10.spatialdata.zarr"
 
 
+DESCRIPTION_MD = (
+    "This dataset contains spatial co-profiling of the transcriptome and 22 proteins in an embryonic day 10 (E10) mouse embryo section, using DBiT-seq (deterministic barcoding in tissue). "
+    "The data are described in Liu et al., Cell 2020 ([doi.org/10.1016/j.cell.2020.10.026](https://doi.org/10.1016/j.cell.2020.10.026))."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -66,6 +72,7 @@ def create_config():
     protein_features = vc.add_view("featureList", dataset=dataset).set_props(title="Protein features")
     obs_sets = vc.add_view("obsSets", dataset=dataset)
     scatterplot = vc.add_view("scatterplot", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     # The two spatial views share zoom and target.
     vc.link_views_by_dict([rna_spatial, protein_spatial], {
@@ -157,7 +164,10 @@ def create_config():
                     protein_features,
                 ),
             ),
-            obs_sets,
+            hconcat(
+                obs_sets,
+                description,
+            ),
         ),
     ))
     return vc

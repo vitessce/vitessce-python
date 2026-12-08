@@ -28,6 +28,12 @@ from vitessce import (
 BASE_URL = "{{ base_url }}"
 
 
+DESCRIPTION_MD = (
+    "This dataset contains MALDI mass spectrometry imaging of a sagittal mouse brain section, acquired on a Bruker timsTOF fleX. "
+    "The data are described in Visvikis et al., bioRxiv 2026 ([doi.org/10.64898/2026.01.26.700792](https://doi.org/10.64898/2026.01.26.700792))."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -56,6 +62,7 @@ def create_config():
     layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
     feature_list = vc.add_view("featureList", dataset=dataset)
     obs_sets = vc.add_view("obsSets", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     obs_type, feature_type, feature_value_type, obs_color_encoding = vc.add_coordination(
         "obsType", "featureType", "featureValueType", "obsColorEncoding",
@@ -98,6 +105,8 @@ def create_config():
             layer_controller,
             feature_list,
             obs_sets,
+            description,
+            split=[3, 3, 4, 2],
         ),
         split=[8, 4],
     ))

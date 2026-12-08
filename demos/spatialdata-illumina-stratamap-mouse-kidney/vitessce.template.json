@@ -174,8 +174,22 @@
       "x": 6,
       "y": 6,
       "w": 6,
-      "h": 6,
+      "h": 4,
       "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 6,
+      "y": 10,
+      "w": 6,
+      "h": 2,
+      "props": {
+        "description": "This dataset contains spatial transcriptomics of a fresh frozen, H&E-stained mouse kidney section, profiled with Illumina StrataMap Spatial Transcriptome.",
+        "descriptionType": "markdown"
+      }
     }
   ],
   "initStrategy": "auto"

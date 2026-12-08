@@ -22,6 +22,11 @@ BASE_URL = "{{ base_url }}"
 MUDATA_URL = f"{BASE_URL}/flex_pbmc_cite_seq.h5mu.zarr"
 
 
+DESCRIPTION_MD = (
+    "This dataset contains paired gene expression and cell surface protein profiling (CITE-seq) of human peripheral blood mononuclear cells (PBMCs), using 10x Genomics GEM-X Flex v2 with TotalSeq-C antibodies."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -58,7 +63,7 @@ def create_config():
     protein_list = vc.add_view("featureList", dataset=dataset).set_props(title="Proteins")
     heatmap = vc.add_view("heatmap", dataset=dataset).set_props(transpose=True)
     obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset)
-    description = vc.add_view("description", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     # Both scatterplots show the same embedding, so also sync their zoom/pan.
     vc.link_views_by_dict([gene_scatterplot, protein_scatterplot], {"embeddingType": "UMAP"}, meta=False)

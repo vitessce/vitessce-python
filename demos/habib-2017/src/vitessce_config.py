@@ -21,6 +21,12 @@ from vitessce import VitessceConfig, AnnDataWrapper, hconcat, vconcat
 BASE_URL = "{{ base_url }}"
 
 
+DESCRIPTION_MD = (
+    "This dataset contains single-nucleus RNA-seq of archived frozen adult human post-mortem brain tissue, profiled with DroNc-seq. "
+    "The data are described in Habib et al., Nature Methods 2017 ([doi.org/10.1038/nmeth.4407](https://doi.org/10.1038/nmeth.4407))."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -48,7 +54,7 @@ def create_config():
     scatterplot = vc.add_view("scatterplot", dataset=dataset, mapping="UMAP")
     heatmap = vc.add_view("heatmap", dataset=dataset).set_props(transpose=True)
     feature_list = vc.add_view("featureList", dataset=dataset)
-    description = vc.add_view("description", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     vc.link_views_by_dict([obs_sets, obs_set_sizes, scatterplot, heatmap], {"obsType": "cell"}, meta=False)
     vc.link_views_by_dict([scatterplot, heatmap, feature_list], {"featureType": "gene"}, meta=False)

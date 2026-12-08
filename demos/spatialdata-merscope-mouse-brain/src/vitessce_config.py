@@ -35,6 +35,11 @@ IMAGE_CHANNELS = [
 ]
 
 
+DESCRIPTION_MD = (
+    "This dataset contains spatial transcriptomics (483-gene panel) of a coronal mouse brain section, profiled with Vizgen MERSCOPE (MERFISH)."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -70,6 +75,7 @@ def create_config():
     obs_sets = vc.add_view("obsSets", dataset=dataset)
     feature_list = vc.add_view("featureList", dataset=dataset).set_props(enableMultiSelect=True, requireShiftForMultiSelect=False)
     scatterplot = vc.add_view("scatterplot", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     vc.link_views_by_dict([scatterplot], {"embeddingType": "UMAP"}, meta=False)
     vc.link_views_by_dict([spatial, layer_controller], {
@@ -123,6 +129,8 @@ def create_config():
         vconcat(
             layer_controller,
             feature_list,
+            description,
+            split=[5, 5, 2],
         ),
         vconcat(
             obs_sets,

@@ -30,6 +30,12 @@ BASE_URL = "{{ base_url }}"
 SDATA_URL = f"{BASE_URL}/spatial_atac_rna_mouse_brain.spatialdata.zarr"
 
 
+DESCRIPTION_MD = (
+    "This dataset contains spatial co-profiling of chromatin accessibility and gene expression in a postnatal day 21 (P21) mouse brain section, using the DBiT-based Spatial ATAC-RNA-seq method. "
+    "The data are described in Zhang et al., Nature 2023 ([doi.org/10.1038/s41586-023-05795-1](https://doi.org/10.1038/s41586-023-05795-1))."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -75,6 +81,7 @@ def create_config():
     rna_scatterplot = vc.add_view("scatterplot", dataset=dataset)
     atac_scatterplot = vc.add_view("scatterplot", dataset=dataset)
     genomicprofiles = vc.add_view("genomicProfiles", dataset=dataset).set_props(assembly="mm10")
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     vc.link_views_by_dict(
         [spatial, layer_controller, obs_sets, gene_list, gene_activity_list, rna_scatterplot, atac_scatterplot],
@@ -139,6 +146,8 @@ def create_config():
             vconcat(
                 gene_list,
                 gene_activity_list,
+                description,
+                split=[3, 3, 2],
             ),
             split=[5, 3, 4],
         ),

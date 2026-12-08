@@ -130,7 +130,7 @@
       "x": 8,
       "y": 0,
       "w": 4,
-      "h": 6,
+      "h": 5,
       "coordinationScopesBy": {}
     },
     {
@@ -141,9 +141,9 @@
         "obsType": "A"
       },
       "x": 8,
-      "y": 6,
+      "y": 5,
       "w": 4,
-      "h": 6,
+      "h": 5,
       "coordinationScopesBy": {}
     },
     {
@@ -159,6 +159,20 @@
       "w": 4,
       "h": 6,
       "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 8,
+      "y": 10,
+      "w": 4,
+      "h": 2,
+      "props": {
+        "description": "This dataset contains spatial transcriptomics of human kidney cortex, profiled with Slide-seqV2 by the HuBMAP Broad Institute RTI. The method is described in Stickels et al., Nature Biotechnology 2021 ([doi.org/10.1038/s41587-020-0739-1](https://doi.org/10.1038/s41587-020-0739-1)).",
+        "descriptionType": "markdown"
+      }
     }
   ],
   "initStrategy": "auto"

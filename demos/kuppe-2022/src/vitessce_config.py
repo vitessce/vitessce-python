@@ -35,6 +35,12 @@ BASE_URL_GCP = "{{ base_url_gcp }}"
 SPOT_RADIUS = 7.75
 
 
+DESCRIPTION_MD = (
+    "This dataset contains single-nucleus RNA-seq, single-nucleus ATAC-seq, and 10x Genomics Visium data from human heart tissue after myocardial infarction. "
+    "The data are described in Kuppe et al., Nature 2022 ([doi.org/10.1038/s41586-022-05060-x](https://doi.org/10.1038/s41586-022-05060-x))."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -84,7 +90,7 @@ def create_config():
     rna_scatterplot = vc.add_view("scatterplot", dataset=dataset, uid="C")
     atac_scatterplot = vc.add_view("scatterplot", dataset=dataset, uid="D")
     feature_list = vc.add_view("featureList", dataset=dataset, uid="E")
-    description = vc.add_view("description", dataset=dataset, uid="H")
+    description = vc.add_view("description", dataset=dataset, uid="H").set_props(description=DESCRIPTION_MD, descriptionType="markdown")
     layer_controller = vc.add_view("layerControllerBeta", dataset=dataset, uid="I")
 
     vc.link_views_by_dict([rna_scatterplot], {"embeddingType": "snRNA UMAP"}, meta=False)

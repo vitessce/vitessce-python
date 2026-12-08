@@ -22,10 +22,17 @@ from vitessce import (
     CoordinationLevel as CL,
     get_initial_coordination_scope_prefix,
     hconcat,
+    vconcat,
 )
 
 # OME-Zarr outputs are uploaded to GCS.
 BASE_URL_GCP = "{{ base_url_gcp }}"
+
+
+DESCRIPTION_MD = (
+    "This dataset contains 3D light-sheet fluorescence microscopy (Zeiss Lightsheet Z.1) of cleared human spleen stained for Iba1, from the HuBMAP University of Florida TMC. "
+    "HuBMAP is described in HuBMAP Consortium, Nature 2019 ([doi.org/10.1038/s41586-019-1629-x](https://doi.org/10.1038/s41586-019-1629-x))."
+)
 
 
 def create_config():
@@ -43,6 +50,7 @@ def create_config():
 
     spatial = vc.add_view("spatialBeta", dataset=dataset).set_props(three=True, accelerated=True)
     layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     vc.link_views_by_dict([spatial, layer_controller], {
         # Begin in 3D (volumetric) rendering mode.
@@ -64,7 +72,11 @@ def create_config():
 
     vc.layout(hconcat(
         spatial,
-        layer_controller,
+        vconcat(
+            layer_controller,
+            description,
+            split=[9, 3],
+        ),
         split=[9, 3],
     ))
     return vc

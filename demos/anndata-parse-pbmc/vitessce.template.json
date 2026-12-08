@@ -165,7 +165,11 @@
       "x": 9,
       "y": 7,
       "w": 3,
-      "h": 5
+      "h": 5,
+      "props": {
+        "description": "This dataset contains single-cell RNA-seq of human peripheral blood mononuclear cells (PBMCs), profiled with Parse Biosciences Evercode Whole Transcriptome (split-pool combinatorial barcoding). The data are described in Tran et al., bioRxiv 2022 ([doi.org/10.1101/2022.08.27.505512](https://doi.org/10.1101/2022.08.27.505512)).",
+        "descriptionType": "markdown"
+      }
     }
   ],
   "initStrategy": "auto"

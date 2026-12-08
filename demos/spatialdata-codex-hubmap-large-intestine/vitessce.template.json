@@ -327,7 +327,7 @@
       "x": 6,
       "y": 0,
       "w": 3,
-      "h": 6,
+      "h": 5,
       "coordinationScopesBy": {}
     },
     {
@@ -342,7 +342,7 @@
       "x": 9,
       "y": 0,
       "w": 3,
-      "h": 3,
+      "h": 2,
       "coordinationScopesBy": {}
     },
     {
@@ -355,9 +355,9 @@
         "obsType": "A"
       },
       "x": 9,
-      "y": 3,
+      "y": 2,
       "w": 3,
-      "h": 3,
+      "h": 2,
       "coordinationScopesBy": {}
     },
     {
@@ -371,9 +371,9 @@
         "obsType": "A"
       },
       "x": 6,
-      "y": 6,
+      "y": 5,
       "w": 6,
-      "h": 6,
+      "h": 5,
       "coordinationScopesBy": {}
     },
     {
@@ -390,6 +390,20 @@
       "w": 6,
       "h": 6,
       "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 6,
+      "y": 10,
+      "w": 6,
+      "h": 2,
+      "props": {
+        "description": "This dataset contains multiplexed immunofluorescence imaging of human large intestine, profiled with Akoya Biosciences CODEX (PhenoCycler) by the HuBMAP Stanford TMC. The data are described in Hickey et al., Nature 2023 ([doi.org/10.1038/s41586-023-05915-x](https://doi.org/10.1038/s41586-023-05915-x)).",
+        "descriptionType": "markdown"
+      }
     }
   ],
   "initStrategy": "auto"

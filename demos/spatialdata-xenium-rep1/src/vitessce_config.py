@@ -29,6 +29,12 @@ BASE_URL = "{{ base_url }}"
 SDATA_URL = f"{BASE_URL}/xenium_rep1_io.spatialdata.zarr"
 
 
+DESCRIPTION_MD = (
+    "This dataset contains in situ gene expression of an FFPE human breast cancer section, profiled with 10x Genomics Xenium In Situ. "
+    "The data are described in Janesick et al., Nature Communications 2023 ([doi.org/10.1038/s41467-023-43458-x](https://doi.org/10.1038/s41467-023-43458-x))."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -58,6 +64,7 @@ def create_config():
     feature_list = vc.add_view("featureList", dataset=dataset).set_props(enableMultiSelect=True, requireShiftForMultiSelect=False)
     layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
     obs_sets = vc.add_view("obsSets", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     vc.link_views_by_dict([spatial, layer_controller], {
         "segmentationLayer": CL([{
@@ -79,7 +86,8 @@ def create_config():
             feature_list,
             layer_controller,
             obs_sets,
-            split=[3, 3, 6],
+            description,
+            split=[3, 3, 4, 2],
         ),
     ))
     return vc

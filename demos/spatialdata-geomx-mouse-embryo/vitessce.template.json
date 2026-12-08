@@ -122,10 +122,10 @@
       ]
     },
     "spatialChannelVisible": {
-      "init_A_image_0": true,
-      "init_A_image_1": false,
-      "init_A_image_2": true,
-      "init_A_image_3": true
+      "init_A_image_0": false,
+      "init_A_image_1": true,
+      "init_A_image_2": false,
+      "init_A_image_3": false
     },
     "metaCoordinationScopes": {
       "init_A_image_0": {
@@ -256,7 +256,7 @@
       "x": 6,
       "y": 0,
       "w": 6,
-      "h": 6,
+      "h": 5,
       "coordinationScopesBy": {}
     },
     {
@@ -267,9 +267,9 @@
         "obsType": "A"
       },
       "x": 6,
-      "y": 6,
+      "y": 5,
       "w": 3,
-      "h": 6,
+      "h": 5,
       "coordinationScopesBy": {}
     },
     {
@@ -280,9 +280,9 @@
         "obsType": "A"
       },
       "x": 9,
-      "y": 6,
+      "y": 5,
       "w": 3,
-      "h": 6,
+      "h": 5,
       "coordinationScopesBy": {}
     },
     {
@@ -297,6 +297,20 @@
       "w": 6,
       "h": 6,
       "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 6,
+      "y": 10,
+      "w": 6,
+      "h": 2,
+      "props": {
+        "description": "This dataset contains whole-transcriptome profiling of regions in a fixed frozen embryonic day 11 (E11) mouse embryo section, using the Bruker (NanoString) GeoMx Digital Spatial Profiler.",
+        "descriptionType": "markdown"
+      }
     }
   ],
   "initStrategy": "auto"

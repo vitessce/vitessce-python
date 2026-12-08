@@ -446,7 +446,7 @@
       "x": 7,
       "y": 0,
       "w": 2,
-      "h": 6
+      "h": 5
     },
     {
       "component": "featureList",
@@ -460,7 +460,7 @@
       "x": 9,
       "y": 0,
       "w": 2,
-      "h": 3,
+      "h": 2,
       "props": {
         "title": "Markers"
       },
@@ -476,9 +476,9 @@
         "obsColorEncoding": "A"
       },
       "x": 9,
-      "y": 3,
+      "y": 2,
       "w": 2,
-      "h": 3,
+      "h": 2,
       "props": {
         "title": "Cell sets"
       },
@@ -495,9 +495,9 @@
         "obsColorEncoding": "A"
       },
       "x": 7,
-      "y": 6,
+      "y": 5,
       "w": 2,
-      "h": 6,
+      "h": 5,
       "coordinationScopesBy": {}
     },
     {
@@ -530,9 +530,9 @@
         "obsSetColor": "A"
       },
       "x": 9,
-      "y": 6,
+      "y": 5,
       "w": 2,
-      "h": 3,
+      "h": 2,
       "props": {
         "title": "Proteins"
       },
@@ -550,9 +550,9 @@
         "obsSetColor": "A"
       },
       "x": 9,
-      "y": 9,
+      "y": 7,
       "w": 2,
-      "h": 3,
+      "h": 2,
       "props": {
         "title": "LMD regions"
       },
@@ -577,6 +577,20 @@
         "title": "LMD regions (log2 protein intensity)"
       },
       "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 7,
+      "y": 10,
+      "w": 5,
+      "h": 2,
+      "props": {
+        "description": "This dataset contains Deep Visual Proteomics (multiplexed immunofluorescence, laser microdissection, and mass spectrometry proteomics) of human triple-negative breast cancer, processed with openDVP. The method is described in Mund et al., Nature Biotechnology 2022 ([doi.org/10.1038/s41587-022-01302-5](https://doi.org/10.1038/s41587-022-01302-5)).",
+        "descriptionType": "markdown"
+      }
     }
   ],
   "initStrategy": "auto"

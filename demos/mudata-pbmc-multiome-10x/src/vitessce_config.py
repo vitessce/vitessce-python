@@ -22,6 +22,11 @@ BASE_URL = "{{ base_url }}"
 MUDATA_URL = f"{BASE_URL}/pbmc_multiome_10x.h5mu.zarr"
 
 
+DESCRIPTION_MD = (
+    "This dataset contains joint chromatin accessibility and gene expression of human peripheral blood mononuclear cells (PBMCs) from a healthy donor, profiled with 10x Genomics Single Cell Multiome ATAC + Gene Expression."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -61,6 +66,7 @@ def create_config():
     gene_activity_list = vc.add_view("featureList", dataset=dataset)
     genomicprofiles = vc.add_view("genomicProfiles", dataset=dataset).set_props(assembly="hg38")
     obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     all_cell_views = [rna_scatterplot, atac_scatterplot, obs_sets, gene_list, gene_activity_list, obs_set_sizes]
     vc.link_views_by_dict(all_cell_views, {"obsType": "cell"}, meta=False)
@@ -94,7 +100,8 @@ def create_config():
         hconcat(
             genomicprofiles,
             obs_set_sizes,
-            split=[8, 4],
+            description,
+            split=[7, 3, 2],
         ),
     ))
     return vc

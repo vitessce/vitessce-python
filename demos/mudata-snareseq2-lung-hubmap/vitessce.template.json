@@ -220,7 +220,7 @@
       "x": 8,
       "y": 4,
       "w": 4,
-      "h": 4,
+      "h": 3,
       "coordinationScopesBy": {}
     },
     {
@@ -243,10 +243,24 @@
         "obsType": "A"
       },
       "x": 8,
-      "y": 8,
+      "y": 7,
       "w": 4,
-      "h": 4,
+      "h": 3,
       "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 8,
+      "y": 10,
+      "w": 4,
+      "h": 2,
+      "props": {
+        "description": "This dataset contains joint single-nucleus RNA-seq and ATAC-seq of human lung, profiled with SNARE-seq2 by the HuBMAP UCSD TMC. HuBMAP is described in HuBMAP Consortium, Nature 2019 ([doi.org/10.1038/s41586-019-1629-x](https://doi.org/10.1038/s41586-019-1629-x)).",
+        "descriptionType": "markdown"
+      }
     }
   ],
   "initStrategy": "auto"

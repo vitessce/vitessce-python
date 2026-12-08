@@ -43,6 +43,12 @@ IMAGE_CHANNELS = [
 ]
 
 
+DESCRIPTION_MD = (
+    "This dataset contains multiplexed ion beam imaging of human uterus (decidua basalis at the maternal-fetal interface), profiled with the Ionpath MIBIscope by the HuBMAP Stanford RTI. "
+    "The data are described in Greenbaum et al., Nature 2023 ([doi.org/10.1038/s41586-023-06298-9](https://doi.org/10.1038/s41586-023-06298-9))."
+)
+
+
 def create_config():
     vc = VitessceConfig(schema_version="1.0.18", name=NAME, description=DESCRIPTION)
     wrapper = SpatialDataWrapper(
@@ -80,6 +86,7 @@ def create_config():
     obs_sets = vc.add_view("obsSets", dataset=dataset)
     scatterplot = vc.add_view("scatterplot", dataset=dataset)
     heatmap = vc.add_view("heatmap", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     vc.link_views_by_dict([scatterplot], {"embeddingType": "UMAP"}, meta=False)
     # The segmentations, feature list, cell sets, UMAP, and heatmap share the feature type
@@ -145,6 +152,8 @@ def create_config():
                 ),
             ),
             scatterplot,
+            description,
+            split=[5, 5, 2],
         ),
     ))
     return vc

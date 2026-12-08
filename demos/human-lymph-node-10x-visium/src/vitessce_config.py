@@ -33,6 +33,11 @@ BASE_URL_GCP = "{{ base_url_gcp }}"
 SPOT_RADIUS = 10
 
 
+DESCRIPTION_MD = (
+    "This dataset contains spatial gene expression of a fresh frozen human lymph node section, profiled with 10x Genomics Visium."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -65,6 +70,7 @@ def create_config():
     layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
     obs_sets = vc.add_view("obsSets", dataset=dataset)
     feature_list = vc.add_view("featureList", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     vc.link_views_by_dict([spatial_sets, spatial_genes, heatmap, layer_controller, obs_sets, feature_list], {
         "obsType": "spot",
@@ -118,6 +124,8 @@ def create_config():
         vconcat(
             spatial_genes,
             heatmap,
+            description,
+            split=[5, 5, 2],
         ),
     ))
     return vc

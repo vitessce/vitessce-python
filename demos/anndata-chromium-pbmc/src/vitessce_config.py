@@ -21,6 +21,11 @@ from vitessce import VitessceConfig, AnnDataWrapper, hconcat, vconcat
 BASE_URL = "{{ base_url }}"
 
 
+DESCRIPTION_MD = (
+    "This dataset contains single-cell RNA-seq of human peripheral blood mononuclear cells (PBMCs) from a healthy donor, profiled with 10x Genomics Chromium Single Cell 3' (v3.1)."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -53,7 +58,7 @@ def create_config():
     heatmap = vc.add_view("heatmap", dataset=dataset).set_props(transpose=True)
     dot_plot = vc.add_view("dotPlot", dataset=dataset)
     histogram = vc.add_view("featureValueHistogram", dataset=dataset)
-    description = vc.add_view("description", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     vc.link_views_by_dict([scatterplot, obs_sets, violin, heatmap, dot_plot, histogram], {
         "obsType": "cell",

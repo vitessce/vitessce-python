@@ -30,6 +30,12 @@ BASE_URL = "{{ base_url }}"
 SPOT_RADIUS = 10
 
 
+DESCRIPTION_MD = (
+    "This dataset contains spatial transcriptomics of healthy human kidney, profiled with Slide-seqV2. "
+    "The data are described in Marshall et al., iScience 2022 ([doi.org/10.1016/j.isci.2022.104097](https://doi.org/10.1016/j.isci.2022.104097))."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -58,7 +64,7 @@ def create_config():
     spatial = vc.add_view("spatialBeta", dataset=dataset)
     layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
     feature_list = vc.add_view("featureList", dataset=dataset)
-    description = vc.add_view("description", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     vc.link_views_by_dict([obs_sets, obs_set_sizes, scatterplot, spatial, layer_controller, feature_list], {
         "obsType": "bead",

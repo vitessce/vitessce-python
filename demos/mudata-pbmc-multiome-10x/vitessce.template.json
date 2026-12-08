@@ -194,15 +194,18 @@
     {
       "component": "genomicProfiles",
       "coordinationScopes": {
-        "dataset": "A"
+        "dataset": "A",
+        "obsColorEncoding": "A",
+        "obsSetSelection": "A"
       },
       "x": 0,
       "y": 8,
-      "w": 8,
+      "w": 7,
       "h": 4,
       "props": {
         "assembly": "hg38"
-      }
+      },
+      "coordinationScopesBy": {}
     },
     {
       "component": "obsSetSizes",
@@ -212,11 +215,25 @@
         "obsColorEncoding": "A",
         "obsSetSelection": "A"
       },
-      "x": 8,
+      "x": 7,
       "y": 8,
-      "w": 4,
+      "w": 3,
       "h": 4,
       "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 10,
+      "y": 8,
+      "w": 2,
+      "h": 4,
+      "props": {
+        "description": "This dataset contains joint chromatin accessibility and gene expression of human peripheral blood mononuclear cells (PBMCs) from a healthy donor, profiled with 10x Genomics Single Cell Multiome ATAC + Gene Expression.",
+        "descriptionType": "markdown"
+      }
     }
   ],
   "initStrategy": "auto"

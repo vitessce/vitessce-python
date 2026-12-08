@@ -52,6 +52,12 @@ RCN_COLORS = [
 ]
 
 
+DESCRIPTION_MD = (
+    "This dataset contains Deep Visual Proteomics (multiplexed immunofluorescence, laser microdissection, and mass spectrometry proteomics) of human triple-negative breast cancer, processed with openDVP. "
+    "The method is described in Mund et al., Nature Biotechnology 2022 ([doi.org/10.1038/s41587-022-01302-5](https://doi.org/10.1038/s41587-022-01302-5))."
+)
+
+
 def create_config():
     vc = VitessceConfig(schema_version="1.0.18", name=NAME, description=DESCRIPTION)
     cells = SpatialDataWrapper(
@@ -90,6 +96,7 @@ def create_config():
     protein_features = vc.add_view("featureList", dataset=dataset).set_props(title="Proteins")
     region_sets = vc.add_view("obsSets", dataset=dataset).set_props(title="LMD regions")
     protein_heatmap = vc.add_view("heatmap", dataset=dataset).set_props(title="LMD regions (log2 protein intensity)")
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     vc.link_views_by_dict([umap], {"embeddingType": "UMAP"}, meta=False)
 
@@ -211,6 +218,8 @@ def create_config():
                     region_sets,
                 ),
             ),
+            description,
+            split=[5, 5, 2],
         ),
         split=[7, 5],
     ))

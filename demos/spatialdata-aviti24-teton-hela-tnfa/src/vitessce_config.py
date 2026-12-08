@@ -28,6 +28,12 @@ from vitessce import (
 BASE_URL = "{{ base_url }}"
 
 
+DESCRIPTION_MD = (
+    "This dataset contains targeted transcript counts and cell paint morphology of human HeLa cells (a cell line) stimulated with TNF-alpha over a time course, profiled with Element Biosciences AVITI24 Teton CytoProfiling. "
+    "The data are described in Lopez et al., bioRxiv 2025 ([doi.org/10.1101/2025.05.03.651997](https://doi.org/10.1101/2025.05.03.651997))."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -61,6 +67,7 @@ def create_config():
     feature_list = vc.add_view("featureList", dataset=dataset)
     obs_sets = vc.add_view("obsSets", dataset=dataset)
     scatterplot = vc.add_view("scatterplot", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     obs_type, feature_type, obs_color_encoding = vc.add_coordination("obsType", "featureType", "obsColorEncoding")
     obs_type.set_value("cell")
@@ -93,7 +100,8 @@ def create_config():
         vconcat(
             feature_list,
             scatterplot,
-            split=[4, 8],
+            description,
+            split=[4, 6, 2],
         ),
         split=[6, 3, 3],
     ))

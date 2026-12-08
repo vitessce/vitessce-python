@@ -28,6 +28,11 @@ from vitessce import (
 BASE_URL = "{{ base_url }}"
 
 
+DESCRIPTION_MD = (
+    "This dataset contains spatial transcriptomics of a fresh frozen, H&E-stained mouse kidney section, profiled with Illumina StrataMap Spatial Transcriptome."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -54,6 +59,7 @@ def create_config():
     layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
     feature_list = vc.add_view("featureList", dataset=dataset)
     obs_sets = vc.add_view("obsSets", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     # The cell outlines, feature list, and cell sets share one color encoding.
     [obs_color_encoding] = vc.add_coordination("obsColorEncoding")
@@ -82,7 +88,8 @@ def create_config():
             layer_controller,
             feature_list,
             obs_sets,
-            split=[3, 3, 6],
+            description,
+            split=[3, 3, 4, 2],
         ),
     ))
     return vc

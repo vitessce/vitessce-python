@@ -175,8 +175,22 @@
       "x": 6,
       "y": 6,
       "w": 6,
-      "h": 6,
+      "h": 4,
       "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 6,
+      "y": 10,
+      "w": 6,
+      "h": 2,
+      "props": {
+        "description": "This dataset contains spatial gene expression of an FFPE mouse small intestine section, profiled with 10x Genomics Visium HD.",
+        "descriptionType": "markdown"
+      }
     }
   ],
   "initStrategy": "auto"

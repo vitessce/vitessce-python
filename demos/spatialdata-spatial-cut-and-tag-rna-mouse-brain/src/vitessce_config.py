@@ -29,6 +29,12 @@ BASE_URL = "{{ base_url }}"
 SDATA_URL = f"{BASE_URL}/spatial_cut_and_tag_rna_mouse_brain_h3k27me3.spatialdata.zarr"
 
 
+DESCRIPTION_MD = (
+    "This dataset contains spatial co-profiling of the histone mark H3K27me3 and gene expression in a postnatal day 22 (P22) mouse brain section, using the DBiT-based Spatial CUT&Tag-RNA-seq method. "
+    "The data are described in Zhang et al., Nature 2023 ([doi.org/10.1038/s41586-023-05795-1](https://doi.org/10.1038/s41586-023-05795-1))."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -71,6 +77,7 @@ def create_config():
     obs_sets = vc.add_view("obsSets", dataset=dataset)
     rna_scatterplot = vc.add_view("scatterplot", dataset=dataset)
     ct_scatterplot = vc.add_view("scatterplot", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     # The two spatial views share zoom and target.
     vc.link_views_by_dict([rna_spatial, ct_spatial], {
@@ -192,6 +199,8 @@ def create_config():
             rna_scatterplot,
             ct_scatterplot,
             obs_sets,
+            description,
+            split=[4, 4, 2, 2],
         ),
     ))
     return vc

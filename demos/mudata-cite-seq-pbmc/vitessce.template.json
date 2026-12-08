@@ -237,7 +237,11 @@
       "x": 6,
       "y": 9,
       "w": 6,
-      "h": 3
+      "h": 3,
+      "props": {
+        "description": "This dataset contains paired gene expression and cell surface protein profiling (CITE-seq) of human peripheral blood mononuclear cells (PBMCs), using 10x Genomics GEM-X Flex v2 with TotalSeq-C antibodies.",
+        "descriptionType": "markdown"
+      }
     }
   ],
   "initStrategy": "auto"

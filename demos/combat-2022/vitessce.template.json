@@ -186,7 +186,11 @@
       "x": 10,
       "y": 0,
       "w": 2,
-      "h": 6
+      "h": 6,
+      "props": {
+        "description": "This dataset contains CITE-seq (RNA and surface protein) of human blood cells from COVID-19 patients and comparison groups. The data are described in COMBAT Consortium, Cell 2022 ([doi.org/10.1016/j.cell.2022.01.012](https://doi.org/10.1016/j.cell.2022.01.012)).",
+        "descriptionType": "markdown"
+      }
     },
     {
       "component": "featureList",

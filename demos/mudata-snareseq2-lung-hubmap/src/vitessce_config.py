@@ -22,6 +22,12 @@ BASE_URL = "{{ base_url }}"
 MUDATA_URL = f"{BASE_URL}/snareseq2_lung.h5mu.zarr"
 
 
+DESCRIPTION_MD = (
+    "This dataset contains joint single-nucleus RNA-seq and ATAC-seq of human lung, profiled with SNARE-seq2 by the HuBMAP UCSD TMC. "
+    "HuBMAP is described in HuBMAP Consortium, Nature 2019 ([doi.org/10.1038/s41586-019-1629-x](https://doi.org/10.1038/s41586-019-1629-x))."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -67,6 +73,7 @@ def create_config():
     gene_score_list = vc.add_view("featureList", dataset=dataset)
     genomicprofiles = vc.add_view("genomicProfiles", dataset=dataset).set_props(assembly="hg38")
     obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     vc.link_views_by_dict(
         [wnn_scatterplot, rna_scatterplot, atac_scatterplot, obs_sets, gene_list, gene_score_list, obs_set_sizes],
@@ -107,6 +114,8 @@ def create_config():
             atac_scatterplot,
             gene_score_list,
             obs_set_sizes,
+            description,
+            split=[4, 3, 3, 2],
         ),
         split=[8, 4],
     ))

@@ -154,7 +154,7 @@
       "x": 8,
       "y": 0,
       "w": 4,
-      "h": 4,
+      "h": 3,
       "coordinationScopesBy": {}
     },
     {
@@ -167,9 +167,9 @@
         "obsColorEncoding": "A"
       },
       "x": 8,
-      "y": 4,
+      "y": 3,
       "w": 4,
-      "h": 4,
+      "h": 3,
       "coordinationScopesBy": {}
     },
     {
@@ -182,10 +182,24 @@
         "obsColorEncoding": "A"
       },
       "x": 8,
-      "y": 8,
+      "y": 6,
       "w": 4,
       "h": 4,
       "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 8,
+      "y": 10,
+      "w": 4,
+      "h": 2,
+      "props": {
+        "description": "This dataset contains MALDI mass spectrometry imaging of a sagittal mouse brain section, acquired on a Bruker timsTOF fleX. The data are described in Visvikis et al., bioRxiv 2026 ([doi.org/10.64898/2026.01.26.700792](https://doi.org/10.64898/2026.01.26.700792)).",
+        "descriptionType": "markdown"
+      }
     }
   ],
   "initStrategy": "auto"

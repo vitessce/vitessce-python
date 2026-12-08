@@ -21,6 +21,12 @@ from vitessce import VitessceConfig, AnnDataWrapper, hconcat, vconcat
 BASE_URL = "{{ base_url }}"
 
 
+DESCRIPTION_MD = (
+    "This dataset contains single-cell RNA-seq of healthy and diseased human lung from 10 datasets, annotated with the Azimuth reference mapping method from the Satija Lab. "
+    "Azimuth is described in Hao et al., Cell 2021 ([doi.org/10.1016/j.cell.2021.04.048](https://doi.org/10.1016/j.cell.2021.04.048))."
+)
+
+
 def create_config():
     vc = VitessceConfig(
         schema_version="1.0.18",
@@ -66,7 +72,7 @@ def create_config():
     obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset)
     scatterplot = vc.add_view("scatterplot", dataset=dataset, mapping="UMAP")
     feature_list = vc.add_view("featureList", dataset=dataset)
-    description = vc.add_view("description", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     vc.link_views_by_dict([obs_sets, obs_set_sizes, scatterplot], {"obsType": "cell"}, meta=False)
     vc.link_views_by_dict([scatterplot, feature_list], {"featureType": "gene"}, meta=False)
@@ -81,7 +87,7 @@ def create_config():
                 feature_list,
                 obs_sets,
             ),
-            split=[1, 5, 6],
+            split=[2, 4, 6],
         ),
         split=[8, 4],
     ))

@@ -421,7 +421,7 @@
       },
       "x": 8,
       "y": 6,
-      "w": 4,
+      "w": 2,
       "h": 6,
       "coordinationScopesBy": {}
     },
@@ -458,6 +458,20 @@
       "w": 4,
       "h": 6,
       "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 10,
+      "y": 6,
+      "w": 2,
+      "h": 6,
+      "props": {
+        "description": "This dataset contains spatial co-profiling of the histone mark H3K27me3 and gene expression in a postnatal day 22 (P22) mouse brain section, using the DBiT-based Spatial CUT&Tag-RNA-seq method. The data are described in Zhang et al., Nature 2023 ([doi.org/10.1038/s41586-023-05795-1](https://doi.org/10.1038/s41586-023-05795-1)).",
+        "descriptionType": "markdown"
+      }
     }
   ],
   "initStrategy": "auto"

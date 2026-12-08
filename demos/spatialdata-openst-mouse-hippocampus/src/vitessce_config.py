@@ -34,6 +34,12 @@ DESCRIPTION = (
 )
 
 
+DESCRIPTION_MD = (
+    "This dataset contains spatial transcriptomics of an adult mouse hippocampus section, profiled with Open-ST from the Rajewsky lab (MDC Berlin). "
+    "The data are described in Schott et al., Cell 2024 ([doi.org/10.1016/j.cell.2024.05.055](https://doi.org/10.1016/j.cell.2024.05.055))."
+)
+
+
 def create_config():
     vc = VitessceConfig(schema_version="1.0.18", name=NAME, description=DESCRIPTION)
     wrapper = SpatialDataWrapper(
@@ -57,6 +63,7 @@ def create_config():
     feature_list = vc.add_view("featureList", dataset=dataset)
     obs_sets = vc.add_view("obsSets", dataset=dataset)
     umap = vc.add_view("scatterplot", dataset=dataset)
+    description = vc.add_view("description", dataset=dataset).set_props(description=DESCRIPTION_MD, descriptionType="markdown")
 
     vc.link_views_by_dict([umap], {"embeddingType": "UMAP"}, meta=False)
     # The segmentations, gene list, cell sets, and UMAP share the gene selection and color encoding.
@@ -103,6 +110,8 @@ def create_config():
         vconcat(
             feature_list,
             obs_sets,
+            description,
+            split=[5, 5, 2],
         ),
         split=[6, 3, 3],
     ))

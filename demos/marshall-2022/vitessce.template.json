@@ -211,7 +211,11 @@
       "x": 10,
       "y": 6,
       "w": 2,
-      "h": 6
+      "h": 6,
+      "props": {
+        "description": "This dataset contains spatial transcriptomics of healthy human kidney, profiled with Slide-seqV2. The data are described in Marshall et al., iScience 2022 ([doi.org/10.1016/j.isci.2022.104097](https://doi.org/10.1016/j.isci.2022.104097)).",
+        "descriptionType": "markdown"
+      }
     }
   ],
   "initStrategy": "auto"

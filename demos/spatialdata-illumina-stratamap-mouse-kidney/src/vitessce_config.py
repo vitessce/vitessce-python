@@ -58,8 +58,7 @@ def create_config():
     # The cell outlines, feature list, and cell sets share one color encoding.
     [obs_color_encoding] = vc.add_coordination("obsColorEncoding")
     obs_color_encoding.set_value("cellSetSelection")
-    for view in [feature_list, obs_sets]:
-        view.use_coordination(obs_color_encoding)
+    vc.link_views_by_dict([feature_list, obs_sets], {"obsColorEncoding": obs_color_encoding}, meta=False)
 
     vc.link_views_by_dict([spatial, layer_controller], {
         "imageLayer": CL([{
@@ -75,7 +74,7 @@ def create_config():
             }]),
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsSegmentations"))
-    vc.link_views([spatial, layer_controller, feature_list, obs_sets], ["obsType"], ["cell"])
+    vc.link_views_by_dict([spatial, layer_controller, feature_list, obs_sets], {"obsType": "cell"}, meta=False)
 
     vc.layout(hconcat(
         spatial,

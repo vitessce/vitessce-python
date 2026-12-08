@@ -65,7 +65,10 @@ def create_config():
             }]),
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsSegmentations"))
-    vc.link_views([spatial, layer_controller, feature_list, obs_sets], ["obsType", "featureSelection"], ["bin", ["AA986860"]])
+    vc.link_views_by_dict([spatial, layer_controller, feature_list, obs_sets], {
+        "obsType": "bin",
+        "featureSelection": ["AA986860"],
+    }, meta=False)
 
     vc.layout(hconcat(
         spatial,

@@ -81,7 +81,7 @@ def create_config():
     scatterplot = vc.add_view("scatterplot", dataset=dataset)
     heatmap = vc.add_view("heatmap", dataset=dataset)
 
-    vc.link_views([scatterplot], ["embeddingType"], ["UMAP"])
+    vc.link_views_by_dict([scatterplot], {"embeddingType": "UMAP"}, meta=False)
     # The segmentations, feature list, cell sets, UMAP, and heatmap share the feature type
     # (the table's features are markers, not genes), feature selection, and color encoding.
     feature_type, feature_selection, obs_color_encoding = vc.add_coordination(
@@ -90,10 +90,12 @@ def create_config():
     feature_type.set_value("marker")
     feature_selection.set_value(None)
     obs_color_encoding.set_value("cellSetSelection")
-    for view in [spatial, layer_controller]:
-        view.use_coordination(feature_type)
-    for view in [feature_list, obs_sets, scatterplot, heatmap]:
-        view.use_coordination(feature_type, feature_selection, obs_color_encoding)
+    vc.link_views_by_dict([spatial, layer_controller], {"featureType": feature_type}, meta=False)
+    vc.link_views_by_dict([feature_list, obs_sets, scatterplot, heatmap], {
+        "featureType": feature_type,
+        "featureSelection": feature_selection,
+        "obsColorEncoding": obs_color_encoding,
+    }, meta=False)
 
     vc.link_views_by_dict([spatial, layer_controller], {
         "imageLayer": CL([{
@@ -125,7 +127,9 @@ def create_config():
             }]),
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsSegmentations"))
-    vc.link_views([spatial, layer_controller, feature_list, obs_sets, scatterplot, heatmap], ["obsType"], ["cell"])
+    vc.link_views_by_dict([spatial, layer_controller, feature_list, obs_sets, scatterplot, heatmap], {
+        "obsType": "cell",
+    }, meta=False)
 
     vc.layout(hconcat(
         vconcat(

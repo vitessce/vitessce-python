@@ -35,7 +35,7 @@ import mudata as md
 import numpy as np
 import pandas as pd
 import scipy.sparse as sp
-from vitessce.data_utils import adata_to_multivec_zarr, optimize_adata
+from vitessce.data_utils import adata_to_multivec_zarr, to_dense
 
 GENOMIC_RESOLUTION = 5000
 VAR_CHUNK_SIZE = 10
@@ -117,12 +117,11 @@ def main(args):
     rna_raw = rna_raw[:, n_cells >= MIN_CELLS].copy()
     # Use gene symbols as feature labels where available.
     rna_raw.var["hugo_symbol"] = rna_raw.var["hugo_symbol"].astype(str).where(rna_raw.var["hugo_symbol"].notna(), rna_raw.var_names.to_series())
-    rna_out = optimize_adata(
-        rna_raw,
-        obs_cols=["cell_type", "predicted_CLID", "prediction_score", "azimuth_label", "leiden_rna", "leiden_atac", "leiden_wnn"],
-        var_cols=["hugo_symbol", "highly_variable"],
-        obsm_keys=["X_umap"], varm_keys=[], layer_keys=[],
-        to_dense_X=True,
+    rna_out = ad.AnnData(
+        X=np.asarray(to_dense(rna_raw.X), dtype=np.float32),
+        obs=rna_raw.obs[["cell_type", "predicted_CLID", "prediction_score", "azimuth_label", "leiden_rna", "leiden_atac", "leiden_wnn"]].copy(),
+        var=rna_raw.var[["hugo_symbol", "highly_variable"]].copy(),
+        obsm={"X_umap": np.asarray(rna_raw.obsm["X_umap"], dtype=np.float32)},
     )
     print(f"RNA: {rna_out.shape}")
 
@@ -134,12 +133,11 @@ def main(args):
     atac.X = atac.X.log1p()
     atac.obs = atac.obs.rename(columns={"leiden": "leiden_atac", "Clusters": "archr_clusters"})
     atac.obs["cell_type"] = rna_out.obs["cell_type"].values
-    atac_out = optimize_adata(
-        atac,
-        obs_cols=["cell_type", "leiden_atac", "archr_clusters", "TSSEnrichment", "nFrags"],
-        var_cols=["highly_variable"],
-        obsm_keys=["X_umap"], varm_keys=[], layer_keys=[],
-        to_dense_X=True,
+    atac_out = ad.AnnData(
+        X=np.asarray(to_dense(atac.X), dtype=np.float32),
+        obs=atac.obs[["cell_type", "leiden_atac", "archr_clusters", "TSSEnrichment", "nFrags"]].copy(),
+        var=atac.var[["highly_variable"]].copy(),
+        obsm={"X_umap": np.asarray(atac.obsm["X_umap"], dtype=np.float32)},
     )
     atac_out.uns["X_description"] = "log1p of ArchR gene scores."
     print(f"ATAC gene scores: {atac_out.shape}")

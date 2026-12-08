@@ -23,7 +23,7 @@ BASE_URL = "{{ base_url }}"
 
 def create_config():
     vc = VitessceConfig(
-        schema_version="1.0.15",
+        schema_version="1.0.18",
         name="Parse Biosciences Evercode WT PBMCs",
         description=(
             "Parse Biosciences Evercode Whole Transcriptome (WT v1, split-pool combinatorial barcoding) "
@@ -34,6 +34,8 @@ def create_config():
     dataset = vc.add_dataset(name="Parse PBMC", uid="parse-pbmc").add_object(AnnDataWrapper(
         adata_url=f"{BASE_URL}/parse_pbmc_wt_v1.h5ad.zarr",
         obs_feature_matrix_path="X",
+        # Only load the highly variable and marker genes into the heatmap initially.
+        initial_feature_filter_path="var/is_heatmap_gene",
         obs_embedding_paths=["obsm/X_umap"],
         obs_embedding_names=["UMAP"],
         obs_set_paths=["obs/leiden", "obs/sample"],
@@ -54,9 +56,11 @@ def create_config():
     treemap = vc.add_view("treemap", dataset=dataset)
     description = vc.add_view("description", dataset=dataset)
 
-    vc.link_views([scatterplot, obs_sets, obs_set_sizes, violin, heatmap, treemap], ["obsType"], ["cell"])
-    vc.link_views([scatterplot, feature_list, violin, heatmap], ["featureType"], ["gene"])
-    vc.link_views([scatterplot, violin, heatmap], ["featureValueType"], ["expression"])
+    vc.link_views_by_dict([scatterplot, obs_sets, obs_set_sizes, violin, heatmap, treemap], {
+        "obsType": "cell",
+    }, meta=False)
+    vc.link_views_by_dict([scatterplot, feature_list, violin, heatmap], {"featureType": "gene"}, meta=False)
+    vc.link_views_by_dict([scatterplot, violin, heatmap], {"featureValueType": "expression"}, meta=False)
 
     vc.layout(vconcat(
         hconcat(

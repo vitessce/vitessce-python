@@ -66,7 +66,7 @@ def create_config():
     obs_type.set_value("cell")
     feature_type.set_value("target")
     obs_color_encoding.set_value("cellSetSelection")
-    vc.link_views([scatterplot], ["embeddingType"], ["UMAP"])
+    vc.link_views_by_dict([scatterplot], {"embeddingType": "UMAP"}, meta=False)
 
     # The spot layer shares obsType, featureType, and color encoding with the other views.
     vc.link_views_by_dict([spatial, layer_controller], {
@@ -76,10 +76,12 @@ def create_config():
             "obsColorEncoding": obs_color_encoding,
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsSpots"))
-    for view in [spatial, layer_controller]:
-        view.use_coordination(obs_type, feature_type)
-    for view in [feature_list, obs_sets, scatterplot]:
-        view.use_coordination(obs_type, feature_type, obs_color_encoding)
+    vc.link_views_by_dict([spatial, layer_controller], {"obsType": obs_type, "featureType": feature_type}, meta=False)
+    vc.link_views_by_dict([feature_list, obs_sets, scatterplot], {
+        "obsType": obs_type,
+        "featureType": feature_type,
+        "obsColorEncoding": obs_color_encoding,
+    }, meta=False)
 
     vc.layout(hconcat(
         spatial,

@@ -23,7 +23,7 @@ BASE_URL = "{{ base_url }}"
 
 def create_config():
     vc = VitessceConfig(
-        schema_version="1.0.15",
+        schema_version="1.0.18",
         name="10x Chromium PBMCs from a Healthy Donor",
         description=(
             "10x Genomics Chromium single-cell gene expression (3' v3.1) of ~10k PBMCs from a healthy donor. "
@@ -33,6 +33,8 @@ def create_config():
     dataset = vc.add_dataset(name="Chromium PBMC", uid="chromium-pbmc").add_object(AnnDataWrapper(
         adata_url=f"{BASE_URL}/chromium_pbmc_healthy_donor.h5ad.zarr",
         obs_feature_matrix_path="X",
+        # Only load the highly variable and marker genes into the heatmap initially.
+        initial_feature_filter_path="var/is_heatmap_gene",
         obs_embedding_paths=["obsm/X_umap"],
         obs_embedding_names=["UMAP"],
         obs_set_paths=["obs/leiden"],
@@ -46,16 +48,22 @@ def create_config():
 
     scatterplot = vc.add_view("scatterplot", dataset=dataset, mapping="UMAP")
     obs_sets = vc.add_view("obsSets", dataset=dataset)
-    feature_list = vc.add_view("featureList", dataset=dataset)
+    feature_list = vc.add_view("featureList", dataset=dataset).set_props(enableMultiSelect=True)
     violin = vc.add_view("obsSetFeatureValueDistribution", dataset=dataset)
     heatmap = vc.add_view("heatmap", dataset=dataset).set_props(transpose=True)
     dot_plot = vc.add_view("dotPlot", dataset=dataset)
     histogram = vc.add_view("featureValueHistogram", dataset=dataset)
     description = vc.add_view("description", dataset=dataset)
 
-    vc.link_views([scatterplot, obs_sets, violin, heatmap, dot_plot, histogram], ["obsType"], ["cell"])
-    vc.link_views([scatterplot, feature_list, violin, heatmap, dot_plot, histogram], ["featureType"], ["gene"])
-    vc.link_views([scatterplot, violin, heatmap, dot_plot, histogram], ["featureValueType"], ["expression"])
+    vc.link_views_by_dict([scatterplot, obs_sets, violin, heatmap, dot_plot, histogram], {
+        "obsType": "cell",
+    }, meta=False)
+    vc.link_views_by_dict([scatterplot, feature_list, violin, heatmap, dot_plot, histogram], {
+        "featureType": "gene",
+    }, meta=False)
+    vc.link_views_by_dict([scatterplot, violin, heatmap, dot_plot, histogram], {
+        "featureValueType": "expression",
+    }, meta=False)
 
     vc.layout(vconcat(
         hconcat(

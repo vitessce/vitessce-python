@@ -9,15 +9,15 @@
 #   "scipy",
 # ]
 # ///
-"""Add a highly variable gene (HVG) expression matrix to the Visium SpatialData table.
+"""Add log-normalized expression and highly variable gene (HVG) annotations to the Visium SpatialData table.
 
 The sandbox table stores raw counts (CSR) for the spots of both sections.
 This script writes a copy of the store in which the table has:
-- X: raw counts, as CSC, so that Vitessce can load a single gene's values efficiently.
+- X: log-normalized expression of all genes, as CSC, so that Vitessce can load a single gene's values efficiently.
+- layers/counts: the raw counts.
 - var/highly_variable: the top N_TOP_GENES genes (Seurat v3 flavor, computed on the counts).
-- obsm/X_hvg: dense, log-normalized expression of the highly variable genes, with columns
-  in the same order as the highly variable genes appear in var. Vitessce reads this
-  matrix with `featureFilterPath` pointing to var/highly_variable.
+  Vitessce uses this column as the `initialFeatureFilterPath`, so that the heatmap
+  initially loads only the highly variable genes.
 """
 import argparse
 
@@ -35,16 +35,14 @@ def process(input_path, output_path):
 
     sc.pp.highly_variable_genes(table, n_top_genes=N_TOP_GENES, flavor="seurat_v3")
 
-    norm = table.copy()
-    sc.pp.normalize_total(norm, target_sum=1e4)
-    sc.pp.log1p(norm)
-    hvg_mask = table.var["highly_variable"].to_numpy()
-    X_hvg = norm[:, hvg_mask].X
-    table.obsm["X_hvg"] = np.asarray(X_hvg.todense() if sparse.issparse(X_hvg) else X_hvg, dtype=np.float32)
-
+    table.X = sparse.csr_matrix(table.X, dtype=np.float32)
+    table.layers["counts"] = table.X.tocsc()
+    sc.pp.normalize_total(table, target_sum=1e4)
+    sc.pp.log1p(table)
     table.X = sparse.csc_matrix(table.X, dtype=np.float32)
     table.var = table.var[["highly_variable"]].copy()
     table.uns.pop("hvg", None)
+    table.uns.pop("log1p", None)
 
     sdata.write(output_path, overwrite=True)
     print(sdata)

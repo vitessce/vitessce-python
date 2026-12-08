@@ -1,5 +1,5 @@
 {
-  "version": "1.0.15",
+  "version": "1.0.18",
   "name": "Human lymph node, 10X Genomics",
   "description": "Visium Spatial Gene Expression data from 10x Genomics",
   "datasets": [
@@ -177,7 +177,8 @@
       "h": 6,
       "props": {
         "title": "Spatial (cell sets)"
-      }
+      },
+      "coordinationScopesBy": {}
     },
     {
       "component": "spatialBeta",
@@ -202,7 +203,8 @@
       "h": 6,
       "props": {
         "title": "Spatial (CR2)"
-      }
+      },
+      "coordinationScopesBy": {}
     },
     {
       "component": "heatmap",
@@ -217,7 +219,8 @@
       "h": 6,
       "props": {
         "transpose": true
-      }
+      },
+      "coordinationScopesBy": {}
     },
     {
       "component": "layerControllerBeta",
@@ -238,7 +241,8 @@
       "x": 0,
       "y": 6,
       "w": 2,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "obsSets",
@@ -250,7 +254,8 @@
       "x": 2,
       "y": 6,
       "w": 2,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "featureList",
@@ -263,7 +268,8 @@
       "x": 4,
       "y": 6,
       "w": 2,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     }
   ],
   "initStrategy": "auto"

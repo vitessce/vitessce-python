@@ -306,7 +306,8 @@
       "x": 0,
       "y": 0,
       "w": 6,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "layerControllerBeta",
@@ -326,7 +327,8 @@
       "x": 6,
       "y": 0,
       "w": 3,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "featureList",
@@ -340,7 +342,8 @@
       "x": 9,
       "y": 0,
       "w": 3,
-      "h": 3
+      "h": 3,
+      "coordinationScopesBy": {}
     },
     {
       "component": "obsSets",
@@ -354,7 +357,8 @@
       "x": 9,
       "y": 3,
       "w": 3,
-      "h": 3
+      "h": 3,
+      "coordinationScopesBy": {}
     },
     {
       "component": "scatterplot",
@@ -369,7 +373,8 @@
       "x": 6,
       "y": 6,
       "w": 6,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "heatmap",
@@ -383,7 +388,8 @@
       "x": 0,
       "y": 6,
       "w": 6,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     }
   ],
   "initStrategy": "auto"

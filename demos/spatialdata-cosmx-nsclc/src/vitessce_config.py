@@ -64,14 +64,13 @@ def create_config():
     spatial = vc.add_view("spatialBeta", dataset=dataset)
 
     layer_controller = vc.add_view("layerControllerBeta", dataset=dataset).set_props(layerPerFeatureForPoints=True)
-    feature_list = vc.add_view("featureList", dataset=dataset)
+    feature_list = vc.add_view("featureList", dataset=dataset).set_props(enableMultiSelect=True, requireShiftForMultiSelect=False)
     obs_sets = vc.add_view("obsSets", dataset=dataset)
 
     # The cell segmentations, feature list, and cell sets share one color encoding.
     [obs_color_encoding] = vc.add_coordination("obsColorEncoding")
     obs_color_encoding.set_value("cellSetSelection")
-    for view in [feature_list, obs_sets]:
-        view.use_coordination(obs_color_encoding)
+    vc.link_views_by_dict([feature_list, obs_sets], {"obsColorEncoding": obs_color_encoding}, meta=False)
 
     vc.link_views_by_dict([spatial, layer_controller], {
         "imageLayer": CL([{
@@ -94,9 +93,12 @@ def create_config():
         "pointLayer": CL([{
             "obsType": "point",
             "spatialLayerVisible": False,
+            # TODO: by default, make the unselected points lower opacity,
+            # make the overall point layer higher opacity (1.0),
+            # and ensure the point color encoding is Random color per feature
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsPoints"))
-    vc.link_views([spatial, layer_controller, feature_list, obs_sets], ["obsType"], ["cell"])
+    vc.link_views_by_dict([spatial, layer_controller, feature_list, obs_sets], {"obsType": "cell"}, meta=False)
 
     vc.layout(hconcat(
         spatial,

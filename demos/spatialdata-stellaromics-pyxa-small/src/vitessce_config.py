@@ -63,11 +63,11 @@ def create_config():
 
     spatial = vc.add_view("spatialBeta", dataset=dataset)
     layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
-    feature_list = vc.add_view("featureList", dataset=dataset)
+    feature_list = vc.add_view("featureList", dataset=dataset).set_props(enableMultiSelect=True, requireShiftForMultiSelect=False)
     obs_sets = vc.add_view("obsSets", dataset=dataset)
     scatterplot = vc.add_view("scatterplot", dataset=dataset)
 
-    vc.link_views([scatterplot], ["embeddingType"], ["UMAP"])
+    vc.link_views_by_dict([scatterplot], {"embeddingType": "UMAP"}, meta=False)
     vc.link_views_by_dict([spatial, layer_controller], {
         "imageLayer": CL([{
             "photometricInterpretation": "BlackIsZero",
@@ -95,8 +95,10 @@ def create_config():
             "obsType": "point",
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsPoints"))
-    vc.link_views([spatial, layer_controller, feature_list, obs_sets, scatterplot], ["obsType"], ["cell"])
-    vc.link_views([feature_list, obs_sets, scatterplot], ["obsColorEncoding"], ["cellSetSelection"])
+    vc.link_views_by_dict([spatial, layer_controller, feature_list, obs_sets, scatterplot], {
+        "obsType": "cell",
+    }, meta=False)
+    vc.link_views_by_dict([feature_list, obs_sets, scatterplot], {"obsColorEncoding": "cellSetSelection"}, meta=False)
 
     vc.layout(hconcat(
         spatial,

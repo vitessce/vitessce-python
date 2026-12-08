@@ -64,10 +64,17 @@ def create_config():
     feature_type.set_value("peak")
     feature_value_type.set_value("intensity")
     obs_color_encoding.set_value("cellSetSelection")
-    for view in [spatial, layer_controller]:
-        view.use_coordination(obs_type, feature_type, feature_value_type)
-    for view in [feature_list, obs_sets]:
-        view.use_coordination(obs_type, feature_type, feature_value_type, obs_color_encoding)
+    vc.link_views_by_dict([spatial, layer_controller], {
+        "obsType": obs_type,
+        "featureType": feature_type,
+        "featureValueType": feature_value_type,
+    }, meta=False)
+    vc.link_views_by_dict([feature_list, obs_sets], {
+        "obsType": obs_type,
+        "featureType": feature_type,
+        "featureValueType": feature_value_type,
+        "obsColorEncoding": obs_color_encoding,
+    }, meta=False)
 
     vc.link_views_by_dict([spatial, layer_controller], {
         "imageLayer": CL([{}]),

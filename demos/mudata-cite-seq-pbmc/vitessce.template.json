@@ -1,5 +1,5 @@
 {
-  "version": "1.0.15",
+  "version": "1.0.18",
   "name": "10x Flex v2 PBMC CITE-seq (TotalSeq-C)",
   "description": "Paired gene expression and surface protein (184 TotalSeq-C antibodies) of ~12k human PBMCs from four samples, profiled with 10x GEM-X Flex v2. Stored as MuData-Zarr; each modality (mod/rna, mod/prot) is loaded as AnnData-Zarr. Leiden clusters and UMAP computed from RNA; protein values are CLR-normalized.",
   "datasets": [
@@ -126,7 +126,8 @@
       "h": 5,
       "props": {
         "title": "UMAP (RNA), colored by gene"
-      }
+      },
+      "coordinationScopesBy": {}
     },
     {
       "component": "scatterplot",
@@ -148,7 +149,8 @@
       "h": 5,
       "props": {
         "title": "UMAP (RNA), colored by protein"
-      }
+      },
+      "coordinationScopesBy": {}
     },
     {
       "component": "obsSets",
@@ -159,7 +161,8 @@
       "x": 8,
       "y": 0,
       "w": 4,
-      "h": 5
+      "h": 5,
+      "coordinationScopesBy": {}
     },
     {
       "component": "featureList",
@@ -175,7 +178,8 @@
       "h": 4,
       "props": {
         "title": "Genes"
-      }
+      },
+      "coordinationScopesBy": {}
     },
     {
       "component": "featureList",
@@ -191,7 +195,8 @@
       "h": 4,
       "props": {
         "title": "Proteins"
-      }
+      },
+      "coordinationScopesBy": {}
     },
     {
       "component": "heatmap",
@@ -209,7 +214,8 @@
       "h": 4,
       "props": {
         "transpose": true
-      }
+      },
+      "coordinationScopesBy": {}
     },
     {
       "component": "obsSetSizes",
@@ -220,7 +226,8 @@
       "x": 0,
       "y": 9,
       "w": 6,
-      "h": 3
+      "h": 3,
+      "coordinationScopesBy": {}
     },
     {
       "component": "description",

@@ -23,7 +23,7 @@ BASE_URL = "{{ base_url }}"
 
 def create_config():
     vc = VitessceConfig(
-        schema_version="1.0.15",
+        schema_version="1.0.18",
         name="Meta-analysis, Azimuth 2022",
         description="Meta-analysis of 10 datasets of healthy and diseased human lung",
     )
@@ -68,9 +68,9 @@ def create_config():
     feature_list = vc.add_view("featureList", dataset=dataset)
     description = vc.add_view("description", dataset=dataset)
 
-    vc.link_views([obs_sets, obs_set_sizes, scatterplot], ["obsType"], ["cell"])
-    vc.link_views([scatterplot, feature_list], ["featureType"], ["gene"])
-    vc.link_views([scatterplot], ["featureValueType"], ["expression"])
+    vc.link_views_by_dict([obs_sets, obs_set_sizes, scatterplot], {"obsType": "cell"}, meta=False)
+    vc.link_views_by_dict([scatterplot, feature_list], {"featureType": "gene"}, meta=False)
+    vc.link_views_by_dict([scatterplot], {"featureValueType": "expression"}, meta=False)
 
     vc.layout(hconcat(
         scatterplot,

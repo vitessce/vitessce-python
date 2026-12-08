@@ -24,7 +24,6 @@ from shapely.geometry import Point
 from spatialdata import SpatialData
 from spatialdata.models import ShapesModel, TableModel
 from spatialdata.transformations import Identity
-from vitessce.data_utils import optimize_adata
 
 # The Allen Brain Cell (ABC) Atlas does not distribute cell segmentations for the
 # Zhuang MERFISH datasets, only per-cell centroids. We represent each cell as a circle.
@@ -97,16 +96,7 @@ def process(expression_path, metadata_path, output_path):
     ] + ANNOTATION_COLS
     obs = obs[keep_cols]
     adata.obs = obs
-    adata.obsm["spatial"] = np.column_stack([x_layout, y_layout])
-
-    adata = optimize_adata(
-        adata,
-        obs_cols=keep_cols,
-        obsm_keys=["spatial"],
-        var_cols=["gene_identifier"],
-        layer_keys=[],
-        optimize_X=True,
-    )
+    adata.obsm["spatial"] = np.column_stack([x_layout, y_layout]).astype(np.float32)
     adata.uns.update(uns)
 
     # Shapes: one circle per cell.

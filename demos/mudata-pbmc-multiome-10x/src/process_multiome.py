@@ -42,7 +42,7 @@ import pandas as pd
 import scanpy as sc
 import scipy.sparse as sp
 from sklearn.decomposition import TruncatedSVD
-from vitessce.data_utils import adata_to_multivec_zarr, optimize_adata
+from vitessce.data_utils import adata_to_multivec_zarr, to_dense
 
 # Marker gene sets used to name the RNA Leiden clusters.
 MARKERS = {
@@ -195,20 +195,20 @@ def main(args):
     # Also store the ATAC clusters alongside the RNA cell metadata, so that all cell sets can be loaded from one table.
     rna.obs["leiden_atac"] = atac.obs["leiden"].values
     obs_cols = ["cell_type", "leiden", "leiden_atac", "total_counts", "n_genes_by_counts", "pct_counts_mt", "atac_fragments", "atac_tss_fraction", "atac_frip"]
-    rna_out = optimize_adata(
-        rna, obs_cols=obs_cols, var_cols=["highly_variable"],
-        obsm_keys=["X_umap", "X_pca"], varm_keys=[], layer_keys=[],
-        to_dense_X=True,
+    rna_out = ad.AnnData(
+        X=np.asarray(to_dense(rna.X), dtype=np.float32),
+        obs=rna.obs[obs_cols].copy(), var=rna.var[["highly_variable"]].copy(),
+        obsm={"X_umap": rna.obsm["X_umap"], "X_pca": rna.obsm["X_pca"]},
     )
     atac.obs["cell_type"] = rna.obs["cell_type"].values
     atac.obs["leiden_rna"] = rna.obs["leiden"].values
     act.obs = atac.obs[["cell_type", "leiden", "leiden_rna"]].copy()
     act.obsm["X_umap"] = atac.obsm["X_umap"]
     act.obsm["X_lsi"] = atac.obsm["X_lsi"]
-    atac_out = optimize_adata(
-        act, obs_cols=["cell_type", "leiden", "leiden_rna"], var_cols=[],
-        obsm_keys=["X_umap", "X_lsi"], varm_keys=[], layer_keys=[],
-        to_dense_X=True,
+    atac_out = ad.AnnData(
+        X=np.asarray(to_dense(act.X), dtype=np.float32),
+        obs=act.obs[["cell_type", "leiden", "leiden_rna"]].copy(), var=act.var[[]].copy(),
+        obsm={"X_umap": act.obsm["X_umap"], "X_lsi": act.obsm["X_lsi"]},
     )
     atac_out.uns["X_description"] = "Gene activity: log1p(CP10k) of ATAC peak counts in promoters or within 2 kb of each gene."
 

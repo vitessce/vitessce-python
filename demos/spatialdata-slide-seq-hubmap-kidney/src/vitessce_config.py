@@ -65,9 +65,10 @@ def create_config():
             "obsColorEncoding": obs_color_encoding,
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsSpots"))
-    for view in [feature_list, obs_sets, scatterplot]:
-        view.use_coordination(obs_color_encoding)
-    vc.link_views([spatial, layer_controller, feature_list, obs_sets, scatterplot], ["obsType"], ["bead"])
+    vc.link_views_by_dict([feature_list, obs_sets, scatterplot], {"obsColorEncoding": obs_color_encoding}, meta=False)
+    vc.link_views_by_dict([spatial, layer_controller, feature_list, obs_sets, scatterplot], {
+        "obsType": "bead",
+    }, meta=False)
 
     vc.layout(hconcat(
         spatial,

@@ -58,13 +58,15 @@ def create_config():
     obs_sets = vc.add_view("obsSets", dataset=dataset)
     umap = vc.add_view("scatterplot", dataset=dataset)
 
-    vc.link_views([umap], ["embeddingType"], ["UMAP"])
+    vc.link_views_by_dict([umap], {"embeddingType": "UMAP"}, meta=False)
     # The segmentations, gene list, cell sets, and UMAP share the gene selection and color encoding.
     feature_selection, obs_color_encoding = vc.add_coordination("featureSelection", "obsColorEncoding")
     feature_selection.set_value(None)
     obs_color_encoding.set_value("cellSetSelection")
-    for view in [feature_list, obs_sets, umap]:
-        view.use_coordination(feature_selection, obs_color_encoding)
+    vc.link_views_by_dict([feature_list, obs_sets, umap], {
+        "featureSelection": feature_selection,
+        "obsColorEncoding": obs_color_encoding,
+    }, meta=False)
 
     vc.link_views_by_dict([spatial, layer_controller], {
         "imageLayer": CL([{
@@ -90,7 +92,7 @@ def create_config():
             }]),
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsSegmentations"))
-    vc.link_views([spatial, layer_controller, feature_list, obs_sets, umap], ["obsType"], ["cell"])
+    vc.link_views_by_dict([spatial, layer_controller, feature_list, obs_sets, umap], {"obsType": "cell"}, meta=False)
 
     vc.layout(hconcat(
         spatial,

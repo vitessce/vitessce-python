@@ -24,7 +24,7 @@ ADATA_URL = f"{BASE_URL}/combat_2022_cell.h5ad.zarr"
 
 def create_config():
     vc = VitessceConfig(
-        schema_version="1.0.15",
+        schema_version="1.0.18",
         name="COMBAT Consortium, 2022 Cell",
         description="COVID-19 Multi-omic Blood Atlas",
     )
@@ -32,7 +32,7 @@ def create_config():
     # Gene expression, UMAP, and cell sets.
     dataset.add_object(AnnDataWrapper(
         adata_url=ADATA_URL,
-        obs_feature_matrix_path="obsm/X_gene_expression_uint8",
+        obs_feature_matrix_path="obsm/X_gene_expression",
         feature_filter_path="var/is_gene_expression",
         obs_embedding_paths=["obsm/X_umap"],
         obs_embedding_names=["UMAP"],
@@ -47,7 +47,7 @@ def create_config():
     # Antibody capture (surface protein).
     dataset.add_object(AnnDataWrapper(
         adata_url=ADATA_URL,
-        obs_feature_matrix_path="obsm/X_antibody_capture_uint8",
+        obs_feature_matrix_path="obsm/X_antibody_capture",
         feature_filter_path="var/is_antibody_capture",
         coordination_values={
             "obsType": "cell",
@@ -65,25 +65,35 @@ def create_config():
     antibody_list = vc.add_view("featureList", dataset=dataset)
 
     # Both scatterplots share the same embedding, camera, and obsType.
-    vc.link_views(
-        [gene_scatterplot, antibody_scatterplot],
-        ["embeddingType", "embeddingZoom", "embeddingTargetX", "embeddingTargetY", "embeddingObsSetLabelsVisible"],
-        ["UMAP", None, None, None, True],
-    )
-    vc.link_views([obs_sets, obs_set_sizes, gene_scatterplot, antibody_scatterplot, gene_list, antibody_list], ["obsType"], ["cell"])
+    vc.link_views_by_dict([gene_scatterplot, antibody_scatterplot], {
+        "embeddingType": "UMAP",
+        "embeddingZoom": None,
+        "embeddingTargetX": None,
+        "embeddingTargetY": None,
+        "embeddingObsSetLabelsVisible": True,
+    }, meta=False)
+    vc.link_views_by_dict([obs_sets, obs_set_sizes, gene_scatterplot, antibody_scatterplot, gene_list, antibody_list], {
+        "obsType": "cell",
+    }, meta=False)
     # One feature type (with its own selection and color encoding) per scatterplot/feature list pair.
-    vc.link_views(
-        [gene_scatterplot, gene_list],
-        ["featureType", "obsColorEncoding", "featureSelection"],
-        ["gene", "cellSetSelection", None],
-    )
-    vc.link_views(
-        [antibody_scatterplot, antibody_list],
-        ["featureType", "obsColorEncoding", "featureSelection"],
-        ["antibody", "cellSetSelection", None],
-    )
-    vc.link_views([gene_scatterplot], ["featureValueType", "featureValueColormapRange"], ["expression", [0, 0.05]])
-    vc.link_views([antibody_scatterplot], ["featureValueType", "featureValueColormapRange"], ["capture", [0, 0.05]])
+    vc.link_views_by_dict([gene_scatterplot, gene_list], {
+        "featureType": "gene",
+        "obsColorEncoding": "cellSetSelection",
+        "featureSelection": None,
+    }, meta=False)
+    vc.link_views_by_dict([antibody_scatterplot, antibody_list], {
+        "featureType": "antibody",
+        "obsColorEncoding": "cellSetSelection",
+        "featureSelection": None,
+    }, meta=False)
+    vc.link_views_by_dict([gene_scatterplot], {
+        "featureValueType": "expression",
+        "featureValueColormapRange": [0, 0.05],
+    }, meta=False)
+    vc.link_views_by_dict([antibody_scatterplot], {
+        "featureValueType": "capture",
+        "featureValueColormapRange": [0, 0.05],
+    }, meta=False)
 
     vc.layout(hconcat(
         vconcat(

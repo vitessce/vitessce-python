@@ -1,5 +1,5 @@
 {
-  "version": "1.0.15",
+  "version": "1.0.18",
   "name": "Parse Biosciences Evercode WT PBMCs",
   "description": "Parse Biosciences Evercode Whole Transcriptome (WT v1, split-pool combinatorial barcoding) of ~10k PBMCs from four healthy donors. Processed with Scanpy (QC, normalization, HVG, PCA, UMAP, Leiden clustering, marker genes).",
   "datasets": [
@@ -32,7 +32,8 @@
               }
             ],
             "obsFeatureMatrix": {
-              "path": "X"
+              "path": "X",
+              "initialFeatureFilterPath": "var/is_heatmap_gene"
             }
           },
           "coordinationValues": {
@@ -74,7 +75,8 @@
       "x": 0,
       "y": 0,
       "w": 5,
-      "h": 7
+      "h": 7,
+      "coordinationScopesBy": {}
     },
     {
       "component": "obsSets",
@@ -85,7 +87,8 @@
       "x": 5,
       "y": 0,
       "w": 3,
-      "h": 4
+      "h": 4,
+      "coordinationScopesBy": {}
     },
     {
       "component": "obsSetSizes",
@@ -96,7 +99,8 @@
       "x": 8,
       "y": 0,
       "w": 4,
-      "h": 4
+      "h": 4,
+      "coordinationScopesBy": {}
     },
     {
       "component": "featureList",
@@ -107,7 +111,8 @@
       "x": 5,
       "y": 4,
       "w": 3,
-      "h": 3
+      "h": 3,
+      "coordinationScopesBy": {}
     },
     {
       "component": "obsSetFeatureValueDistribution",
@@ -120,7 +125,8 @@
       "x": 8,
       "y": 4,
       "w": 4,
-      "h": 3
+      "h": 3,
+      "coordinationScopesBy": {}
     },
     {
       "component": "heatmap",
@@ -136,7 +142,8 @@
       "h": 5,
       "props": {
         "transpose": true
-      }
+      },
+      "coordinationScopesBy": {}
     },
     {
       "component": "treemap",
@@ -147,7 +154,8 @@
       "x": 6,
       "y": 7,
       "w": 3,
-      "h": 5
+      "h": 5,
+      "coordinationScopesBy": {}
     },
     {
       "component": "description",

@@ -122,7 +122,8 @@
       "x": 0,
       "y": 0,
       "w": 6,
-      "h": 4
+      "h": 4,
+      "coordinationScopesBy": {}
     },
     {
       "component": "scatterplot",
@@ -139,7 +140,8 @@
       "x": 6,
       "y": 0,
       "w": 6,
-      "h": 4
+      "h": 4,
+      "coordinationScopesBy": {}
     },
     {
       "component": "obsSets",
@@ -152,7 +154,8 @@
       "x": 0,
       "y": 4,
       "w": 4,
-      "h": 4
+      "h": 4,
+      "coordinationScopesBy": {}
     },
     {
       "component": "featureList",
@@ -168,7 +171,8 @@
       "x": 4,
       "y": 4,
       "w": 4,
-      "h": 4
+      "h": 4,
+      "coordinationScopesBy": {}
     },
     {
       "component": "featureList",
@@ -184,7 +188,8 @@
       "x": 8,
       "y": 4,
       "w": 4,
-      "h": 4
+      "h": 4,
+      "coordinationScopesBy": {}
     },
     {
       "component": "genomicProfiles",
@@ -210,7 +215,8 @@
       "x": 8,
       "y": 8,
       "w": 4,
-      "h": 4
+      "h": 4,
+      "coordinationScopesBy": {}
     }
   ],
   "initStrategy": "auto"

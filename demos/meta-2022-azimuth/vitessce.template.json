@@ -1,5 +1,5 @@
 {
-  "version": "1.0.15",
+  "version": "1.0.18",
   "name": "Meta-analysis, Azimuth 2022",
   "description": "Meta-analysis of 10 datasets of healthy and diseased human lung",
   "datasets": [
@@ -105,7 +105,8 @@
       "x": 10,
       "y": 6,
       "w": 2,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "obsSetSizes",
@@ -116,7 +117,8 @@
       "x": 8,
       "y": 1,
       "w": 4,
-      "h": 5
+      "h": 5,
+      "coordinationScopesBy": {}
     },
     {
       "component": "scatterplot",
@@ -130,7 +132,8 @@
       "x": 0,
       "y": 0,
       "w": 8,
-      "h": 12
+      "h": 12,
+      "coordinationScopesBy": {}
     },
     {
       "component": "featureList",
@@ -141,7 +144,8 @@
       "x": 8,
       "y": 6,
       "w": 2,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "description",

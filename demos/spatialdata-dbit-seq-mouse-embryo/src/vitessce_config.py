@@ -68,13 +68,19 @@ def create_config():
     scatterplot = vc.add_view("scatterplot", dataset=dataset)
 
     # The two spatial views share zoom and target.
-    vc.link_views([rna_spatial, protein_spatial], ["spatialZoom", "spatialTargetX", "spatialTargetY"], [None, None, None])
-    vc.link_views(
+    vc.link_views_by_dict([rna_spatial, protein_spatial], {
+        "spatialZoom": None,
+        "spatialTargetX": None,
+        "spatialTargetY": None,
+    }, meta=False)
+    vc.link_views_by_dict(
         [rna_spatial, rna_layers, rna_features, protein_spatial, protein_layers, protein_features, obs_sets, scatterplot],
-        ["obsType"],
-        ["pixel"],
+        {
+            "obsType": "pixel",
+        },
+        meta=False,
     )
-    vc.link_views([scatterplot], ["embeddingType"], ["UMAP"])
+    vc.link_views_by_dict([scatterplot], {"embeddingType": "UMAP"}, meta=False)
 
     # One color encoding for the pixel segmentations in both spatial views, both feature lists,
     # the cell sets, and the UMAP: selecting a set or a feature updates all of them.
@@ -85,7 +91,7 @@ def create_config():
     obs_color_encoding.set_value("geneSelection")
     image_opacity.set_value(1.0)
     segmentation_opacity.set_value(1.0)
-    obs_sets.use_coordination(obs_color_encoding)
+    vc.link_views_by_dict([obs_sets], {"obsColorEncoding": obs_color_encoding}, meta=False)
 
     # Each spatial view shows the tissue image and the pixels colored by one modality.
     for modality, spatial, layers, features, feature_type, feature in [
@@ -98,10 +104,20 @@ def create_config():
         f_type.set_value(feature_type)
         f_value_type.set_value("expression")
         f_selection.set_value([feature])
-        features.use_coordination(f_type, f_value_type, f_selection, obs_color_encoding)
+        vc.link_views_by_dict([features], {
+            "featureType": f_type,
+            "featureValueType": f_value_type,
+            "featureSelection": f_selection,
+            "obsColorEncoding": obs_color_encoding,
+        }, meta=False)
         if modality == "rna":
             # The UMAP is computed from RNA, so color it by the RNA feature selection.
-            scatterplot.use_coordination(f_type, f_value_type, f_selection, obs_color_encoding)
+            vc.link_views_by_dict([scatterplot], {
+                "featureType": f_type,
+                "featureValueType": f_value_type,
+                "featureSelection": f_selection,
+                "obsColorEncoding": obs_color_encoding,
+            }, meta=False)
         vc.link_views_by_dict([spatial, layers], {
             "imageLayer": CL([{
                 "photometricInterpretation": "RGB",

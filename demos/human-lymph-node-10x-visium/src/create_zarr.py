@@ -20,8 +20,8 @@ import numpy as np
 import scipy.cluster
 from vitessce.data_utils import (
     to_diamond,
+    to_dense,
     rgb_img_to_ome_zarr,
-    optimize_adata,
 )
 
 
@@ -75,7 +75,6 @@ def create_zarr(output_adata, output_img):
 
     # Create a new *ordered* gene expression dataframe.
     adata = adata[:, var_index_ordering].copy()
-    adata.obsm["X_hvg"] = adata[:, adata.var['highly_variable']].X.copy()
 
     # Unclear what the exact scale factor is required to align
     # the spots to the image. Through trial and error / manual binary search
@@ -96,16 +95,11 @@ def create_zarr(output_adata, output_img):
     img_arr *= 255.0
 
     rgb_img_to_ome_zarr(img_arr, output_img, axes="cyx", chunks=(1, 256, 256), img_name="H & E Image")
-    adata = optimize_adata(
-        adata,
-        obs_cols=["clusters"],
-        var_cols=["highly_variable"],
-        obsm_keys=["X_hvg", "spatial", "segmentations", "X_umap", "X_pca"],
-        optimize_X=True,
-        # Vitessce plays nicely with dense matrices saved with chunking
-        # and this one is small enough that dense is not a huge overhead.
-        to_dense_X=True,
-    )
+    # Vitessce plays nicely with dense matrices saved with chunking
+    # and this one is small enough that dense is not a huge overhead.
+    adata.X = np.asarray(to_dense(adata.X), dtype=np.float32)
+    # The H&E image is stored separately, as OME-Zarr.
+    del adata.uns['spatial']
     adata.write_zarr(output_adata, chunks=[adata.shape[0], 10])
 
 

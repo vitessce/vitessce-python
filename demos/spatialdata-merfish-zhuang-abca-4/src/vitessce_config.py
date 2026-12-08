@@ -66,8 +66,11 @@ def create_config():
     obs_color_encoding, feature_selection = vc.add_coordination("obsColorEncoding", "featureSelection")
     obs_color_encoding.set_value("cellSetSelection")
     feature_selection.set_value(None)
-    obs_sets.use_coordination(obs_color_encoding)
-    feature_list.use_coordination(obs_color_encoding, feature_selection)
+    vc.link_views_by_dict([obs_sets], {"obsColorEncoding": obs_color_encoding}, meta=False)
+    vc.link_views_by_dict([feature_list], {
+        "obsColorEncoding": obs_color_encoding,
+        "featureSelection": feature_selection,
+    }, meta=False)
     vc.link_views_by_dict([spatial, layer_controller], {
         "spotLayer": CL([{
             "obsType": "cell",
@@ -75,7 +78,7 @@ def create_config():
             "featureSelection": feature_selection,
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsSpots"))
-    vc.link_views([spatial, layer_controller, obs_sets, feature_list], ["obsType"], ["cell"])
+    vc.link_views_by_dict([spatial, layer_controller, obs_sets, feature_list], {"obsType": "cell"}, meta=False)
 
     vc.layout(hconcat(
         spatial,

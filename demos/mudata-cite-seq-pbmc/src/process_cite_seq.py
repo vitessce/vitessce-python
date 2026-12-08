@@ -36,11 +36,10 @@ import mudata as md
 import numpy as np
 import pandas as pd
 import scanpy as sc
+import scipy.sparse as sp
 from vitessce.data_utils import (
     to_dense,
-    to_uint8,
     sort_var_axis,
-    optimize_adata,
 )
 
 N_MARKERS_PER_CLUSTER = 5
@@ -87,12 +86,18 @@ def process_rna(rna):
     top_markers = markers.groupby("group", observed=True).head(N_MARKERS_PER_CLUSTER)["names"].unique()
     rna.var["is_marker"] = rna.var_names.isin(top_markers)
 
-    # Store an expression matrix with only the highly variable and marker genes.
-    rna = rna[:, rna.var["highly_variable"] | rna.var["is_marker"]].copy()
-    rna.X = np.asarray(to_dense(rna.X), dtype=np.float32)
-    leaf_list = sort_var_axis(rna.X, rna.var.index.values)
-    rna = rna[:, leaf_list].copy()
-    rna.layers["X_uint8"] = to_uint8(rna.X, norm_along="var")
+    # Mark the genes to show in the heatmap initially: the highly variable and marker genes.
+    rna.var["is_heatmap_gene"] = rna.var["highly_variable"] | rna.var["is_marker"]
+
+    # Reorder the genes axis: the heatmap genes first, ordered by hierarchical clustering,
+    # followed by the remaining genes.
+    heatmap_mask = rna.var["is_heatmap_gene"].to_numpy()
+    heatmap_leaf_list = sort_var_axis(rna[:, heatmap_mask].X, rna.var.index.values[heatmap_mask])
+    other_genes = rna.var.index.values[~heatmap_mask].tolist()
+    rna = rna[:, list(heatmap_leaf_list) + other_genes].copy()
+
+    # Vitessce can load a single gene's values efficiently from a CSC matrix.
+    rna.X = sp.csc_matrix(rna.X, dtype=np.float32)
     return rna
 
 
@@ -102,7 +107,6 @@ def process_prot(prot):
     sc.tl.pca(prot, mask_var="highly_variable", n_comps=30)
     sc.pp.neighbors(prot)
     sc.tl.umap(prot)
-    prot.layers["X_uint8"] = to_uint8(prot.X.copy(), norm_along="var")
     return prot
 
 
@@ -139,28 +143,11 @@ def process(input_path, output_path):
     rna.obsm["X_umap_prot"] = prot.obsm["X_umap"]
 
     obs_cols = ["leiden", "sample"]
-    rna = optimize_adata(
-        rna,
-        obs_cols=obs_cols + ["n_genes_by_counts", "total_counts", "pct_counts_mt"],
-        obsm_keys=["X_umap", "X_umap_prot", "X_pca"],
-        var_cols=["gene_ids", "highly_variable", "is_marker"],
-        varm_keys=[],
-        layer_keys=["X_uint8"],
-    )
-    prot = optimize_adata(
-        prot,
-        obs_cols=obs_cols,
-        obsm_keys=["X_umap", "X_umap_rna"],
-        var_cols=["target", "isotype_control"],
-        varm_keys=[],
-        layer_keys=["X_uint8"],
-        to_dense_X=True,
-    )
-    prot.X = np.asarray(prot.X, dtype=np.float32)
 
     mdata = md.MuData({"rna": rna, "prot": prot})
     mdata.obs = rna.obs[obs_cols].copy()
-    # Chunk X by feature so that Vitessce can load one gene/protein column at a time.
+    # Chunk X by feature so that Vitessce can load one protein column at a time
+    # (the RNA X is a sparse CSC matrix, from which Vitessce can load one gene column at a time).
     mdata.write_zarr(output_path, chunks=(mdata.n_obs, 10))
 
 

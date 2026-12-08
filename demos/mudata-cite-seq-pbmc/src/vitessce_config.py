@@ -24,7 +24,7 @@ MUDATA_URL = f"{BASE_URL}/flex_pbmc_cite_seq.h5mu.zarr"
 
 def create_config():
     vc = VitessceConfig(
-        schema_version="1.0.15",
+        schema_version="1.0.18",
         name="10x Flex v2 PBMC CITE-seq (TotalSeq-C)",
         description=(
             "Paired gene expression and surface protein (184 TotalSeq-C antibodies) of ~12k human PBMCs "
@@ -61,21 +61,27 @@ def create_config():
     description = vc.add_view("description", dataset=dataset)
 
     # Both scatterplots show the same embedding, so also sync their zoom/pan.
-    vc.link_views([gene_scatterplot, protein_scatterplot], ["embeddingType"], ["UMAP"])
-    vc.link_views([gene_scatterplot, protein_scatterplot], ["embeddingZoom", "embeddingTargetX", "embeddingTargetY"])
-    vc.link_views([gene_scatterplot, protein_scatterplot, obs_sets, heatmap, obs_set_sizes], ["obsType"], ["cell"])
-    vc.link_views(
-        [gene_scatterplot, gene_list],
-        ["featureType", "featureSelection", "obsColorEncoding"],
-        ["gene", None, "cellSetSelection"],
-    )
-    vc.link_views([gene_scatterplot], ["featureValueType"], ["expression"])
-    vc.link_views(
-        [protein_scatterplot, protein_list, heatmap],
-        ["featureType", "featureSelection", "obsColorEncoding"],
-        ["protein", None, "cellSetSelection"],
-    )
-    vc.link_views([protein_scatterplot, heatmap], ["featureValueType"], ["abundance"])
+    vc.link_views_by_dict([gene_scatterplot, protein_scatterplot], {"embeddingType": "UMAP"}, meta=False)
+    vc.link_views_by_dict([gene_scatterplot, protein_scatterplot], {
+        "embeddingZoom": None,
+        "embeddingTargetX": None,
+        "embeddingTargetY": None,
+    }, meta=False)
+    vc.link_views_by_dict([gene_scatterplot, protein_scatterplot, obs_sets, heatmap, obs_set_sizes], {
+        "obsType": "cell",
+    }, meta=False)
+    vc.link_views_by_dict([gene_scatterplot, gene_list], {
+        "featureType": "gene",
+        "featureSelection": None,
+        "obsColorEncoding": "cellSetSelection",
+    }, meta=False)
+    vc.link_views_by_dict([gene_scatterplot], {"featureValueType": "expression"}, meta=False)
+    vc.link_views_by_dict([protein_scatterplot, protein_list, heatmap], {
+        "featureType": "protein",
+        "featureSelection": None,
+        "obsColorEncoding": "cellSetSelection",
+    }, meta=False)
+    vc.link_views_by_dict([protein_scatterplot, heatmap], {"featureValueType": "abundance"}, meta=False)
 
     vc.layout(vconcat(
         hconcat(

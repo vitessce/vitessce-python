@@ -6,6 +6,7 @@
 #   "scanpy==1.12.6",
 #   "igraph==1.0.0",
 #   "leidenalg==0.12.0",
+#   "scipy",
 # ]
 #
 # [tool.uv.sources]
@@ -16,19 +17,14 @@
 Basic Scanpy processing of a 10x Chromium filtered_feature_bc_matrix.h5 file,
 following https://github.com/broadinstitute/celldega/blob/main/notebooks/Chromium_pre-process.ipynb
 (QC, normalization, HVG selection, PCA, UMAP, Leiden clustering)
-plus marker gene detection. The result is written as an AnnData-Zarr store
-optimized for Vitessce.
+plus marker gene detection. The result is written as an AnnData-Zarr store.
 """
 import argparse
 
 import numpy as np
 import scanpy as sc
-from vitessce.data_utils import (
-    to_dense,
-    to_uint8,
-    sort_var_axis,
-    optimize_adata,
-)
+import scipy.sparse as sp
+from vitessce.data_utils import sort_var_axis
 
 N_MARKERS_PER_CLUSTER = 5
 
@@ -63,26 +59,20 @@ def process(input_path, output_path):
     top_markers = markers.groupby("group", observed=True).head(N_MARKERS_PER_CLUSTER)["names"].unique()
     adata.var["is_marker"] = adata.var_names.isin(top_markers)
 
-    # Store an expression matrix with only the highly variable and marker genes.
-    adata = adata[:, adata.var["highly_variable"] | adata.var["is_marker"]].copy()
-    adata.X = np.asarray(to_dense(adata.X), dtype=np.float32)
+    # Mark the genes to show in the heatmap initially: the highly variable and marker genes.
+    adata.var["is_heatmap_gene"] = adata.var["highly_variable"] | adata.var["is_marker"]
 
-    # Reorder the genes axis after hierarchical clustering.
-    leaf_list = sort_var_axis(adata.X, adata.var.index.values)
-    adata = adata[:, leaf_list].copy()
+    # Reorder the genes axis: the heatmap genes first, ordered by hierarchical clustering,
+    # followed by the remaining genes.
+    heatmap_mask = adata.var["is_heatmap_gene"].to_numpy()
+    heatmap_leaf_list = sort_var_axis(adata[:, heatmap_mask].X, adata.var.index.values[heatmap_mask])
+    other_genes = adata.var.index.values[~heatmap_mask].tolist()
+    adata = adata[:, list(heatmap_leaf_list) + other_genes].copy()
 
-    # Store expression matrix as uint8 (scaled per gene) for the heatmap.
-    adata.layers["X_uint8"] = to_uint8(adata.X, norm_along="var")
+    # Vitessce can load a single gene's values efficiently from a CSC matrix.
+    adata.X = sp.csc_matrix(adata.X, dtype=np.float32)
 
-    adata = optimize_adata(
-        adata,
-        obs_cols=["leiden", "n_genes_by_counts", "total_counts", "pct_counts_mt"],
-        obsm_keys=["X_umap", "X_pca"],
-        var_cols=["gene_ids", "highly_variable", "is_marker"],
-        layer_keys=["X_uint8"],
-    )
-    # Chunk X by gene so that Vitessce can load one gene column at a time.
-    adata.write_zarr(output_path, chunks=(adata.n_obs, 10))
+    adata.write_zarr(output_path)
 
 
 if __name__ == "__main__":

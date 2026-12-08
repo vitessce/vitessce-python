@@ -75,10 +75,10 @@ def create_config():
     spatial = vc.add_view("spatialBeta", dataset=dataset)
     layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
     obs_sets = vc.add_view("obsSets", dataset=dataset)
-    feature_list = vc.add_view("featureList", dataset=dataset)
+    feature_list = vc.add_view("featureList", dataset=dataset).set_props(enableMultiSelect=True, requireShiftForMultiSelect=False)
     scatterplot = vc.add_view("scatterplot", dataset=dataset)
 
-    vc.link_views([scatterplot], ["embeddingType"], ["UMAP"])
+    vc.link_views_by_dict([scatterplot], {"embeddingType": "UMAP"}, meta=False)
     vc.link_views_by_dict([spatial, layer_controller], {
         "imageLayer": CL([{
             "fileUid": "cells",
@@ -121,7 +121,9 @@ def create_config():
             "obsColorEncoding": "geneSelection",
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsPoints"))
-    vc.link_views([spatial, layer_controller, obs_sets, feature_list, scatterplot], ["obsType"], ["cell"])
+    vc.link_views_by_dict([spatial, layer_controller, obs_sets, feature_list, scatterplot], {
+        "obsType": "cell",
+    }, meta=False)
 
     vc.layout(hconcat(
         spatial,

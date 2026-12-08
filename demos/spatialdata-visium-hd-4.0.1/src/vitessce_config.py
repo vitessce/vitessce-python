@@ -62,7 +62,7 @@ def create_config():
             }]),
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsSegmentations"))
-    vc.link_views([spatial, layer_controller, feature_list], ["obsType"], ["cell"])
+    vc.link_views_by_dict([spatial, layer_controller, feature_list], {"obsType": "cell"}, meta=False)
 
     vc.layout(hconcat(
         spatial,

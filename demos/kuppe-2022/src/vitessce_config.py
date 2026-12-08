@@ -37,7 +37,7 @@ SPOT_RADIUS = 7.75
 
 def create_config():
     vc = VitessceConfig(
-        schema_version="1.0.15",
+        schema_version="1.0.18",
         name="Kuppe et al., 2022 Nature",
         description="Spatial multi-omic map of human myocardial infarction. Visium slide from patient P9, region GT/IZ_P9",
     )
@@ -68,7 +68,7 @@ def create_config():
     dataset.add_object(AnnDataWrapper(
         adata_url=f"{BASE_URL}/kuppe_2022_nature.visium.h5ad.zarr",
         obs_spots_path="obsm/xy_scaled",
-        obs_feature_matrix_path="layers/X_uint8",
+        obs_feature_matrix_path="X",
         feature_labels_path="var/feature_name",
         obs_set_paths=["obs/cell_type", "obs/development_stage", "obs/disease", "obs/sex"],
         obs_set_names=["Spot Type", "Development Stage", "Disease", "Sex"],
@@ -87,18 +87,24 @@ def create_config():
     description = vc.add_view("description", dataset=dataset, uid="H")
     layer_controller = vc.add_view("layerControllerBeta", dataset=dataset, uid="I")
 
-    vc.link_views([rna_scatterplot], ["embeddingType"], ["snRNA UMAP"])
-    vc.link_views([atac_scatterplot], ["embeddingType"], ["snATAC UMAP"])
+    vc.link_views_by_dict([rna_scatterplot], {"embeddingType": "snRNA UMAP"}, meta=False)
+    vc.link_views_by_dict([atac_scatterplot], {"embeddingType": "snATAC UMAP"}, meta=False)
 
     # Cells (snRNA-seq and snATAC-seq).
-    vc.link_views(
-        [cell_sets, rna_scatterplot, atac_scatterplot],
-        ["obsType", "obsSetSelection", "obsSetColor"],
-        ["cell", None, None],
-    )
-    vc.link_views([rna_scatterplot, atac_scatterplot], ["embeddingObsSetLabelsVisible"], [True])
-    vc.link_views([rna_scatterplot], ["featureValueType", "featureValueColormapRange"], ["transcript count", [0, 0.1]])
-    vc.link_views([atac_scatterplot], ["featureValueType", "featureValueColormapRange"], ["mapped peak count", [0, 0.1]])
+    vc.link_views_by_dict([cell_sets, rna_scatterplot, atac_scatterplot], {
+        "obsType": "cell",
+        "obsSetSelection": None,
+        "obsSetColor": None,
+    }, meta=False)
+    vc.link_views_by_dict([rna_scatterplot, atac_scatterplot], {"embeddingObsSetLabelsVisible": True}, meta=False)
+    vc.link_views_by_dict([rna_scatterplot], {
+        "featureValueType": "transcript count",
+        "featureValueColormapRange": [0, 0.1],
+    }, meta=False)
+    vc.link_views_by_dict([atac_scatterplot], {
+        "featureValueType": "mapped peak count",
+        "featureValueColormapRange": [0, 0.1],
+    }, meta=False)
 
     # Shared gene selection and color encoding.
     obs_color_encoding, feature_type, feature_selection = vc.add_coordination(
@@ -107,19 +113,25 @@ def create_config():
     obs_color_encoding.set_value("cellSetSelection")
     feature_type.set_value("gene")
     feature_selection.set_value(None)
-    for view in [cell_sets, spot_sets, rna_scatterplot, atac_scatterplot, feature_list]:
-        view.use_coordination(obs_color_encoding)
-    for view in [rna_scatterplot, atac_scatterplot, feature_list]:
-        view.use_coordination(feature_type, feature_selection)
+    vc.link_views_by_dict([cell_sets, spot_sets, rna_scatterplot, atac_scatterplot, feature_list], {
+        "obsColorEncoding": obs_color_encoding,
+    }, meta=False)
+    vc.link_views_by_dict([rna_scatterplot, atac_scatterplot, feature_list], {
+        "featureType": feature_type,
+        "featureSelection": feature_selection,
+    }, meta=False)
 
     # Visium spots: spot sets, the spatial spot layer, and the layer controller.
     spot_obs_type, spot_set_selection, spot_set_color = vc.add_coordination("obsType", "obsSetSelection", "obsSetColor")
     spot_obs_type.set_value("spot")
     spot_set_selection.set_value(None)
     spot_set_color.set_value(None)
-    spot_sets.use_coordination(spot_obs_type, spot_set_selection, spot_set_color)
-    for view in [spatial, layer_controller]:
-        view.use_coordination(spot_obs_type)
+    vc.link_views_by_dict([spot_sets], {
+        "obsType": spot_obs_type,
+        "obsSetSelection": spot_set_selection,
+        "obsSetColor": spot_set_color,
+    }, meta=False)
+    vc.link_views_by_dict([spatial, layer_controller], {"obsType": spot_obs_type}, meta=False)
     vc.link_views_by_dict([spatial, layer_controller], {
         "imageLayer": CL([{
             "photometricInterpretation": "RGB",

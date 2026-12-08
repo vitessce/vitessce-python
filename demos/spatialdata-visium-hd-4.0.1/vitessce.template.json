@@ -113,7 +113,8 @@
       "x": 0,
       "y": 0,
       "w": 6,
-      "h": 12
+      "h": 12,
+      "coordinationScopesBy": {}
     },
     {
       "component": "featureList",
@@ -124,7 +125,8 @@
       "x": 6,
       "y": 0,
       "w": 6,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "layerControllerBeta",
@@ -143,7 +145,8 @@
       "x": 6,
       "y": 6,
       "w": 6,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     }
   ],
   "initStrategy": "auto"

@@ -1,5 +1,5 @@
 {
-  "version": "1.0.15",
+  "version": "1.0.18",
   "name": "Marshall et al., 2022 iScience",
   "description": "Spatial transcriptomics (Slide-seqV2) in the healthy human kidney (Puck_200903_13)",
   "datasets": [
@@ -121,7 +121,8 @@
       "x": 4,
       "y": 0,
       "w": 4,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "obsSetSizes",
@@ -132,7 +133,8 @@
       "x": 8,
       "y": 0,
       "w": 4,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "scatterplot",
@@ -148,7 +150,8 @@
       "x": 0,
       "y": 0,
       "w": 4,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "spatialBeta",
@@ -165,7 +168,8 @@
       "x": 0,
       "y": 6,
       "w": 4,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "layerControllerBeta",
@@ -182,7 +186,8 @@
       "x": 4,
       "y": 6,
       "w": 4,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "featureList",
@@ -195,7 +200,8 @@
       "x": 8,
       "y": 6,
       "w": 2,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "description",

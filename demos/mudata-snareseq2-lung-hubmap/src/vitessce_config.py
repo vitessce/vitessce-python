@@ -68,24 +68,28 @@ def create_config():
     genomicprofiles = vc.add_view("genomicProfiles", dataset=dataset).set_props(assembly="hg38")
     obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset)
 
-    vc.link_views(
+    vc.link_views_by_dict(
         [wnn_scatterplot, rna_scatterplot, atac_scatterplot, obs_sets, gene_list, gene_score_list, obs_set_sizes],
-        ["obsType"],
-        ["cell"],
+        {
+            "obsType": "cell",
+        },
+        meta=False,
     )
-    vc.link_views([wnn_scatterplot], ["embeddingType"], ["Joint (WNN) UMAP"])
-    vc.link_views([rna_scatterplot], ["embeddingType"], ["RNA UMAP"])
-    vc.link_views([atac_scatterplot], ["embeddingType"], ["ATAC UMAP"])
-    vc.link_views(
-        [rna_scatterplot, gene_list],
-        ["featureType", "featureValueType", "featureSelection", "obsColorEncoding"],
-        ["gene", "expression", None, "cellSetSelection"],
-    )
-    vc.link_views(
-        [atac_scatterplot, gene_score_list],
-        ["featureType", "featureValueType", "featureSelection", "obsColorEncoding"],
-        ["gene score", "accessibility", None, "cellSetSelection"],
-    )
+    vc.link_views_by_dict([wnn_scatterplot], {"embeddingType": "Joint (WNN) UMAP"}, meta=False)
+    vc.link_views_by_dict([rna_scatterplot], {"embeddingType": "RNA UMAP"}, meta=False)
+    vc.link_views_by_dict([atac_scatterplot], {"embeddingType": "ATAC UMAP"}, meta=False)
+    vc.link_views_by_dict([rna_scatterplot, gene_list], {
+        "featureType": "gene",
+        "featureValueType": "expression",
+        "featureSelection": None,
+        "obsColorEncoding": "cellSetSelection",
+    }, meta=False)
+    vc.link_views_by_dict([atac_scatterplot, gene_score_list], {
+        "featureType": "gene score",
+        "featureValueType": "accessibility",
+        "featureSelection": None,
+        "obsColorEncoding": "cellSetSelection",
+    }, meta=False)
 
     vc.layout(hconcat(
         vconcat(

@@ -16,8 +16,8 @@ rule all:
         "vitessce.template.json"
 
 # The spots are Shapes (circles) annotated by the table.
-# Compute the highly variable genes and store their log-normalized expression in obsm/X_hvg,
-# which the heatmap view loads instead of the full spot-by-gene matrix.
+# Log-normalize the expression matrix and compute the highly variable genes,
+# which the heatmap view loads initially instead of the full spot-by-gene matrix.
 rule compute_hvg:
     input:
         (RAW_DIR / "visium.spatialdata.zarr")

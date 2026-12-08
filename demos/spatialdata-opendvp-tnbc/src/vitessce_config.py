@@ -91,7 +91,7 @@ def create_config():
     region_sets = vc.add_view("obsSets", dataset=dataset).set_props(title="LMD regions")
     protein_heatmap = vc.add_view("heatmap", dataset=dataset).set_props(title="LMD regions (log2 protein intensity)")
 
-    vc.link_views([umap], ["embeddingType"], ["UMAP"])
+    vc.link_views_by_dict([umap], {"embeddingType": "UMAP"}, meta=False)
 
     # Cells: the segmentation channel, marker list, cell sets, UMAP, and heatmap share the
     # feature type (markers, not genes), the feature selection, and the color encoding.
@@ -102,8 +102,12 @@ def create_config():
     cell_feature_type.set_value("marker")
     cell_feature_selection.set_value(None)
     cell_color.set_value("cellSetSelection")
-    for view in [cell_features, cell_sets, umap, cell_heatmap]:
-        view.use_coordination(cell_obs_type, cell_feature_type, cell_feature_selection, cell_color)
+    vc.link_views_by_dict([cell_features, cell_sets, umap, cell_heatmap], {
+        "obsType": cell_obs_type,
+        "featureType": cell_feature_type,
+        "featureSelection": cell_feature_selection,
+        "obsColorEncoding": cell_color,
+    }, meta=False)
 
     # LMD regions: likewise, for the proteomics of the microdissected regions.
     # The LMD regions are initially colored by their recurrent cellular neighborhood
@@ -120,11 +124,14 @@ def create_config():
     region_color.set_value("cellSetSelection")
     region_set_selection.set_value([[RCN_SET_NAME, name] for name, _ in RCN_COLORS])
     region_set_color.set_value([{"path": [RCN_SET_NAME, name], "color": color} for name, color in RCN_COLORS])
-    for view in [protein_features, region_sets, protein_heatmap]:
-        view.use_coordination(
-            region_obs_type, protein_feature_type, protein_feature_selection, region_color,
-            region_set_selection, region_set_color,
-        )
+    vc.link_views_by_dict([protein_features, region_sets, protein_heatmap], {
+        "obsType": region_obs_type,
+        "featureType": protein_feature_type,
+        "featureSelection": protein_feature_selection,
+        "obsColorEncoding": region_color,
+        "obsSetSelection": region_set_selection,
+        "obsSetColor": region_set_color,
+    }, meta=False)
 
     vc.link_views_by_dict([spatial, layer_controller], {
         "imageLayer": CL([{

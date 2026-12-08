@@ -51,7 +51,7 @@ from sklearn.decomposition import TruncatedSVD
 from spatialdata import SpatialData
 from spatialdata.models import Image2DModel, ShapesModel, TableModel
 from spatialdata.transformations import Identity
-from vitessce.data_utils import adata_to_multivec_zarr, optimize_adata
+from vitessce.data_utils import adata_to_multivec_zarr, to_dense
 
 TILE_SIZE = 500
 GENOMIC_RESOLUTION = 5000
@@ -181,7 +181,12 @@ def cluster(adata, use_rep, key, resolution=0.8):
 
 
 def make_table(adata, obs_cols, obsm_keys):
-    adata = optimize_adata(adata, obs_cols=obs_cols, var_cols=[], obsm_keys=obsm_keys, varm_keys=[], layer_keys=[], to_dense_X=True)
+    adata = ad.AnnData(
+        X=np.asarray(to_dense(adata.X), dtype=np.float32),
+        obs=adata.obs[obs_cols].copy(),
+        var=adata.var[[]].copy(),
+        obsm={key: np.asarray(adata.obsm[key], dtype=np.float32) for key in obsm_keys},
+    )
     adata.obs["region"] = pd.Categorical([REGION] * adata.n_obs)
     adata.obs["barcode"] = adata.obs_names.values
     return TableModel.parse(adata, region=REGION, region_key="region", instance_key="barcode")

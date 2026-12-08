@@ -1,5 +1,5 @@
 {
-  "version": "1.0.15",
+  "version": "1.0.18",
   "name": "Kuppe et al., 2022 Nature",
   "description": "Spatial multi-omic map of human myocardial infarction. Visium slide from patient P9, region GT/IZ_P9",
   "datasets": [
@@ -122,7 +122,7 @@
               }
             ],
             "obsFeatureMatrix": {
-              "path": "layers/X_uint8"
+              "path": "X"
             },
             "featureLabels": {
               "path": "var/feature_name"
@@ -264,7 +264,8 @@
       "y": 6,
       "w": 3,
       "h": 3,
-      "uid": "A-cell"
+      "uid": "A-cell",
+      "coordinationScopesBy": {}
     },
     {
       "component": "obsSets",
@@ -279,7 +280,8 @@
       "y": 9,
       "w": 3,
       "h": 3,
-      "uid": "A-spot"
+      "uid": "A-spot",
+      "coordinationScopesBy": {}
     },
     {
       "component": "spatialBeta",
@@ -299,7 +301,8 @@
       "y": 0,
       "w": 4,
       "h": 6,
-      "uid": "B"
+      "uid": "B",
+      "coordinationScopesBy": {}
     },
     {
       "component": "scatterplot",
@@ -320,7 +323,8 @@
       "y": 0,
       "w": 4,
       "h": 6,
-      "uid": "C"
+      "uid": "C",
+      "coordinationScopesBy": {}
     },
     {
       "component": "scatterplot",
@@ -341,7 +345,8 @@
       "y": 0,
       "w": 4,
       "h": 6,
-      "uid": "D"
+      "uid": "D",
+      "coordinationScopesBy": {}
     },
     {
       "component": "featureList",
@@ -355,7 +360,8 @@
       "y": 6,
       "w": 3,
       "h": 6,
-      "uid": "E"
+      "uid": "E",
+      "coordinationScopesBy": {}
     },
     {
       "component": "description",
@@ -386,7 +392,8 @@
       "y": 6,
       "w": 3,
       "h": 6,
-      "uid": "I"
+      "uid": "I",
+      "coordinationScopesBy": {}
     }
   ],
   "initStrategy": "auto"

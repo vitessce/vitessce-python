@@ -1,5 +1,5 @@
 {
-  "version": "1.0.15",
+  "version": "1.0.18",
   "name": "Habib et al., 2017 Nature Methods",
   "description": "Archived frozen adult human post-mortem brain tissue profiled by snRNA-seq (DroNc-seq)",
   "datasets": [
@@ -28,7 +28,8 @@
               }
             ],
             "obsFeatureMatrix": {
-              "path": "layers/X_uint8"
+              "path": "X",
+              "initialFeatureFilterPath": "var/highly_variable"
             }
           },
           "coordinationValues": {
@@ -73,7 +74,8 @@
       "x": 4,
       "y": 0,
       "w": 4,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "obsSetSizes",
@@ -84,7 +86,8 @@
       "x": 8,
       "y": 0,
       "w": 4,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "scatterplot",
@@ -99,7 +102,8 @@
       "x": 0,
       "y": 0,
       "w": 4,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "heatmap",
@@ -116,7 +120,8 @@
       "h": 6,
       "props": {
         "transpose": true
-      }
+      },
+      "coordinationScopesBy": {}
     },
     {
       "component": "featureList",
@@ -127,7 +132,8 @@
       "x": 8,
       "y": 6,
       "w": 2,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "description",

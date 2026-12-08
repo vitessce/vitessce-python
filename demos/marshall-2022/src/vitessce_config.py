@@ -32,7 +32,7 @@ SPOT_RADIUS = 10
 
 def create_config():
     vc = VitessceConfig(
-        schema_version="1.0.15",
+        schema_version="1.0.18",
         name="Marshall et al., 2022 iScience",
         description="Spatial transcriptomics (Slide-seqV2) in the healthy human kidney (Puck_200903_13)",
     )
@@ -60,7 +60,9 @@ def create_config():
     feature_list = vc.add_view("featureList", dataset=dataset)
     description = vc.add_view("description", dataset=dataset)
 
-    vc.link_views([obs_sets, obs_set_sizes, scatterplot, spatial, layer_controller, feature_list], ["obsType"], ["bead"])
+    vc.link_views_by_dict([obs_sets, obs_set_sizes, scatterplot, spatial, layer_controller, feature_list], {
+        "obsType": "bead",
+    }, meta=False)
     # The bead spot layer shares its feature and color scopes with the UMAP, feature list, and bead sets.
     feature_type, feature_value_type, colormap_range, obs_color_encoding = vc.add_coordination(
         "featureType", "featureValueType", "featureValueColormapRange", "obsColorEncoding",
@@ -69,9 +71,17 @@ def create_config():
     feature_value_type.set_value("expression")
     colormap_range.set_value([0.0, 0.1])
     obs_color_encoding.set_value("cellSetSelection")
-    scatterplot.use_coordination(feature_type, feature_value_type, colormap_range, obs_color_encoding)
-    feature_list.use_coordination(feature_type, obs_color_encoding)
-    obs_sets.use_coordination(obs_color_encoding)
+    vc.link_views_by_dict([scatterplot], {
+        "featureType": feature_type,
+        "featureValueType": feature_value_type,
+        "featureValueColormapRange": colormap_range,
+        "obsColorEncoding": obs_color_encoding,
+    }, meta=False)
+    vc.link_views_by_dict([feature_list], {
+        "featureType": feature_type,
+        "obsColorEncoding": obs_color_encoding,
+    }, meta=False)
+    vc.link_views_by_dict([obs_sets], {"obsColorEncoding": obs_color_encoding}, meta=False)
     vc.link_views_by_dict([spatial, layer_controller], {
         "spotLayer": CL([{
             "obsType": "bead",

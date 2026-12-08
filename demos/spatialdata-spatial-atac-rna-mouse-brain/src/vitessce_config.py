@@ -76,33 +76,43 @@ def create_config():
     atac_scatterplot = vc.add_view("scatterplot", dataset=dataset)
     genomicprofiles = vc.add_view("genomicProfiles", dataset=dataset).set_props(assembly="mm10")
 
-    vc.link_views(
+    vc.link_views_by_dict(
         [spatial, layer_controller, obs_sets, gene_list, gene_activity_list, rna_scatterplot, atac_scatterplot],
-        ["obsType"],
-        ["spot"],
+        {
+            "obsType": "spot",
+        },
+        meta=False,
     )
-    vc.link_views([rna_scatterplot], ["embeddingType"], ["RNA UMAP"])
-    vc.link_views([atac_scatterplot], ["embeddingType"], ["ATAC UMAP"])
+    vc.link_views_by_dict([rna_scatterplot], {"embeddingType": "RNA UMAP"}, meta=False)
+    vc.link_views_by_dict([atac_scatterplot], {"embeddingType": "ATAC UMAP"}, meta=False)
 
     # One color encoding for the spot layer, cell sets, both feature lists, and both UMAPs:
     # selecting a set or a feature updates all of them.
     [obs_color_encoding] = vc.add_coordination("obsColorEncoding")
     obs_color_encoding.set_value("cellSetSelection")
-    obs_sets.use_coordination(obs_color_encoding)
+    vc.link_views_by_dict([obs_sets], {"obsColorEncoding": obs_color_encoding}, meta=False)
     # RNA: the spot layer, gene list, and RNA UMAP share feature scopes.
     rna_type, rna_value_type, rna_selection = vc.add_coordination("featureType", "featureValueType", "featureSelection")
     rna_type.set_value("gene")
     rna_value_type.set_value("expression")
     rna_selection.set_value(None)
-    for view in [gene_list, rna_scatterplot]:
-        view.use_coordination(rna_type, rna_value_type, rna_selection, obs_color_encoding)
+    vc.link_views_by_dict([gene_list, rna_scatterplot], {
+        "featureType": rna_type,
+        "featureValueType": rna_value_type,
+        "featureSelection": rna_selection,
+        "obsColorEncoding": obs_color_encoding,
+    }, meta=False)
     # ATAC gene activity: gene activity list and ATAC UMAP.
     atac_type, atac_value_type, atac_selection = vc.add_coordination("featureType", "featureValueType", "featureSelection")
     atac_type.set_value("gene activity")
     atac_value_type.set_value("accessibility")
     atac_selection.set_value(None)
-    for view in [gene_activity_list, atac_scatterplot]:
-        view.use_coordination(atac_type, atac_value_type, atac_selection, obs_color_encoding)
+    vc.link_views_by_dict([gene_activity_list, atac_scatterplot], {
+        "featureType": atac_type,
+        "featureValueType": atac_value_type,
+        "featureSelection": atac_selection,
+        "obsColorEncoding": obs_color_encoding,
+    }, meta=False)
 
     vc.link_views_by_dict([spatial, layer_controller], {
         "imageLayer": CL([{

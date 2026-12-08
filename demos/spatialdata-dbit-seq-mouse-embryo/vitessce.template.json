@@ -276,7 +276,8 @@
       "h": 6,
       "props": {
         "title": "Spatial (mRNA)"
-      }
+      },
+      "coordinationScopesBy": {}
     },
     {
       "component": "layerControllerBeta",
@@ -296,7 +297,8 @@
       "h": 3,
       "props": {
         "title": "Layers (mRNA)"
-      }
+      },
+      "coordinationScopesBy": {}
     },
     {
       "component": "featureList",
@@ -314,7 +316,8 @@
       "h": 3,
       "props": {
         "title": "mRNA features"
-      }
+      },
+      "coordinationScopesBy": {}
     },
     {
       "component": "spatialBeta",
@@ -337,7 +340,8 @@
       "h": 6,
       "props": {
         "title": "Spatial (Protein)"
-      }
+      },
+      "coordinationScopesBy": {}
     },
     {
       "component": "layerControllerBeta",
@@ -357,7 +361,8 @@
       "h": 3,
       "props": {
         "title": "Layers (Protein)"
-      }
+      },
+      "coordinationScopesBy": {}
     },
     {
       "component": "featureList",
@@ -375,7 +380,8 @@
       "h": 3,
       "props": {
         "title": "Protein features"
-      }
+      },
+      "coordinationScopesBy": {}
     },
     {
       "component": "obsSets",
@@ -387,7 +393,8 @@
       "x": 6,
       "y": 6,
       "w": 6,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "scatterplot",
@@ -403,7 +410,8 @@
       "x": 0,
       "y": 6,
       "w": 6,
-      "h": 6
+      "h": 6,
+      "coordinationScopesBy": {}
     }
   ],
   "initStrategy": "auto"

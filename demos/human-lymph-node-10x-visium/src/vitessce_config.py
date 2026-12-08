@@ -35,7 +35,7 @@ SPOT_RADIUS = 10
 
 def create_config():
     vc = VitessceConfig(
-        schema_version="1.0.15",
+        schema_version="1.0.18",
         name="Human lymph node, 10X Genomics",
         description="Visium Spatial Gene Expression data from 10x Genomics",
     )
@@ -66,22 +66,26 @@ def create_config():
     obs_sets = vc.add_view("obsSets", dataset=dataset)
     feature_list = vc.add_view("featureList", dataset=dataset)
 
-    vc.link_views([spatial_sets, spatial_genes, heatmap, layer_controller, obs_sets, feature_list], ["obsType"], ["spot"])
+    vc.link_views_by_dict([spatial_sets, spatial_genes, heatmap, layer_controller, obs_sets, feature_list], {
+        "obsType": "spot",
+    }, meta=False)
     # The two spatial views share zoom and target.
-    vc.link_views(
-        [spatial_sets, spatial_genes],
-        ["spatialZoom", "spatialTargetX", "spatialTargetY"],
-        [-2.598, 1008.88, 1004.69],
-    )
+    vc.link_views_by_dict([spatial_sets, spatial_genes], {
+        "spatialZoom": -2.598,
+        "spatialTargetX": 1008.88,
+        "spatialTargetY": 1004.69,
+    }, meta=False)
     # Left spatial view: colored by cell set. Right spatial view: colored by gene.
     [set_encoding] = vc.add_coordination("obsColorEncoding")
     set_encoding.set_value("cellSetSelection")
     gene_encoding, gene_selection = vc.add_coordination("obsColorEncoding", "featureSelection")
     gene_encoding.set_value("geneSelection")
     gene_selection.set_value(["CR2"])
-    for view in [heatmap, obs_sets]:
-        view.use_coordination(set_encoding)
-    feature_list.use_coordination(gene_encoding, gene_selection)
+    vc.link_views_by_dict([heatmap, obs_sets], {"obsColorEncoding": set_encoding}, meta=False)
+    vc.link_views_by_dict([feature_list], {
+        "obsColorEncoding": gene_encoding,
+        "featureSelection": gene_selection,
+    }, meta=False)
 
     # Both spatial views show the H&E image.
     vc.link_views_by_dict([spatial_sets, spatial_genes, layer_controller], {

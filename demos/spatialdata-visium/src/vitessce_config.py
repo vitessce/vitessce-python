@@ -38,9 +38,10 @@ def create_config():
         sdata_url=f"{BASE_URL}/visium.spatialdata.zarr",
         image_path="images/ST8059048_hires_image",
         table_path="tables/table",
-        # Log-normalized expression of the highly variable genes (computed by src/compute_hvg.py).
-        obs_feature_matrix_path="tables/table/obsm/X_hvg",
-        feature_filter_path="tables/table/var/highly_variable",
+        # Log-normalized expression of all genes (computed by src/compute_hvg.py).
+        obs_feature_matrix_path="tables/table/X",
+        # Only load the highly variable genes into the heatmap initially.
+        initial_feature_filter_path="tables/table/var/highly_variable",
         obs_spots_path="shapes/ST8059048",
         # The table annotates the spots of two sections (ST8059048 and ST8059050).
         region="ST8059048",
@@ -64,8 +65,8 @@ def create_config():
             "obsColorEncoding": "geneSelection",
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsSpots"))
-    vc.link_views([spatial, layer_controller, feature_list, heatmap], ["obsType"], ["spot"])
-    vc.link_views([spatial, layer_controller, feature_list, heatmap], ["featureType"], ["gene"])
+    vc.link_views_by_dict([spatial, layer_controller, feature_list, heatmap], {"obsType": "spot"}, meta=False)
+    vc.link_views_by_dict([spatial, layer_controller, feature_list, heatmap], {"featureType": "gene"}, meta=False)
 
     vc.layout(vconcat(
         hconcat(

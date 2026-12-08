@@ -63,23 +63,23 @@ def create_config():
     obs_set_sizes = vc.add_view("obsSetSizes", dataset=dataset)
 
     all_cell_views = [rna_scatterplot, atac_scatterplot, obs_sets, gene_list, gene_activity_list, obs_set_sizes]
-    vc.link_views(all_cell_views, ["obsType"], ["cell"])
+    vc.link_views_by_dict(all_cell_views, {"obsType": "cell"}, meta=False)
     # All views share the cell set selection and the color encoding,
     # so that selecting a cell set (or a feature) recolors both scatterplots.
-    vc.link_views(all_cell_views, ["obsColorEncoding", "obsSetSelection"], ["cellSetSelection", None])
+    vc.link_views_by_dict(all_cell_views + [genomicprofiles], {"obsColorEncoding": "cellSetSelection", "obsSetSelection": None}, meta=False)
 
-    vc.link_views(
-        [rna_scatterplot, gene_list],
-        ["featureType", "featureValueType", "featureSelection"],
-        ["gene", "expression", None],
-    )
-    vc.link_views(
-        [atac_scatterplot, gene_activity_list],
-        ["featureType", "featureValueType", "featureSelection"],
-        ["gene activity", "accessibility", None],
-    )
-    vc.link_views([rna_scatterplot], ["embeddingType"], ["RNA UMAP"])
-    vc.link_views([atac_scatterplot], ["embeddingType"], ["ATAC UMAP"])
+    vc.link_views_by_dict([rna_scatterplot, gene_list], {
+        "featureType": "gene",
+        "featureValueType": "expression",
+        "featureSelection": None,
+    }, meta=False)
+    vc.link_views_by_dict([atac_scatterplot, gene_activity_list], {
+        "featureType": "gene activity",
+        "featureValueType": "accessibility",
+        "featureSelection": None,
+    }, meta=False)
+    vc.link_views_by_dict([rna_scatterplot], {"embeddingType": "RNA UMAP"}, meta=False)
+    vc.link_views_by_dict([atac_scatterplot], {"embeddingType": "ATAC UMAP"}, meta=False)
 
     vc.layout(vconcat(
         hconcat(

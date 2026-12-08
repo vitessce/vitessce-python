@@ -108,7 +108,8 @@
       "x": 0,
       "y": 0,
       "w": 8,
-      "h": 12
+      "h": 12,
+      "coordinationScopesBy": {}
     },
     {
       "component": "layerControllerBeta",
@@ -125,7 +126,8 @@
       "x": 8,
       "y": 0,
       "w": 4,
-      "h": 3
+      "h": 3,
+      "coordinationScopesBy": {}
     },
     {
       "component": "obsSets",
@@ -137,7 +139,8 @@
       "x": 8,
       "y": 3,
       "w": 4,
-      "h": 5
+      "h": 5,
+      "coordinationScopesBy": {}
     },
     {
       "component": "featureList",
@@ -150,7 +153,8 @@
       "x": 8,
       "y": 8,
       "w": 4,
-      "h": 4
+      "h": 4,
+      "coordinationScopesBy": {}
     }
   ],
   "initStrategy": "auto"

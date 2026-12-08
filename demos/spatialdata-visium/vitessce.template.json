@@ -12,9 +12,9 @@
           "url": "{{ base_url }}/visium.spatialdata.zarr",
           "options": {
             "obsFeatureMatrix": {
-              "path": "tables/table/obsm/X_hvg",
+              "path": "tables/table/X",
               "region": "ST8059048",
-              "featureFilterPath": "tables/table/var/highly_variable"
+              "initialFeatureFilterPath": "tables/table/var/highly_variable"
             },
             "obsSpots": {
               "path": "shapes/ST8059048",
@@ -104,7 +104,8 @@
       "x": 0,
       "y": 0,
       "w": 8,
-      "h": 7
+      "h": 7,
+      "coordinationScopesBy": {}
     },
     {
       "component": "featureList",
@@ -116,7 +117,8 @@
       "x": 8,
       "y": 0,
       "w": 4,
-      "h": 3
+      "h": 3,
+      "coordinationScopesBy": {}
     },
     {
       "component": "layerControllerBeta",
@@ -136,7 +138,8 @@
       "x": 8,
       "y": 3,
       "w": 4,
-      "h": 3
+      "h": 3,
+      "coordinationScopesBy": {}
     },
     {
       "component": "heatmap",
@@ -151,7 +154,8 @@
       "h": 5,
       "props": {
         "transpose": true
-      }
+      },
+      "coordinationScopesBy": {}
     }
   ],
   "initStrategy": "auto"

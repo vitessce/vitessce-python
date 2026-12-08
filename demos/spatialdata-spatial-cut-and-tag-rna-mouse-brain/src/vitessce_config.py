@@ -73,14 +73,20 @@ def create_config():
     ct_scatterplot = vc.add_view("scatterplot", dataset=dataset)
 
     # The two spatial views share zoom and target.
-    vc.link_views([rna_spatial, ct_spatial], ["spatialZoom", "spatialTargetX", "spatialTargetY"], [None, None, None])
-    vc.link_views(
+    vc.link_views_by_dict([rna_spatial, ct_spatial], {
+        "spatialZoom": None,
+        "spatialTargetX": None,
+        "spatialTargetY": None,
+    }, meta=False)
+    vc.link_views_by_dict(
         [rna_spatial, rna_layers, rna_features, ct_spatial, ct_layers, ct_features, obs_sets, rna_scatterplot, ct_scatterplot],
-        ["obsType"],
-        ["pixel"],
+        {
+            "obsType": "pixel",
+        },
+        meta=False,
     )
-    vc.link_views([rna_scatterplot], ["embeddingType"], ["UMAP (RNA)"])
-    vc.link_views([ct_scatterplot], ["embeddingType"], ["UMAP (H3K27me3)"])
+    vc.link_views_by_dict([rna_scatterplot], {"embeddingType": "UMAP (RNA)"}, meta=False)
+    vc.link_views_by_dict([ct_scatterplot], {"embeddingType": "UMAP (H3K27me3)"}, meta=False)
 
     # One color encoding for the pixel segmentations in both spatial views, both feature lists,
     # the cell sets, and both UMAPs: selecting a set or a feature updates all of them.
@@ -91,7 +97,7 @@ def create_config():
     obs_color_encoding.set_value("geneSelection")
     image_opacity.set_value(1.0)
     segmentation_opacity.set_value(1.0)
-    obs_sets.use_coordination(obs_color_encoding)
+    vc.link_views_by_dict([obs_sets], {"obsColorEncoding": obs_color_encoding}, meta=False)
 
     # Each spatial view shows the tissue image and the pixels colored by one modality.
     # RNA: features, coloring of the UMAP, and coloring of the pixels in the RNA spatial view.
@@ -101,8 +107,12 @@ def create_config():
     rna_f_type.set_value("gene")
     rna_f_value_type.set_value("expression")
     rna_f_selection.set_value(["Mbp"])
-    for view in [rna_features, rna_scatterplot]:
-        view.use_coordination(rna_f_type, rna_f_value_type, rna_f_selection, obs_color_encoding)
+    vc.link_views_by_dict([rna_features, rna_scatterplot], {
+        "featureType": rna_f_type,
+        "featureValueType": rna_f_value_type,
+        "featureSelection": rna_f_selection,
+        "obsColorEncoding": obs_color_encoding,
+    }, meta=False)
 
     # H3K27me3 CUT&Tag: likewise, for the gene scores.
     ct_f_type, ct_f_value_type, ct_f_selection = vc.add_coordination(
@@ -111,8 +121,12 @@ def create_config():
     ct_f_type.set_value("geneScore")
     ct_f_value_type.set_value("score")
     ct_f_selection.set_value(["Hoxa9"])
-    for view in [ct_features, ct_scatterplot]:
-        view.use_coordination(ct_f_type, ct_f_value_type, ct_f_selection, obs_color_encoding)
+    vc.link_views_by_dict([ct_features, ct_scatterplot], {
+        "featureType": ct_f_type,
+        "featureValueType": ct_f_value_type,
+        "featureSelection": ct_f_selection,
+        "obsColorEncoding": obs_color_encoding,
+    }, meta=False)
 
     image_scope_prefix = get_initial_coordination_scope_prefix("A", "image")
     segmentations_scope_prefix = get_initial_coordination_scope_prefix("A", "obsSegmentations")

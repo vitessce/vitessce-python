@@ -23,13 +23,15 @@ BASE_URL = "{{ base_url }}"
 
 def create_config():
     vc = VitessceConfig(
-        schema_version="1.0.15",
+        schema_version="1.0.18",
         name="Habib et al., 2017 Nature Methods",
         description="Archived frozen adult human post-mortem brain tissue profiled by snRNA-seq (DroNc-seq)",
     )
     dataset = vc.add_dataset(name="Habib 2017", uid="habib-2017").add_object(AnnDataWrapper(
         adata_url=f"{BASE_URL}/habib_2017_nature_methods.h5ad.zarr",
-        obs_feature_matrix_path="layers/X_uint8",
+        obs_feature_matrix_path="X",
+        # Only load the highly variable genes into the heatmap initially.
+        initial_feature_filter_path="var/highly_variable",
         obs_embedding_paths=["obsm/X_umap"],
         obs_embedding_names=["UMAP"],
         obs_set_paths=["obs/CellType"],
@@ -48,9 +50,12 @@ def create_config():
     feature_list = vc.add_view("featureList", dataset=dataset)
     description = vc.add_view("description", dataset=dataset)
 
-    vc.link_views([obs_sets, obs_set_sizes, scatterplot, heatmap], ["obsType"], ["cell"])
-    vc.link_views([scatterplot, heatmap, feature_list], ["featureType"], ["gene"])
-    vc.link_views([scatterplot, heatmap], ["featureValueType", "featureValueColormapRange"], ["expression", [0.0, 0.35]])
+    vc.link_views_by_dict([obs_sets, obs_set_sizes, scatterplot, heatmap], {"obsType": "cell"}, meta=False)
+    vc.link_views_by_dict([scatterplot, heatmap, feature_list], {"featureType": "gene"}, meta=False)
+    vc.link_views_by_dict([scatterplot, heatmap], {
+        "featureValueType": "expression",
+        "featureValueColormapRange": [0.0, 0.35],
+    }, meta=False)
 
     vc.layout(hconcat(
         vconcat(

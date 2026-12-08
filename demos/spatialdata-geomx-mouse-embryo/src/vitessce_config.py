@@ -30,10 +30,10 @@ BASE_URL = "{{ base_url }}"
 # Image channels: (channel index, color, contrast window, visible).
 # Marker names (from the dataset README): DNA, autofluorescence, beta3-tubulin, p63.
 IMAGE_CHANNELS = [
-    (0, [0, 0, 255], [0, 3000], True),
-    (1, [255, 255, 255], [0, 500], False),
-    (2, [0, 255, 0], [0, 400], True),
-    (3, [255, 0, 0], [0, 1100], True),
+    (0, [0, 0, 255], [0, 3000], False),
+    (1, [255, 255, 255], [0, 500], True),
+    (2, [0, 255, 0], [0, 400], False),
+    (3, [255, 0, 0], [0, 1100], False),
 ]
 
 
@@ -75,8 +75,7 @@ def create_config():
     # The AOI polygons, feature list, AOI sets, and heatmap share one color encoding.
     [obs_color_encoding] = vc.add_coordination("obsColorEncoding")
     obs_color_encoding.set_value("cellSetSelection")
-    for view in [feature_list, obs_sets, heatmap]:
-        view.use_coordination(obs_color_encoding)
+    vc.link_views_by_dict([feature_list, obs_sets, heatmap], {"obsColorEncoding": obs_color_encoding}, meta=False)
 
     vc.link_views_by_dict([spatial, layer_controller], {
         "imageLayer": CL([{
@@ -101,7 +100,7 @@ def create_config():
             }]),
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsSegmentations"))
-    vc.link_views([spatial, layer_controller, feature_list, obs_sets, heatmap], ["obsType"], ["AOI"])
+    vc.link_views_by_dict([spatial, layer_controller, feature_list, obs_sets, heatmap], {"obsType": "AOI"}, meta=False)
 
     vc.layout(hconcat(
         vconcat(

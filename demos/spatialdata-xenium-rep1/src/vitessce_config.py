@@ -55,7 +55,7 @@ def create_config():
     dataset = vc.add_dataset(name="Xenium").add_object(cells).add_object(points)
 
     spatial = vc.add_view("spatialBeta", dataset=dataset)
-    feature_list = vc.add_view("featureList", dataset=dataset)
+    feature_list = vc.add_view("featureList", dataset=dataset).set_props(enableMultiSelect=True, requireShiftForMultiSelect=False)
     layer_controller = vc.add_view("layerControllerBeta", dataset=dataset)
     obs_sets = vc.add_view("obsSets", dataset=dataset)
 
@@ -71,7 +71,7 @@ def create_config():
             "obsType": "point",
         }]),
     }, scope_prefix=get_initial_coordination_scope_prefix("A", "obsPoints"))
-    vc.link_views([spatial, layer_controller, feature_list, obs_sets], ["obsType"], ["cell"])
+    vc.link_views_by_dict([spatial, layer_controller, feature_list, obs_sets], {"obsType": "cell"}, meta=False)
 
     vc.layout(hconcat(
         spatial,

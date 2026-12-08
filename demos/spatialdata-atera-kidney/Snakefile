@@ -83,7 +83,7 @@ rule download_bundle:
     resources:
         slurm_partition="medium",
         runtime=60*24, # max is 5 days
-        mem_mb=2_000, # max is 240GiB per job
+        mem_mb=8_000, # max is 240GiB per job
         cpus_per_task=1 # max is 20 per job
     shell:
         '''

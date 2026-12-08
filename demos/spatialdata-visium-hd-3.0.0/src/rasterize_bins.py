@@ -3,6 +3,7 @@
 # dependencies = [
 #   "vitessce[all]",
 #   "spatialdata==0.7.3",
+#   "anndata==0.12.19",  # anndata 0.13 exposes X as layers[None], which spatialdata 0.7.3 table validation rejects.
 # ]
 #
 # [tool.uv.sources]

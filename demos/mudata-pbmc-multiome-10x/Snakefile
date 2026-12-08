@@ -45,7 +45,7 @@ rule process_multiome:
         slurm_partition="short",
         runtime=60*2, # max is 12h
         mem_mb=32_000, # max is 240GiB per job
-        cpus_per_task=2 # max is 20 per job
+        cpus_per_task=4 # max is 20 per job
     shell:
         '''
         uv run --script {params.script} \

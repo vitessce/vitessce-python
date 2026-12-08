@@ -99,7 +99,7 @@ rule download_boundaries:
     resources:
         slurm_partition="short",
         runtime=60*12, # max is 12h
-        mem_mb=2_000, # max is 240GiB per job
+        mem_mb=8_000, # max is 240GiB per job
         cpus_per_task=1 # max is 20 per job
     shell:
         '''
@@ -120,7 +120,7 @@ rule download_mosaic:
     resources:
         slurm_partition="short",
         runtime=60*12, # max is 12h
-        mem_mb=2_000, # max is 240GiB per job
+        mem_mb=8_000, # max is 240GiB per job
         cpus_per_task=1 # max is 20 per job
     shell:
         '''

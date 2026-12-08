@@ -32,7 +32,9 @@ def convert_h5ad_to_zarr(input_path, output_path):
     sc.pp.log1p(adata)
 
     num_cells = adata.obs.shape[0]
-    adata.obsm['X_spatial'] = adata.obsm['X_spatial']
+    # Current CELLxGENE schema versions store the bead coordinates in obsm['spatial'] (previously obsm['X_spatial']).
+    if 'spatial' in adata.obsm:
+        adata.obsm['X_spatial'] = adata.obsm['spatial']
     adata.obsm['X_segmentations'] = np.zeros((num_cells, 4, 2))
     radius = 10
     for i in range(num_cells):

@@ -23,10 +23,6 @@ def flatten(l):
     return [item for sublist in l for item in sublist]
 
 
-def is_aws(output_path):
-    return not output_path.endswith('.ome.zarr')
-
-
 def load_demo_outputs(demo_dir):
     """Return the list of output filenames from a demo's config.yml."""
     with open(Path(demo_dir) / "config.yml") as f:

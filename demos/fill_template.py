@@ -18,16 +18,13 @@ def render_json(dir_name, version_str, url_type, port):
 
     BASE_URL = {
         'local': f'http://localhost:{port}/{dir_name}/data/processed',
-        'remote': f'https://data-1.vitessce.io/{version_str}/main/{dir_name}'
-    }
-    BASE_URL_GCP = {
-        'local': f'http://localhost:{port}/{dir_name}/data/processed',
-        'remote': f'https://vitessce-data.storage.googleapis.com/{version_str}/main/{dir_name}'
+        # Files are uploaded to the S3 bucket vitessce-data-v2,
+        # which is served via a CloudFront distribution at data-2.vitessce.io.
+        'remote': f'https://data-2.vitessce.io/vitessce-python-demos/{version_str}/{dir_name}'
     }
 
     out = template.render(
         base_url=BASE_URL[url_type],
-        base_url_gcp=BASE_URL_GCP[url_type]
     )
     print(out)
 

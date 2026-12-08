@@ -71,9 +71,9 @@ Note that the name of `new_demo_dir` should match the intended key in `https://g
 
 ### Render all Vitessce config templates
 
-To use the same configuration for both development (with localhost file URLs) and production/testing (with AWS/GCP file URLs), each demo's configuration is a Jinja2 template, `vitessce.template.json`, where `{{ base_url }}` and `{{ base_url_gcp }}` are replaced at template render time.
+To use the same configuration for both development (with localhost file URLs) and production/testing (with file URLs under `https://data-2.vitessce.io`), each demo's configuration is a Jinja2 template, `vitessce.template.json`, where `{{ base_url }}` is replaced at template render time.
 
-The template is not written by hand. Each demo's `src/vitessce_config.py` builds it with the `VitessceConfig` and wrapper class APIs, passing file URLs such as `sdata_url="{{ base_url }}/my.spatialdata.zarr"` to the wrappers (use `{{ base_url_gcp }}` for `.ome.zarr` outputs, which are uploaded to GCS). Each demo Snakefile has a `vitessce_config` rule that runs this script to write `vitessce.template.json`, and the demo's `all` rule depends on it. See `./spatialdata-xenium-rep1/src/vitessce_config.py` for an example.
+The template is not written by hand. Each demo's `src/vitessce_config.py` builds it with the `VitessceConfig` and wrapper class APIs, passing file URLs such as `sdata_url="{{ base_url }}/my.spatialdata.zarr"` to the wrappers. Each demo Snakefile has a `vitessce_config` rule that runs this script to write `vitessce.template.json`, and the demo's `all` rule depends on it. See `./spatialdata-xenium-rep1/src/vitessce_config.py` for an example.
 
 We can generate every template (via each demo's `vitessce_config` rule) and render it to `vitessce.local.json` and `vitessce.remote.json` using the following command:
 
@@ -101,18 +101,16 @@ uv run --script fill_template.py -d habib-2017 -t local > ./habib-2017/vitessce.
 Remote:
 
 ```sh
-uv run --script fill_template.py -d habib-2017 -t remote -v 0.0.33 > ./habib-2017/vitessce.remote.json
+uv run --script fill_template.py -d habib-2017 -t remote -v 0.0.34 > ./habib-2017/vitessce.remote.json
 ```
 
-### Configure AWS and Google Cloud CLIs
+### Configure the AWS CLI
+
+Processed outputs are uploaded to the S3 bucket `vitessce-data-v2` (under `s3://vitessce-data-v2/vitessce-python-demos/{version}/{demo_dir}/`), which is publicly served via a CloudFront distribution at `https://data-2.vitessce.io`.
 
 Install `aws` CLI and add to your PATH ([reference](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2-linux.html)).
 
-Install `gcloud` and `gsutil` and add to your PATH ([reference](https://cloud.google.com/storage/docs/gsutil_install#linux)).
-
 Configure the AWS CLI by setting AWS environment variables ([reference](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-envvars.html)) or running `aws configure`  ([reference](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html)).
-
-Configure the Google Cloud CLI by running `gcloud auth login` ([reference](https://cloud.google.com/sdk/gcloud/reference/auth/login)).
 
 ### Run and deploy
 

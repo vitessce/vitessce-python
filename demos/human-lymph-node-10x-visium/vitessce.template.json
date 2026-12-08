@@ -51,7 +51,7 @@
         },
         {
           "fileType": "image.ome-zarr",
-          "url": "{{ base_url_gcp }}/human_lymph_node_10x_visium.ome.zarr"
+          "url": "{{ base_url }}/human_lymph_node_10x_visium.ome.zarr"
         }
       ]
     }

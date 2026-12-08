@@ -136,7 +136,7 @@
         },
         {
           "fileType": "image.ome-zarr",
-          "url": "{{ base_url_gcp }}/kuppe_2022_nature.visium.ome.zarr"
+          "url": "{{ base_url }}/kuppe_2022_nature.visium.ome.zarr"
         }
       ]
     }

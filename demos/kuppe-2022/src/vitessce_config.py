@@ -27,8 +27,6 @@ from vitessce import (
 )
 
 BASE_URL = "{{ base_url }}"
-# OME-Zarr outputs are uploaded to GCS.
-BASE_URL_GCP = "{{ base_url_gcp }}"
 
 # Visium spot radius in the hires image coordinates of obsm/xy_scaled:
 # spot_diameter_fullres (76.31) / 2 * tissue_hires_scalef (0.2032), from the Visium scalefactors.
@@ -81,7 +79,7 @@ def create_config():
         coordination_values={"obsType": "spot", "featureType": "gene", "featureValueType": "detection count"},
     ))
     dataset.add_object(ImageOmeZarrWrapper(
-        img_url=f"{BASE_URL_GCP}/kuppe_2022_nature.visium.ome.zarr",
+        img_url=f"{BASE_URL}/kuppe_2022_nature.visium.ome.zarr",
     ))
 
     cell_sets = vc.add_view("obsSets", dataset=dataset, uid="A-cell")

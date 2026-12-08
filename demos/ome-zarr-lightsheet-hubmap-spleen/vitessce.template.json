@@ -9,7 +9,7 @@
       "files": [
         {
           "fileType": "image.ome-zarr",
-          "url": "{{ base_url_gcp }}/lightsheet_hubmap_spleen.ome.zarr"
+          "url": "{{ base_url }}/lightsheet_hubmap_spleen.ome.zarr"
         }
       ]
     }

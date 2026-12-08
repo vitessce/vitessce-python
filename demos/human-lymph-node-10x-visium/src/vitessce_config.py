@@ -27,8 +27,6 @@ from vitessce import (
 )
 
 BASE_URL = "{{ base_url }}"
-# OME-Zarr outputs are uploaded to GCS.
-BASE_URL_GCP = "{{ base_url_gcp }}"
 # Spot radius, in the units of obsm/spatial (matches the diamonds drawn by src/create_zarr.py).
 SPOT_RADIUS = 10
 
@@ -61,7 +59,7 @@ def create_config():
         },
     ))
     dataset.add_object(ImageOmeZarrWrapper(
-        img_url=f"{BASE_URL_GCP}/human_lymph_node_10x_visium.ome.zarr",
+        img_url=f"{BASE_URL}/human_lymph_node_10x_visium.ome.zarr",
     ))
 
     spatial_sets = vc.add_view("spatialBeta", dataset=dataset).set_props(title="Spatial (cell sets)")

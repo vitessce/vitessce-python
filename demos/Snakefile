@@ -4,8 +4,10 @@ import os
 include: "./common.smk"
 
 BUCKET_VERSION = "0.0.34"
-BUCKET_NAME = "vitessce-data"
-BUCKET = PosixPath(BUCKET_NAME) / BUCKET_VERSION / "main"
+# Processed outputs are uploaded to the S3 bucket `vitessce-data-v2`,
+# which is publicly served via CloudFront at https://data-2.vitessce.io
+BUCKET_NAME = "vitessce-data-v2"
+BUCKET = PosixPath(BUCKET_NAME) / "vitessce-python-demos" / BUCKET_VERSION
 
 # Each demo lives in its own subdirectory with its own Snakefile.
 # Demos are imported as modules (Snakemake >= 8 removed the `subworkflow` directive).
@@ -287,19 +289,13 @@ rule all:
             print("Uploading")
             for in_file, out_file in zip(input.in_files, params.out_files):
                 if os.path.isdir(in_file):
-                    if is_aws(out_file):
-                        shell(f"aws s3 sync {in_file} s3://{out_file}")
-                    else:
-                        shell(f"gsutil -m rsync -r {in_file} gs://{out_file}")
+                    shell(f"aws s3 sync {in_file} s3://{out_file}")
                 else:
                     shell(f"aws s3 cp {in_file} s3://{out_file}")
         else:
             print("Not uploading. To upload, use snakemake --config upload=true")
             for in_file, out_file in zip(input.in_files, params.out_files):
-                if is_aws(out_file):
-                    shell(f"echo \"{in_file} s3://{out_file}\"")
-                else:
-                    shell(f"echo \"{in_file} gs://{out_file}\"")
+                shell(f"echo \"{in_file} s3://{out_file}\"")
 
 
 # Render each demo's vitessce.template.json to vitessce.local.json and vitessce.remote.json.

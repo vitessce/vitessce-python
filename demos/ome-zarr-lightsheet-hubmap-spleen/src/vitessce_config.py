@@ -25,8 +25,7 @@ from vitessce import (
     vconcat,
 )
 
-# OME-Zarr outputs are uploaded to GCS.
-BASE_URL_GCP = "{{ base_url_gcp }}"
+BASE_URL = "{{ base_url }}"
 
 
 DESCRIPTION_MD = (
@@ -45,7 +44,7 @@ def create_config():
         ),
     )
     dataset = vc.add_dataset(name="Light-sheet human spleen (HuBMAP HBM759.DQHR.327)").add_object(ImageOmeZarrWrapper(
-        img_url=f"{BASE_URL_GCP}/lightsheet_hubmap_spleen.ome.zarr",
+        img_url=f"{BASE_URL}/lightsheet_hubmap_spleen.ome.zarr",
     ))
 
     spatial = vc.add_view("spatialBeta", dataset=dataset).set_props(three=True, accelerated=True)

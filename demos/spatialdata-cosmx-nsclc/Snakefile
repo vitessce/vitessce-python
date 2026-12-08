@@ -5,6 +5,7 @@ include: "../common.smk"
 DEMO_DIR = Path(workflow.current_basedir)
 SRC_DIR = DEMO_DIR / "src"
 OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
 
 # Bruker (NanoString) CosMx SMI: non-small-cell lung cancer (NSCLC) FFPE dataset,
 # section Lung9_Rep1 (20 FOVs, 960-plex RNA panel, ~90k cells).

@@ -5,6 +5,7 @@ include: "../common.smk"
 DEMO_DIR = Path(workflow.current_basedir)
 SRC_DIR = DEMO_DIR / "src"
 OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
 
 # Academic MERFISH: Zhuang-ABCA-4 (Zhuang lab, Harvard), a whole mouse brain MERFISH dataset
 # (1,122-gene panel), from:

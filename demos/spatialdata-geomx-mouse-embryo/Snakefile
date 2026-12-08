@@ -5,6 +5,7 @@ include: "../common.smk"
 DEMO_DIR = Path(workflow.current_basedir)
 SRC_DIR = DEMO_DIR / "src"
 OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
 
 # Bruker (NanoString) GeoMx DSP: Spatial Organ Atlas (SOA) "Mouse Embryonic Development" dataset,
 # Mouse Whole Transcriptome Atlas (WTA), fixed-frozen C57BL/6 embryos, 5 um sagittal sections.

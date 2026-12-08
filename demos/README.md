@@ -131,6 +131,7 @@ Snakemake 8+ replaced the `--slurm` flag with an executor plugin. Install it int
 # source .venv/bin/activate
 # unset CONDA_PREFIX
 uv pip install snakemake-executor-plugin-slurm
+# cd demos
 ```
 
 Then, from within the `demos` directory:

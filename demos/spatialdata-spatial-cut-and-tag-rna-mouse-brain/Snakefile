@@ -7,6 +7,7 @@ include: "../common.smk"
 DEMO_DIR = Path(workflow.current_basedir)
 SRC_DIR = DEMO_DIR / "src"
 OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
 
 # Spatial CUT&Tag-RNA-seq (academic, DBiT-based) of a P22 mouse brain section: histone mark H3K27me3
 # and the transcriptome co-profiled in the same 20 um pixels (100 x 100 barcodes).

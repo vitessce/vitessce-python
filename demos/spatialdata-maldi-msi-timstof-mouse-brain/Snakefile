@@ -5,6 +5,7 @@ include: "../common.smk"
 DEMO_DIR = Path(workflow.current_basedir)
 SRC_DIR = DEMO_DIR / "src"
 OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
 
 # MALDI mass spectrometry imaging (MSI) of a sagittal mouse brain section,
 # acquired on a Bruker timsTOF fleX (MALDI, positive mode, 250-1200 Da, 5 um raster, 1007 x 1469 pixels).

@@ -266,7 +266,8 @@ def get_demo_outputs(demo_dir):
 
 
 IN_FILES = [
-    str(Path(demo_dir) / PROCESSED_DIR / demo_output)
+    # On O2, the processed directory is absolute, so the joined path ignores `demo_dir`.
+    str(Path(demo_dir) / get_data_dirs(demo_dir)[2] / demo_output)
     for demo_dir in DEMO_DIRS
     for demo_output in get_demo_outputs(demo_dir)
 ]

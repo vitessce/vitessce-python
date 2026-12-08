@@ -5,6 +5,7 @@ include: "../common.smk"
 DEMO_DIR = Path(workflow.current_basedir)
 SRC_DIR = DEMO_DIR / "src"
 OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
 
 # 10x Chromium single-cell gene expression (3' v3.1) of human PBMCs.
 # Dataset: "PBMCs from a Healthy Donor: Whole Transcriptome Analysis"

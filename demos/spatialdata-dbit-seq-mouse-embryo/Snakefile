@@ -7,6 +7,7 @@ include: "../common.smk"
 DEMO_DIR = Path(workflow.current_basedir)
 SRC_DIR = DEMO_DIR / "src"
 OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
 
 # DBiT-seq (Deterministic Barcoding in Tissue, academic) E10 mouse embryo, 50 um pixels,
 # with co-profiled mRNA (whole transcriptome) and 22 proteins (antibody-derived tags).

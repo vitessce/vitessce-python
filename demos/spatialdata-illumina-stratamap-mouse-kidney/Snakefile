@@ -5,6 +5,7 @@ include: "../common.smk"
 DEMO_DIR = Path(workflow.current_basedir)
 SRC_DIR = DEMO_DIR / "src"
 OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
 
 # Illumina StrataMap Spatial Transcriptome ("Illumina spatial technology") demo dataset:
 # normal fresh-frozen mouse kidney (C57BL/6, 8-week-old male), 10 um section, H&E (Keyence BZX-810, 20x),

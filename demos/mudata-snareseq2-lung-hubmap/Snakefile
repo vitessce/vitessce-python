@@ -5,6 +5,7 @@ include: "../common.smk"
 DEMO_DIR = Path(workflow.current_basedir)
 SRC_DIR = DEMO_DIR / "src"
 OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
 
 # SNARE-seq2 (joint single-nucleus RNA + ATAC) from the HuBMAP Data Portal.
 # Dataset: HBM582.RKVK.974, "SNARE-seq2 [Salmon + ArchR + Muon] data from the lung (left)

@@ -5,6 +5,7 @@ include: "../common.smk"
 DEMO_DIR = Path(workflow.current_basedir)
 SRC_DIR = DEMO_DIR / "src"
 OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
 
 # Visium HD (Space Ranger 3.0.0) mouse small intestine dataset from the SpatialData sandbox.
 # Reference: https://spatialdata.scverse.org/en/stable/tutorials/notebooks/datasets/README.html

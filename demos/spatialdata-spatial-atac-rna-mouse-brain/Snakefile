@@ -5,6 +5,7 @@ include: "../common.smk"
 DEMO_DIR = Path(workflow.current_basedir)
 SRC_DIR = DEMO_DIR / "src"
 OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
 
 # Spatial ATAC-RNA-seq (spatial co-profiling of chromatin accessibility and gene expression,
 # DBiT-seq-based, 50 x 50 pixels of 20 um) of a postnatal day 21/22 mouse brain section.

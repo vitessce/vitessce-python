@@ -5,6 +5,7 @@ include: "../common.smk"
 DEMO_DIR = Path(workflow.current_basedir)
 SRC_DIR = DEMO_DIR / "src"
 OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
 
 # Element Biosciences AVITI24 (Teton CytoProfiling) of HeLa cells stimulated with TNF-alpha
 # (and TNF receptor / pathway variants) over a 0-240 minute time course, in 48 wells.

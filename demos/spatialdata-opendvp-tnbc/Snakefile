@@ -1,0 +1,102 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# openDVP (academic; Deep Visual Proteomics) tutorial dataset.
+#
+# - openDVP: https://github.com/CosciaLab/openDVP, docs https://coscialab.github.io/openDVP/
+#   (dataset loader: opendvp.datasets.tutorial_data, https://coscialab.github.io/openDVP/api/datasets.html)
+# - Zenodo record "openDVP tutorial dataset" (Fritzsche, S. & Nimo, J.), https://doi.org/10.5281/zenodo.15830141, CC-BY 4.0.
+#   A single 133 MB data.tar.gz (~1 GB extracted): a 15-channel mIF OME-TIFF of a triple-negative
+#   breast cancer subset (TD_15_TNBC_subset), a Cellpose segmentation mask, per-cell quantification,
+#   gates and a phenotype matrix, manual artefact annotations, and laser microdissection (LMD)
+#   collection shapes with the DIA-NN protein matrix of the collected regions.
+ZENODO_URL = "https://zenodo.org/api/records/15830141/files/data.tar.gz/content"
+ZENODO_MD5 = "a767c99a32ab0138e7d4ad3577e170c2"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+# Combine the image, mask, cell table (with openDVP phenotyping), LMD regions and their proteomics
+# into one SpatialData store.
+rule convert_to_spatialdata:
+    input:
+        (RAW_DIR / "data" / "quantification" / "quant.csv")
+    output:
+        directory(PROCESSED_DIR / "opendvp_tnbc.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "convert_to_spatialdata.py"),
+        data_dir=(RAW_DIR / "data")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=16_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} \
+            -i {params.data_dir} \
+            -o {output}
+        '''
+
+# The archive extracts to a `data/` directory.
+rule extract_data:
+    input:
+        (RAW_DIR / "data.tar.gz")
+    output:
+        (RAW_DIR / "data" / "quantification" / "quant.csv")
+    params:
+        raw_dir=RAW_DIR
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        tar -xzf {input} -C {params.raw_dir}
+        touch {output}
+        '''
+
+rule download_data:
+    output:
+        (RAW_DIR / "data.tar.gz")
+    params:
+        file_url=ZENODO_URL,
+        md5=ZENODO_MD5
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        python3 -c "import hashlib, sys; h = hashlib.md5(open('{output}', 'rb').read()).hexdigest(); sys.exit(0 if h == '{params.md5}' else f'MD5 mismatch: {{h}}')"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

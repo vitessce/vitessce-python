@@ -1,0 +1,2 @@
+output:
+- visium.spatialdata.zarr

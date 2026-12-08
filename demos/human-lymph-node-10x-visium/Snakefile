@@ -1,10 +1,17 @@
 include: "../common.smk"
-configfile: "config.yml"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
 
 # Rules
 rule all:
     input:
-        [ (PROCESSED_DIR / f) for f in config['output'] ]
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
         #(PROCESSED_DIR / "human_lymph_node_10x_visium.ome.zarr"),
 
 # Convert the raw AnnData .h5ad file to a processed AnnData .zarr store.
@@ -14,10 +21,33 @@ rule create_zarr:
         img=directory(PROCESSED_DIR / "human_lymph_node_10x_visium.ome.zarr")
     params:
         script=(SRC_DIR / "create_zarr.py")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=16_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
     shell:
         '''
-        python {params.script} \
+        uv run --script {params.script} \
             -oa {output.adata} \
             -oi {output.img}
         '''
 
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

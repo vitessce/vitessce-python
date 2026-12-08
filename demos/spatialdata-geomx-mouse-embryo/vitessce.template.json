@@ -1,0 +1,317 @@
+{
+  "version": "1.0.18",
+  "name": "GeoMx DSP mouse embryo (E11)",
+  "description": "NanoString Spatial Organ Atlas, mouse embryonic development, scan mu_dev_E11_004: AOI polygons with Q3-normalized whole-transcriptome counts",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "GeoMx",
+      "files": [
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/geomx_mouse_embryo_e11.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/table/X"
+            },
+            "obsSets": {
+              "obsSets": [
+                {
+                  "name": "Tissue",
+                  "path": "tables/table/obs/Tissue"
+                },
+                {
+                  "name": "Tissue annotation",
+                  "path": "tables/table/obs/Tissue_annotation"
+                },
+                {
+                  "name": "Tissue substructure",
+                  "path": "tables/table/obs/Tissue_substructure"
+                },
+                {
+                  "name": "Tissue type",
+                  "path": "tables/table/obs/Tissue_type"
+                },
+                {
+                  "name": "p63 expression",
+                  "path": "tables/table/obs/p63_expression"
+                }
+              ],
+              "tablePath": "tables/table"
+            },
+            "image": {
+              "path": "images/image",
+              "coordinateSystem": "global"
+            },
+            "obsSegmentations": {
+              "path": "shapes/aois",
+              "tablePath": "tables/table",
+              "coordinateSystem": "global"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "AOI"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "obsColorEncoding": {
+      "A": "cellSetSelection"
+    },
+    "imageLayer": {
+      "init_A_image_0": "__dummy__"
+    },
+    "photometricInterpretation": {
+      "init_A_image_0": "BlackIsZero"
+    },
+    "imageChannel": {
+      "init_A_image_0": "__dummy__",
+      "init_A_image_1": "__dummy__",
+      "init_A_image_2": "__dummy__",
+      "init_A_image_3": "__dummy__"
+    },
+    "spatialTargetC": {
+      "init_A_image_0": 0,
+      "init_A_image_1": 1,
+      "init_A_image_2": 2,
+      "init_A_image_3": 3
+    },
+    "spatialChannelColor": {
+      "init_A_image_0": [
+        0,
+        0,
+        255
+      ],
+      "init_A_image_1": [
+        255,
+        255,
+        255
+      ],
+      "init_A_image_2": [
+        0,
+        255,
+        0
+      ],
+      "init_A_image_3": [
+        255,
+        0,
+        0
+      ]
+    },
+    "spatialChannelWindow": {
+      "init_A_image_0": [
+        0,
+        3000
+      ],
+      "init_A_image_1": [
+        0,
+        500
+      ],
+      "init_A_image_2": [
+        0,
+        400
+      ],
+      "init_A_image_3": [
+        0,
+        1100
+      ]
+    },
+    "spatialChannelVisible": {
+      "init_A_image_0": false,
+      "init_A_image_1": true,
+      "init_A_image_2": false,
+      "init_A_image_3": false
+    },
+    "metaCoordinationScopes": {
+      "init_A_image_0": {
+        "imageLayer": [
+          "init_A_image_0"
+        ]
+      },
+      "init_A_obsSegmentations_0": {
+        "segmentationLayer": [
+          "init_A_obsSegmentations_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_A_image_0": {
+        "imageLayer": {
+          "photometricInterpretation": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "imageChannel": {
+            "init_A_image_0": [
+              "init_A_image_0",
+              "init_A_image_1",
+              "init_A_image_2",
+              "init_A_image_3"
+            ]
+          }
+        },
+        "imageChannel": {
+          "spatialTargetC": {
+            "init_A_image_0": "init_A_image_0",
+            "init_A_image_1": "init_A_image_1",
+            "init_A_image_2": "init_A_image_2",
+            "init_A_image_3": "init_A_image_3"
+          },
+          "spatialChannelColor": {
+            "init_A_image_0": "init_A_image_0",
+            "init_A_image_1": "init_A_image_1",
+            "init_A_image_2": "init_A_image_2",
+            "init_A_image_3": "init_A_image_3"
+          },
+          "spatialChannelWindow": {
+            "init_A_image_0": "init_A_image_0",
+            "init_A_image_1": "init_A_image_1",
+            "init_A_image_2": "init_A_image_2",
+            "init_A_image_3": "init_A_image_3"
+          },
+          "spatialChannelVisible": {
+            "init_A_image_0": "init_A_image_0",
+            "init_A_image_1": "init_A_image_1",
+            "init_A_image_2": "init_A_image_2",
+            "init_A_image_3": "init_A_image_3"
+          }
+        }
+      },
+      "init_A_obsSegmentations_0": {
+        "segmentationLayer": {
+          "segmentationChannel": {
+            "init_A_obsSegmentations_0": [
+              "init_A_obsSegmentations_0"
+            ]
+          }
+        },
+        "segmentationChannel": {
+          "obsColorEncoding": {
+            "init_A_obsSegmentations_0": "A"
+          },
+          "spatialChannelOpacity": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "spatialSegmentationFilled": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          }
+        }
+      }
+    },
+    "segmentationLayer": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "segmentationChannel": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "spatialChannelOpacity": {
+      "init_A_obsSegmentations_0": 0.6
+    },
+    "spatialSegmentationFilled": {
+      "init_A_obsSegmentations_0": true
+    },
+    "obsType": {
+      "A": "AOI"
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 6,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 6,
+      "y": 0,
+      "w": 6,
+      "h": 6,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsColorEncoding": "A",
+        "obsType": "A"
+      },
+      "x": 6,
+      "y": 6,
+      "w": 3,
+      "h": 6,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsColorEncoding": "A",
+        "obsType": "A"
+      },
+      "x": 9,
+      "y": 6,
+      "w": 3,
+      "h": 5,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "heatmap",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsColorEncoding": "A",
+        "obsType": "A"
+      },
+      "x": 0,
+      "y": 6,
+      "w": 6,
+      "h": 6,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 9,
+      "y": 11,
+      "w": 3,
+      "h": 1,
+      "props": {
+        "description": "This dataset contains whole-transcriptome profiling of regions in a fixed frozen embryonic day 11 (E11) mouse embryo section, using the Bruker (NanoString) GeoMx Digital Spatial Profiler.",
+        "descriptionType": "markdown"
+      }
+    }
+  ],
+  "initStrategy": "auto"
+}

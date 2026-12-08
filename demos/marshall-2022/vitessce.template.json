@@ -1,51 +1,61 @@
 {
-  "version": "1.0.15",
+  "version": "1.0.18",
   "name": "Marshall et al., 2022 iScience",
   "description": "Spatial transcriptomics (Slide-seqV2) in the healthy human kidney (Puck_200903_13)",
-  "datasets": [{
-    "uid": "marshall_2022",
-    "name": "marshall_2022",
-    "files": [{
-      "fileType": "anndata.zarr",
-      "url": "{{ base_url }}/marshall_2022_iscience.h5ad.zarr",
-      "coordinationValues": {
-        "obsType": "bead",
-        "featureType": "gene",
-        "featureValueType": "expression",
-        "embeddingType": "UMAP"
-      },
-      "options": {
-        "obsFeatureMatrix": {
-          "path": "X"
-        },
-        "obsEmbedding": {
-          "path": "obsm/X_umap"
-        },
-        "obsLocations": {
-          "path": "obsm/X_spatial"
-        },
-        "obsSegmentations": {
-          "path": "obsm/X_segmentations"
-        },
-        "obsSets": [
-          {
-            "name": "Bead Type",
-            "path": "obs/cell_type"
+  "datasets": [
+    {
+      "uid": "marshall_2022",
+      "name": "marshall_2022",
+      "files": [
+        {
+          "fileType": "anndata.zarr",
+          "url": "{{ base_url }}/marshall_2022_iscience.h5ad.zarr",
+          "options": {
+            "obsSpots": {
+              "path": "obsm/X_spatial"
+            },
+            "obsEmbedding": [
+              {
+                "path": "obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "UMAP"
+              }
+            ],
+            "obsSets": [
+              {
+                "name": "Bead Type",
+                "path": "obs/cell_type"
+              }
+            ],
+            "obsFeatureMatrix": {
+              "path": "X"
+            },
+            "featureLabels": {
+              "path": "var/feature_name"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "bead",
+            "featureType": "gene",
+            "featureValueType": "expression"
           }
-        ],
-        "featureLabels": {
-          "path": "var/feature_name"
         }
-      }
-    }]
-  }],
-  "initStrategy": "auto",
+      ]
+    }
+  ],
   "coordinationSpace": {
+    "dataset": {
+      "A": "marshall_2022"
+    },
     "embeddingType": {
-      "UMAP": "UMAP"
+      "A": "UMAP"
     },
     "obsType": {
-      "A": "bead"
+      "A": "bead",
+      "init_marshall_2022_obsSpots_0": "bead"
     },
     "featureType": {
       "A": "gene"
@@ -54,99 +64,159 @@
       "A": "expression"
     },
     "featureValueColormapRange": {
-      "A": [0.0, 0.1]
+      "A": [
+        0.0,
+        0.1
+      ]
     },
-    "spatialSegmentationLayer": {
-      "A": {
-        "opacity": 1, "radius": 50, "visible": true, "stroked": false
+    "obsColorEncoding": {
+      "A": "cellSetSelection"
+    },
+    "spotLayer": {
+      "init_marshall_2022_obsSpots_0": "__dummy__"
+    },
+    "spatialSpotRadius": {
+      "init_marshall_2022_obsSpots_0": 10
+    },
+    "metaCoordinationScopes": {
+      "init_marshall_2022_obsSpots_0": {
+        "spotLayer": [
+          "init_marshall_2022_obsSpots_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_marshall_2022_obsSpots_0": {
+        "spotLayer": {
+          "obsType": {
+            "init_marshall_2022_obsSpots_0": "init_marshall_2022_obsSpots_0"
+          },
+          "spatialSpotRadius": {
+            "init_marshall_2022_obsSpots_0": "init_marshall_2022_obsSpots_0"
+          },
+          "featureType": {
+            "init_marshall_2022_obsSpots_0": "A"
+          },
+          "featureValueType": {
+            "init_marshall_2022_obsSpots_0": "A"
+          },
+          "featureValueColormapRange": {
+            "init_marshall_2022_obsSpots_0": "A"
+          },
+          "obsColorEncoding": {
+            "init_marshall_2022_obsSpots_0": "A"
+          }
+        }
       }
     }
   },
-  "layout": [{
+  "layout": [
+    {
       "component": "obsSets",
-      "h": 4,
-      "w": 4,
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "obsColorEncoding": "A"
+      },
       "x": 4,
       "y": 0,
-      "coordinationScopes": {
-        "obsType": "A"
-      },
-      "uid": "A"
+      "w": 4,
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "obsSetSizes",
-      "h": 4,
-      "w": 4,
-      "x": 8,
-      "y": 0,
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A"
       },
-      "uid": "B"
+      "x": 8,
+      "y": 0,
+      "w": 4,
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "scatterplot",
-      "h": 4,
-      "w": 4,
+      "coordinationScopes": {
+        "dataset": "A",
+        "embeddingType": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A",
+        "featureValueColormapRange": "A",
+        "obsColorEncoding": "A"
+      },
       "x": 0,
       "y": 0,
-      "coordinationScopes": {
-        "embeddingType": "UMAP",
-        "obsType": "A",
-        "featureType": "A",
-        "featureValueType": "A",
-        "featureValueColormapRange": "A"
-      },
-      "uid": "C"
+      "w": 4,
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
-      "component": "spatial",
-      "h": 4,
-      "w": 4,
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "metaCoordinationScopes": [
+          "init_marshall_2022_obsSpots_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_marshall_2022_obsSpots_0"
+        ]
+      },
       "x": 0,
-      "y": 4,
-      "coordinationScopes": {
-        "obsType": "A",
-        "featureType": "A",
-        "featureValueType": "A",
-        "spatialSegmentationLayer": "A",
-        "featureValueColormapRange": "A"
-      },
-      "uid": "E"
+      "y": 6,
+      "w": 4,
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
-      "component": "layerController",
-      "h": 4,
-      "w": 4,
-      "x": 4,
-      "y": 4,
+      "component": "layerControllerBeta",
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A",
-        "featureType": "A",
-        "featureValueType": "A",
-        "spatialSegmentationLayer": "A"
+        "metaCoordinationScopes": [
+          "init_marshall_2022_obsSpots_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_marshall_2022_obsSpots_0"
+        ]
       },
-      "uid": "F"
+      "x": 4,
+      "y": 6,
+      "w": 4,
+      "h": 6,
+      "coordinationScopesBy": {}
     },
     {
       "component": "featureList",
-      "h": 4,
-      "w": 2,
-      "x": 8,
-      "y": 4,
       "coordinationScopes": {
+        "dataset": "A",
         "obsType": "A",
-        "featureType": "A"
+        "featureType": "A",
+        "obsColorEncoding": "A"
       },
-      "uid": "G"
+      "x": 8,
+      "y": 6,
+      "w": 4,
+      "h": 5,
+      "coordinationScopesBy": {}
     },
     {
       "component": "description",
-      "h": 4,
-      "w": 2,
-      "x": 10,
-      "y": 4,
-      "uid": "H"
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 8,
+      "y": 11,
+      "w": 4,
+      "h": 1,
+      "props": {
+        "description": "This dataset contains spatial transcriptomics of healthy human kidney, profiled with Slide-seqV2. The data are described in [Marshall et al., iScience 2022](https://doi.org/10.1016/j.isci.2022.104097).",
+        "descriptionType": "markdown"
+      }
     }
-  ]
+  ],
+  "initStrategy": "auto"
 }

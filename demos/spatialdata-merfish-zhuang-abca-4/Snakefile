@@ -1,0 +1,105 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# Academic MERFISH: Zhuang-ABCA-4 (Zhuang lab, Harvard), a whole mouse brain MERFISH dataset
+# (1,122-gene panel), from:
+#   Zhang M, Pan X, Jung W, et al. Molecularly defined and spatially resolved cell atlas of the
+#   whole mouse brain. Nature 624, 343-354 (2023). https://doi.org/10.1038/s41586-023-06808-9
+# Downloaded from the original source, the Allen Brain Cell (ABC) Atlas public S3 bucket
+# (no login required), which hosts the Zhuang lab's processed data with cell type labels
+# mapped to the Allen whole mouse brain taxonomy (Yao et al. 2023):
+#   https://alleninstitute.github.io/abc_atlas_access/descriptions/Zhuang_dataset.html
+#   https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/index.html
+# License: CC BY 4.0 (Allen Institute ABC Atlas terms:
+#   https://alleninstitute.github.io/abc_atlas_access/notebooks/getting_started.html).
+# The ABC atlas does not include cell segmentations or transcript locations for this dataset,
+# so cells are represented as circles at their centroids.
+#
+# Note: the TODO suggestion for academic MERFISH was the thick-tissue 3D MERFISH dataset
+# (Fang et al. 2024 eLife, https://doi.org/10.7554/eLife.90029, https://github.com/broadinstitute/scverse-owkin_thick_merfish),
+# whose data is deposited at Dryad (https://doi.org/10.5061/dryad.w0vt4b922, CC0). Dryad file
+# downloads currently require a browser session or a Dryad API token, so it is not used here.
+ABC_ATLAS_URL = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com"
+EXPRESSION_URL = f"{ABC_ATLAS_URL}/expression_matrices/Zhuang-ABCA-4/20230830/Zhuang-ABCA-4-raw.h5ad"
+METADATA_URL = f"{ABC_ATLAS_URL}/metadata/Zhuang-ABCA-4/20241115/views/cell_metadata_with_cluster_annotation.csv"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+rule to_spatialdata:
+    input:
+        expression=(RAW_DIR / "Zhuang-ABCA-4-raw.h5ad"),
+        metadata=(RAW_DIR / "cell_metadata_with_cluster_annotation.csv")
+    output:
+        directory(PROCESSED_DIR / "zhuang_abca_4.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "to_spatialdata.py")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=32_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} \
+            -e {input.expression} \
+            -m {input.metadata} \
+            -o {output}
+        '''
+
+rule download_expression:
+    output:
+        (RAW_DIR / "Zhuang-ABCA-4-raw.h5ad")
+    params:
+        file_url=EXPRESSION_URL
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+rule download_metadata:
+    output:
+        (RAW_DIR / "cell_metadata_with_cluster_annotation.csv")
+    params:
+        file_url=METADATA_URL
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

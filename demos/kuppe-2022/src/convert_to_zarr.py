@@ -1,15 +1,35 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#   "vitessce[all,notebook]",
+#   "anndata",
+#   "numpy",
+#   "pandas",
+#   "imageio",
+# ]
+#
+# [tool.uv.sources]
+# # Use the local (repository) version of vitessce.
+# vitessce = { path = "../../..", editable = true }
+# ///
 import argparse
 import numpy as np
 import pandas as pd
 import json
 from anndata import read_h5ad, AnnData
 import imageio.v2 as imageio
+from scipy.sparse import issparse
 from vitessce.data_utils import (
     to_diamond,
-    to_uint8,
     rgb_img_to_ome_zarr,
-    optimize_adata,
 )
+
+
+def to_csc(adata):
+    # Vitessce can load a single gene's values efficiently from a CSC matrix.
+    if issparse(adata.X):
+        adata.X = adata.X.tocsc()
+    return adata
 
 
 def process_h5ad_files(args):
@@ -44,11 +64,6 @@ def process_h5ad_files(args):
     rna_adata = read_h5ad(args.input_rna)
     atac_adata = read_h5ad(args.input_atac)
 
-    rna_adata.layers['X_uint8'] = to_uint8(rna_adata.X, norm_along="global")
-    atac_adata.layers['X_uint8'] = to_uint8(atac_adata.X, norm_along="global")
-
-    visium_adata.layers['X_uint8'] = to_uint8(visium_adata.X, norm_along="var")
-
     joint_cols = ['cell_type', 'development_stage', 'disease', 'sex']
     joint_obs_df = pd.concat([
         rna_adata.obs[joint_cols],
@@ -59,25 +74,8 @@ def process_h5ad_files(args):
     joint_adata = AnnData(obs=joint_obs_df)
     joint_adata.write_zarr(args.output_joint)
 
-    joint_adata = optimize_adata(
-        joint_adata,
-        obs_cols=["cell_type", "development_stage", "disease", "sex"]
-    )
-    rna_adata = optimize_adata(
-        rna_adata,
-        obsm_keys=["X_umap", "X_pca"],
-        var_cols=["feature_name"],
-        layer_keys=["X_uint8"],
-        optimize_X=False,
-    )
-
-    atac_adata = optimize_adata(
-        atac_adata,
-        obsm_keys=["X_umap"],
-        var_cols=["feature_name"],
-        layer_keys=["X_uint8"],
-        optimize_X=False,
-    )
+    rna_adata = to_csc(rna_adata)
+    atac_adata = to_csc(atac_adata)
 
     # Use chunks in case data is not sparse.
     rna_adata.write_zarr(args.output_rna, [rna_adata.shape[0], 10])
@@ -102,13 +100,7 @@ def process_h5ad_files(args):
         visium_adata.obsm['xy_segmentations'][i, :, :] = to_diamond(visium_adata.obsm['xy'][i, 0], visium_adata.obsm['xy'][i, 1], radius)
         visium_adata.obsm['xy_segmentations_scaled'][i, :, :] = to_diamond(visium_adata.obsm['xy_scaled'][i, 0], visium_adata.obsm['xy_scaled'][i, 1], radius * scale_factor)
 
-    visium_adata = optimize_adata(
-        visium_adata,
-        obs_cols=["cell_type", "development_stage", "disease", "sex"],
-        obsm_keys=["xy_scaled", "xy_segmentations_scaled"],
-        var_cols=["feature_name"],
-        layer_keys=["X_uint8"],
-    )
+    visium_adata = to_csc(visium_adata)
     visium_adata.write_zarr(args.output_visium_adata)
 
 

@@ -1,0 +1,113 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# Spatial ATAC-RNA-seq (spatial co-profiling of chromatin accessibility and gene expression,
+# DBiT-seq-based, 50 x 50 pixels of 20 um) of a postnatal day 21/22 mouse brain section.
+# - Publication: Zhang, D., Deng, Y., Kukanja, P. et al. "Spatial epigenome-transcriptome co-profiling
+#   of mammalian tissues." Nature 616, 113-122 (2023). https://doi.org/10.1038/s41586-023-05795-1
+# - GEO SuperSeries GSE205055 (ATAC: GSE205052, RNA: GSE205054). https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE205055
+#   - ATAC fragments + spatial folder: GSM6204623 (MouseBrain_20um)
+#   - RNA matrix: GSM6204636 (MouseBrain_20um)
+# - GEO data are publicly available (NCBI/GEO data use: https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html).
+# - Inspired by https://github.com/MicTott/spatialscape-examples/tree/main/spatial-atac-rna-mouse-brain
+# Gene annotation (for ATAC gene activity): GENCODE mouse release M25 (GRCm38/mm10), basic annotation.
+# - https://www.gencodegenes.org/mouse/release_M25.html
+GEO_URL = "https://ftp.ncbi.nlm.nih.gov/geo/samples"
+FILE_URLS = {
+    "GSM6204623_MouseBrain_20um_fragments.tsv.gz": f"{GEO_URL}/GSM6204nnn/GSM6204623/suppl/GSM6204623_MouseBrain_20um_fragments.tsv.gz",
+    "GSM6204623_MouseBrain_20um_spatial.tar.gz": f"{GEO_URL}/GSM6204nnn/GSM6204623/suppl/GSM6204623_MouseBrain_20um_spatial.tar.gz",
+    "GSM6204636_MouseBrain_20um_matrix.tsv.gz": f"{GEO_URL}/GSM6204nnn/GSM6204636/suppl/GSM6204636_MouseBrain_20um_matrix.tsv.gz",
+    "gencode.vM25.basic.annotation.gtf.gz": "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/release_M25/gencode.vM25.basic.annotation.gtf.gz",
+}
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+# RNA + ATAC + image -> SpatialData-Zarr store, and pseudobulk ATAC tracks -> genomic-profiles Zarr store.
+rule process_spatial_atac_rna:
+    input:
+        rna=(RAW_DIR / "GSM6204636_MouseBrain_20um_matrix.tsv.gz"),
+        fragments=(RAW_DIR / "GSM6204623_MouseBrain_20um_fragments.tsv.gz"),
+        spatial_dir=(RAW_DIR / "MouseBrain_20um_spatial"),
+        gtf=(RAW_DIR / "gencode.vM25.basic.annotation.gtf.gz"),
+    output:
+        sdata=directory(PROCESSED_DIR / "spatial_atac_rna_mouse_brain.spatialdata.zarr"),
+        profiles=directory(PROCESSED_DIR / "spatial_atac_rna_mouse_brain.genomic-profiles.zarr"),
+    params:
+        script=(SRC_DIR / "process_spatial_atac_rna.py")
+    resources:
+        slurm_partition="short",
+        runtime=60*2, # max is 12h
+        mem_mb=32_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} \
+            --rna {input.rna} \
+            --fragments {input.fragments} \
+            --spatial_dir {input.spatial_dir} \
+            --gtf {input.gtf} \
+            --output_sdata {output.sdata} \
+            --output_profiles {output.profiles}
+        '''
+
+# The archive contains a single MouseBrain_20um_spatial/ folder
+# (tissue image, tissue_positions_list.csv, scalefactors_json.json).
+rule untar_spatial:
+    input:
+        (RAW_DIR / "GSM6204623_MouseBrain_20um_spatial.tar.gz")
+    output:
+        directory(RAW_DIR / "MouseBrain_20um_spatial")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        tar -xzf {input} -C "$(dirname {output})"
+        '''
+
+rule download_data:
+    output:
+        (RAW_DIR / "{filename}")
+    wildcard_constraints:
+        filename="|".join([f.replace(".", r"\.") for f in FILE_URLS.keys()])
+    params:
+        file_url=lambda w: FILE_URLS[w.filename]
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

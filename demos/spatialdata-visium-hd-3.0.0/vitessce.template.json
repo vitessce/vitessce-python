@@ -1,0 +1,197 @@
+{
+  "version": "1.0.18",
+  "name": "Visium HD (Space Ranger 3.0.0) mouse small intestine",
+  "description": "SpatialData sandbox dataset visium_hd_3.0.0_io, with bins rasterized to Labels elements",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "Visium HD",
+      "files": [
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/visium_hd_3.0.0_io.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/square_016um/X"
+            },
+            "image": {
+              "path": "images/Visium_HD_Mouse_Small_Intestine_full_image",
+              "coordinateSystem": "Visium_HD_Mouse_Small_Intestine"
+            },
+            "obsSegmentations": {
+              "path": "labels/rasterized_016um",
+              "tablePath": "tables/square_016um",
+              "coordinateSystem": "Visium_HD_Mouse_Small_Intestine"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "bin"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "imageLayer": {
+      "init_A_image_0": "__dummy__"
+    },
+    "photometricInterpretation": {
+      "init_A_image_0": "RGB"
+    },
+    "metaCoordinationScopes": {
+      "init_A_image_0": {
+        "imageLayer": [
+          "init_A_image_0"
+        ]
+      },
+      "init_A_obsSegmentations_0": {
+        "segmentationLayer": [
+          "init_A_obsSegmentations_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_A_image_0": {
+        "imageLayer": {
+          "photometricInterpretation": {
+            "init_A_image_0": "init_A_image_0"
+          }
+        }
+      },
+      "init_A_obsSegmentations_0": {
+        "segmentationLayer": {
+          "segmentationChannel": {
+            "init_A_obsSegmentations_0": [
+              "init_A_obsSegmentations_0"
+            ]
+          }
+        },
+        "segmentationChannel": {
+          "spatialChannelOpacity": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "obsColorEncoding": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "featureValueColormapRange": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          }
+        }
+      }
+    },
+    "segmentationLayer": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "segmentationChannel": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "spatialChannelOpacity": {
+      "init_A_obsSegmentations_0": 0.5
+    },
+    "obsColorEncoding": {
+      "init_A_obsSegmentations_0": "geneSelection"
+    },
+    "featureValueColormapRange": {
+      "init_A_obsSegmentations_0": [
+        0,
+        0.5
+      ]
+    },
+    "obsType": {
+      "A": "bin"
+    },
+    "featureSelection": {
+      "A": [
+        "AA986860"
+      ]
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "obsType": "A",
+        "featureSelection": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 8,
+      "h": 12,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureSelection": "A"
+      },
+      "x": 8,
+      "y": 0,
+      "w": 4,
+      "h": 3,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "obsType": "A",
+        "featureSelection": "A"
+      },
+      "x": 8,
+      "y": 3,
+      "w": 4,
+      "h": 3,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureSelection": "A"
+      },
+      "x": 8,
+      "y": 6,
+      "w": 4,
+      "h": 5,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 8,
+      "y": 11,
+      "w": 4,
+      "h": 1,
+      "props": {
+        "description": "This dataset contains spatial gene expression of an FFPE mouse small intestine section, profiled with 10x Genomics Visium HD.",
+        "descriptionType": "markdown"
+      }
+    }
+  ],
+  "initStrategy": "auto"
+}

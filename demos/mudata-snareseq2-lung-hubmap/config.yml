@@ -1,0 +1,3 @@
+output:
+- snareseq2_lung.h5mu.zarr
+- snareseq2_lung.genomic-profiles.zarr

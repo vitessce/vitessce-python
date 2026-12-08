@@ -90,11 +90,13 @@ notebook = [
   'starlette>=0.42.0',
   'tqdm>=4.1.0',
 ]
+# Outer environment for the Snakemake workflows in demos/.
+# The processing scripts in demos/*/src/ declare their own dependencies
+# via PEP 723 inline metadata and are run with `uv run --script`.
 demos = [
-  "pulp==2.7.0",
-  # snakemake>=8 removed the `subworkflow` directive used by demos/Snakefile.
-  "snakemake<8",
+  "snakemake>=9.0.0",
   "pyyaml",
+  "jinja2",
 ]
 # SpatialQuery
 sq = [
@@ -124,9 +126,6 @@ dev = [
 [tool.uv]
 default-groups = ["dev"]
 override-dependencies = []
-# datrie (a dependency of snakemake<8) 0.8.2 ships pre-generated C code
-# that fails to compile with GCC 14; 0.8.3 regenerates it via Cython.
-constraint-dependencies = ["datrie>=0.8.3"]
 
 [tool.hatch.build]
 exclude = [".github", ".claude", "docs", "demos", "binder"]

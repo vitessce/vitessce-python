@@ -1,33 +1,36 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#   "vitessce[all,notebook]",
+#   "anndata",
+# ]
+#
+# [tool.uv.sources]
+# # Use the local (repository) version of vitessce.
+# vitessce = { path = "../../..", editable = true }
+# ///
 import argparse
 from anndata import read_h5ad
-from vitessce.data_utils import (
-    to_uint8,
-    sort_var_axis,
-    optimize_adata,
-)
+from scipy.sparse import issparse
+from vitessce.data_utils import sort_var_axis
 
 
 def convert_h5ad_to_zarr(input_path, output_path):
     adata = read_h5ad(input_path)
 
-    # Store an expression matrix with only the highly variable genes.
-    adata = adata[:, adata.var['highly_variable']].copy()
+    # Reorder the genes axis: the highly variable genes first, ordered by
+    # hierarchical clustering, followed by the remaining genes.
+    hvg_mask = adata.var['highly_variable'].to_numpy()
+    hvg_leaf_list = sort_var_axis(adata[:, hvg_mask].X, adata.var.index.values[hvg_mask])
+    other_genes = adata.var.index.values[~hvg_mask].tolist()
+    adata = adata[:, list(hvg_leaf_list) + other_genes].copy()
 
-    # Reorder the genes axis after hierarchical clustering.
-    leaf_list = sort_var_axis(adata.X, adata.var.index.values)
-    adata = adata[:, leaf_list].copy()
+    # Vitessce can load a single gene's values efficiently from a CSC matrix.
+    if issparse(adata.X):
+        adata.X = adata.X.tocsc()
 
-    # Store expression matrix as uint8.
-    adata.layers['X_uint8'] = to_uint8(adata.X, norm_along="var")
-
-    adata = optimize_adata(
-        adata,
-        obs_cols=["CellType"],
-        obsm_keys=["X_umap"],
-        layer_keys=["X_uint8"]
-    )
-
-    adata.write_zarr(output_path)
+    # Chunk X by gene so that Vitessce can load one gene column at a time (if X is dense).
+    adata.write_zarr(output_path, chunks=[adata.shape[0], 10])
 
 
 if __name__ == '__main__':

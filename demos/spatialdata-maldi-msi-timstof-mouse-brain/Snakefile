@@ -1,0 +1,135 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# MALDI mass spectrometry imaging (MSI) of a sagittal mouse brain section,
+# acquired on a Bruker timsTOF fleX (MALDI, positive mode, 250-1200 Da, 5 um raster, 1007 x 1469 pixels).
+# - Source: Zenodo record 18326569, "Datasets used for the benchmarking and figures of the Thyra package article."
+#   https://zenodo.org/records/18326569 (DOI: 10.5281/zenodo.18326569)
+#   The record also has Xenium (13 GB) and H&E (851 MB) data of the same specimen, which are not used here.
+# - License: CC-BY-4.0.
+# - Converted with Thyra: https://github.com/M4i-Imaging-Mass-Spectrometry/thyra (PyPI: thyra)
+#   Tutorial for this dataset: https://M4i-Imaging-Mass-Spectrometry.github.io/thyra/tutorial/#part-2-the-published-example-dataset
+#
+# Requirements:
+# - About 60 GB of free disk: 19.1 GB archive, 19 GB extracted, plus the Thyra store and the output.
+# - Linux or Windows: Thyra reads Bruker timsTOF data with Bruker's SDK, which is not available for macOS.
+TAR_URL = "https://zenodo.org/api/records/18326569/files/MALDI-MSI_Sagittal_Mouse_Brain.tar.gz/content"
+TAR_MD5 = "1dbd2ea14dcb6bd99baf7af6ca843018"
+# Paths within the archive (note the spaces in the top-level folder name).
+TAR_TOP_DIR = "MALDI-MSI Sagittal Mouse Brain"
+D_DIR_NAME = "20240826_Xenium_0041899.d"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+# Select the most intense peaks of the average spectrum, rasterize the MSI pixels
+# to a Labels element annotated by a (pixels x peaks) table, cluster the pixels,
+# and keep the TIC image and the aligned optical image.
+rule make_vitessce_store:
+    input:
+        (DATA_DIR / "intermediate" / "maldi_msi_mouse_brain_thyra.spatialdata.zarr")
+    output:
+        directory(PROCESSED_DIR / "maldi_msi_mouse_brain.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "make_vitessce_store.py")
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=64_000, # max is 240GiB per job
+        cpus_per_task=4 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} \
+            -i {input} \
+            -o {output} \
+            --num-peaks 100 \
+            --n-clusters 10
+        '''
+
+# Convert the Bruker timsTOF .d acquisition (plus the optical images next to it)
+# to SpatialData with Thyra.
+rule convert_with_thyra:
+    input:
+        (RAW_DIR / "maldi_msi_extracted")
+    output:
+        directory(DATA_DIR / "intermediate" / "maldi_msi_mouse_brain_thyra.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "convert_with_thyra.py"),
+        d_dir_rel=f"{TAR_TOP_DIR}/{D_DIR_NAME}"
+    resources:
+        slurm_partition="medium",
+        runtime=60*24, # max is 5 days
+        mem_mb=120_000, # max is 240GiB per job
+        cpus_per_task=8 # max is 20 per job
+    shell:
+        '''
+        if [ "$(uname)" = "Darwin" ]; then
+            echo "Thyra cannot read Bruker timsTOF data on macOS (no Bruker SDK). Run this step on Linux or Windows." >&2
+            exit 1
+        fi
+        uv run --script {params.script} \
+            -i "{input}/{params.d_dir_rel}" \
+            -o {output}
+        '''
+
+rule extract_data:
+    input:
+        (RAW_DIR / "MALDI-MSI_Sagittal_Mouse_Brain.tar.gz")
+    output:
+        directory(RAW_DIR / "maldi_msi_extracted")
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        rm -rf {output} {output}.tmp
+        mkdir -p {output}.tmp
+        tar -xzf {input} -C {output}.tmp
+        mv {output}.tmp {output}
+        '''
+
+rule download_data:
+    output:
+        (RAW_DIR / "MALDI-MSI_Sagittal_Mouse_Brain.tar.gz")
+    params:
+        file_url=TAR_URL,
+        md5=TAR_MD5
+    resources:
+        slurm_partition="short",
+        runtime=60*12, # max is 12h
+        mem_mb=8_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        python3 -c "import hashlib, sys; h = hashlib.md5(); f = open(sys.argv[1], 'rb'); [h.update(b) for b in iter(lambda: f.read(1 << 24), b'')]; sys.exit(0 if h.hexdigest() == sys.argv[2] else 'MD5 mismatch for ' + sys.argv[1])" {output} {params.md5}
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

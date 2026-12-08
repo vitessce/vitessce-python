@@ -42,6 +42,11 @@ rule process_spatial_atac_rna:
         profiles=directory(PROCESSED_DIR / "spatial_atac_rna_mouse_brain.genomic-profiles.zarr"),
     params:
         script=(SRC_DIR / "process_spatial_atac_rna.py")
+    resources:
+        slurm_partition="short",
+        runtime=60*2, # max is 12h
+        mem_mb=32_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
     shell:
         '''
         uv run --script {params.script} \
@@ -60,6 +65,11 @@ rule untar_spatial:
         (RAW_DIR / "GSM6204623_MouseBrain_20um_spatial.tar.gz")
     output:
         directory(RAW_DIR / "MouseBrain_20um_spatial")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         tar -xzf {input} -C "$(dirname {output})"
@@ -72,6 +82,11 @@ rule download_data:
         filename="|".join([f.replace(".", r"\.") for f in FILE_URLS.keys()])
     params:
         file_url=lambda w: FILE_URLS[w.filename]
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
@@ -86,6 +101,11 @@ rule vitessce_config:
         (SRC_DIR / "vitessce_config.py")
     output:
         "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         uv run --script {input} -o {output}

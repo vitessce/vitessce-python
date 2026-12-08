@@ -284,6 +284,11 @@ rule all:
     params:
         should_upload=config.get("upload"),
         out_files=OUT_FILES
+    resources:
+        slurm_partition="short",
+        runtime=60*12, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
     run:
         if str2bool(str(params.should_upload)):
             print("Uploading")
@@ -309,6 +314,11 @@ rule fill_templates:
         ]
     params:
         version=BUCKET_VERSION
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         set -e

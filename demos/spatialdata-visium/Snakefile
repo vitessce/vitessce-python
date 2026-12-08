@@ -25,6 +25,11 @@ rule compute_hvg:
         directory(PROCESSED_DIR / "visium.spatialdata.zarr")
     params:
         script=(SRC_DIR / "compute_hvg.py")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=16_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
     shell:
         '''
         uv run --script {params.script} \
@@ -38,6 +43,11 @@ rule unzip_data:
         (RAW_DIR / "visium_spatialdata_0.7.1.zip")
     output:
         directory(RAW_DIR / "visium.spatialdata.zarr")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         rm -rf {output}.tmp
@@ -51,6 +61,11 @@ rule download_data:
         (RAW_DIR / "visium_spatialdata_0.7.1.zip")
     params:
         file_url=ZIP_URL
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
@@ -65,6 +80,11 @@ rule vitessce_config:
         (SRC_DIR / "vitessce_config.py")
     output:
         "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         uv run --script {input} -o {output}

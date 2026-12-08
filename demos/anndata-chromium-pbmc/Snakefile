@@ -30,6 +30,11 @@ rule process:
         directory(PROCESSED_DIR / "chromium_pbmc_healthy_donor.h5ad.zarr")
     params:
         script=(SRC_DIR / "process_chromium.py")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=16_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
     shell:
         '''
         uv run --script {params.script} \
@@ -43,6 +48,11 @@ rule download_data:
         (RAW_DIR / "Parent_NGSC3_DI_PBMC_filtered_feature_bc_matrix.h5")
     params:
         file_url=H5_URL
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
@@ -57,6 +67,11 @@ rule vitessce_config:
         (SRC_DIR / "vitessce_config.py")
     output:
         "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         uv run --script {input} -o {output}

@@ -28,6 +28,11 @@ rule convert_to_zarr:
         directory(PROCESSED_DIR / "marshall_2022_iscience.h5ad.zarr")
     params:
         script=(SRC_DIR / "convert_to_zarr.py")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=16_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
     shell:
         '''
         uv run --script {params.script} \
@@ -41,6 +46,11 @@ rule download_adata:
         (RAW_DIR / "marshall_2022_iscience.h5ad")
     params:
         file_url=H5AD_URL
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         curl -L -o {output} "{params.file_url}"
@@ -55,6 +65,11 @@ rule vitessce_config:
         (SRC_DIR / "vitessce_config.py")
     output:
         "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         uv run --script {input} -o {output}

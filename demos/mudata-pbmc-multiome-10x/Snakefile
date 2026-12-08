@@ -40,6 +40,11 @@ rule process_multiome:
         profiles=directory(PROCESSED_DIR / "pbmc_multiome_10x.genomic-profiles.zarr"),
     params:
         script=(SRC_DIR / "process_multiome.py")
+    resources:
+        slurm_partition="short",
+        runtime=60*2, # max is 12h
+        mem_mb=32_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
     shell:
         '''
         uv run --script {params.script} \
@@ -57,6 +62,11 @@ rule download_data:
         filename="|".join([f.replace(".", r"\.") for f in RAW_FILES])
     params:
         file_url=lambda w: f"{BASE_URL}_{w.filename}"
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
@@ -71,6 +81,11 @@ rule vitessce_config:
         (SRC_DIR / "vitessce_config.py")
     output:
         "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         uv run --script {input} -o {output}

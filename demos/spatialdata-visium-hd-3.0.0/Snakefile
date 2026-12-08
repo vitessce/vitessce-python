@@ -25,6 +25,11 @@ rule rasterize_bins:
         directory(PROCESSED_DIR / "visium_hd_3.0.0_io.spatialdata.zarr")
     params:
         script=(SRC_DIR / "rasterize_bins.py")
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=64_000, # max is 240GiB per job
+        cpus_per_task=4 # max is 20 per job
     shell:
         '''
         rm -rf {output} {output}.tmp
@@ -39,6 +44,11 @@ rule download_data:
         (RAW_DIR / "visium_hd_3.0.0_io_spatialdata_0.7.1.zip")
     params:
         file_url=ZIP_URL
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
@@ -53,6 +63,11 @@ rule vitessce_config:
         (SRC_DIR / "vitessce_config.py")
     output:
         "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         uv run --script {input} -o {output}

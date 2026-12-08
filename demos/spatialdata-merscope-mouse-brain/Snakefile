@@ -56,6 +56,11 @@ rule to_spatialdata:
         script=(SRC_DIR / "to_spatialdata.py"),
         region_name=REGION_NAME,
         z_layer=Z_LAYER
+    resources:
+        slurm_partition="short",
+        runtime=60*8, # max is 12h
+        mem_mb=120_000, # max is 240GiB per job
+        cpus_per_task=4 # max is 20 per job
     shell:
         '''
         uv run --script {params.script} \
@@ -74,6 +79,11 @@ rule boundaries_to_parquet:
     params:
         script=(SRC_DIR / "hdf5_boundaries_to_parquet.py"),
         z_layer=Z_LAYER
+    resources:
+        slurm_partition="short",
+        runtime=60*2, # max is 12h
+        mem_mb=32_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
     shell:
         '''
         uv run --script {params.script} -i {input} -o {output} -z {params.z_layer}
@@ -85,6 +95,11 @@ rule download_boundaries:
     params:
         list_url=BOUNDARIES_LIST_URL,
         bucket_url=BUCKET_URL
+    resources:
+        slurm_partition="short",
+        runtime=60*12, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         mkdir -p {output}
@@ -101,6 +116,11 @@ rule download_mosaic:
         (SLICE_DIR / "images" / "mosaic_{stain}_z{z}.tif")
     params:
         file_url=lambda w: f"{SLICE_URL}/images/mosaic_{w.stain}_z{w.z}.tif"
+    resources:
+        slurm_partition="short",
+        runtime=60*12, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
@@ -111,6 +131,11 @@ rule download_transform:
         (SLICE_DIR / "images" / "micron_to_mosaic_pixel_transform.csv")
     params:
         file_url=f"{SLICE_URL}/images/micron_to_mosaic_pixel_transform.csv"
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
@@ -123,6 +148,11 @@ rule download_csv:
         name="cell_by_gene|cell_metadata|detected_transcripts"
     params:
         file_url=lambda w: f"{SLICE_URL}/{w.name}.csv"
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
@@ -137,6 +167,11 @@ rule vitessce_config:
         (SRC_DIR / "vitessce_config.py")
     output:
         "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         uv run --script {input} -o {output}

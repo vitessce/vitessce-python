@@ -39,6 +39,11 @@ rule make_vitessce_store:
         directory(PROCESSED_DIR / "maldi_msi_mouse_brain.spatialdata.zarr")
     params:
         script=(SRC_DIR / "make_vitessce_store.py")
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=64_000, # max is 240GiB per job
+        cpus_per_task=4 # max is 20 per job
     shell:
         '''
         uv run --script {params.script} \
@@ -58,6 +63,11 @@ rule convert_with_thyra:
     params:
         script=(SRC_DIR / "convert_with_thyra.py"),
         d_dir_rel=f"{TAR_TOP_DIR}/{D_DIR_NAME}"
+    resources:
+        slurm_partition="medium",
+        runtime=60*24, # max is 5 days
+        mem_mb=120_000, # max is 240GiB per job
+        cpus_per_task=8 # max is 20 per job
     shell:
         '''
         if [ "$(uname)" = "Darwin" ]; then
@@ -74,6 +84,11 @@ rule extract_data:
         (RAW_DIR / "MALDI-MSI_Sagittal_Mouse_Brain.tar.gz")
     output:
         directory(RAW_DIR / "maldi_msi_extracted")
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         rm -rf {output} {output}.tmp
@@ -88,6 +103,11 @@ rule download_data:
     params:
         file_url=TAR_URL,
         md5=TAR_MD5
+    resources:
+        slurm_partition="short",
+        runtime=60*12, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
@@ -103,6 +123,11 @@ rule vitessce_config:
         (SRC_DIR / "vitessce_config.py")
     output:
         "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         uv run --script {input} -o {output}

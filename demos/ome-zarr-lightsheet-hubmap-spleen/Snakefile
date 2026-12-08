@@ -42,6 +42,11 @@ rule convert_to_ome_zarr:
         directory(PROCESSED_DIR / "lightsheet_hubmap_spleen.ome.zarr")
     params:
         script=(SRC_DIR / "ome_tiff_to_ome_zarr_3d.py")
+    resources:
+        slurm_partition="short",
+        runtime=60*2, # max is 12h
+        mem_mb=32_000, # max is 240GiB per job
+        cpus_per_task=4 # max is 20 per job
     shell:
         '''
         uv run --script {params.script} \
@@ -57,6 +62,11 @@ rule download_data:
         (RAW_DIR / "UFL0007-SP-2-3-1.ome.tif")
     params:
         file_url=OME_TIFF_URL
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         curl -L --retry 999 --retry-delay 3 -C - -A "vitessce-demos" -o {output} "{params.file_url}"
@@ -71,6 +81,11 @@ rule vitessce_config:
         (SRC_DIR / "vitessce_config.py")
     output:
         "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         uv run --script {input} -o {output}

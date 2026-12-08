@@ -34,6 +34,11 @@ rule convert_to_spatialdata:
         directory(PROCESSED_DIR / "aviti24_teton_hela_tnfa.spatialdata.zarr")
     params:
         script=(SRC_DIR / "convert_to_spatialdata.py")
+    resources:
+        slurm_partition="short",
+        runtime=60*2, # max is 12h
+        mem_mb=32_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
     shell:
         '''
         uv run --script {params.script} \
@@ -48,6 +53,11 @@ rule download_data:
         script=(SRC_DIR / "download_zip_member.py"),
         zip_url=ZIP_URL,
         zip_member=ZIP_MEMBER
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         uv run --script {params.script} \
@@ -65,6 +75,11 @@ rule vitessce_config:
         (SRC_DIR / "vitessce_config.py")
     output:
         "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         uv run --script {input} -o {output}

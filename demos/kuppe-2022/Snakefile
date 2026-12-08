@@ -47,6 +47,11 @@ rule convert_to_zarr:
         visium_ome=directory(PROCESSED_DIR / "kuppe_2022_nature.visium.ome.zarr")
     params:
         script=(SRC_DIR / "convert_to_zarr.py")
+    resources:
+        slurm_partition="short",
+        runtime=60*2, # max is 12h
+        mem_mb=64_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
     shell:
         '''
         uv run --script {params.script} \
@@ -71,6 +76,11 @@ rule unzip:
         (IMG_DIR / "tissue_hires_image.png"),
         (IMG_DIR / "tissue_positions_list.csv"),
         (IMG_DIR / "scalefactors_json.json")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         unzip -o {input} -d "$(dirname {input})"
@@ -82,6 +92,11 @@ rule untar:
         (RAW_DIR / "10X_Visium_ACH0012.tar.gz")
     output:
         (RAW_DIR / "ACH0012" / "outs" / "spatial_ACH0012_spatial.zip")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         tar -xvzf {input} -C "$(dirname {input})"
@@ -93,6 +108,11 @@ rule download_visium_gt_iz_p9_tar:
         (RAW_DIR / "10X_Visium_ACH0012.tar.gz")
     params:
         file_url=VISIUM_GT_IZ_P9_TAR_URL
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
@@ -104,6 +124,11 @@ rule download_visium_gt_iz_p9:
         (RAW_DIR / "visium_gt_iz_p9.h5ad")
     params:
         file_url=VISIUM_GT_IZ_P9_URL
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
@@ -114,6 +139,11 @@ rule download_rna:
         (RAW_DIR / "rna.h5ad")
     params:
         file_url=SN_RNA_URL
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
@@ -124,6 +154,11 @@ rule download_atac:
         (RAW_DIR / "atac.h5ad")
     params:
         file_url=SN_ATAC_URL
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
@@ -138,6 +173,11 @@ rule vitessce_config:
         (SRC_DIR / "vitessce_config.py")
     output:
         "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         uv run --script {input} -o {output}

@@ -45,6 +45,11 @@ rule convert_to_spatialdata:
         directory(PROCESSED_DIR / "stellaromics_pyxa_small.spatialdata.zarr")
     params:
         script=(SRC_DIR / "convert_to_spatialdata.py")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=16_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
     shell:
         '''
         uv run --script {params.script} \
@@ -59,6 +64,11 @@ rule download_data:
         file_url=lambda wildcards: f"{HF_BASE_URL}/{wildcards.filename}"
     wildcard_constraints:
         filename="|".join([f.replace(".", r"\.") for f in PYXA_FILES])
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
@@ -73,6 +83,11 @@ rule vitessce_config:
         (SRC_DIR / "vitessce_config.py")
     output:
         "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         uv run --script {input} -o {output}

@@ -50,6 +50,11 @@ rule convert_to_spatialdata:
         directory(PROCESSED_DIR / "spatial_cut_and_tag_rna_mouse_brain_h3k27me3.spatialdata.zarr")
     params:
         script=(SRC_DIR / "convert_to_spatialdata.py")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=16_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
     shell:
         # Note: the spatial/ directory is derived from an input path (rather than a param),
         # so that the module prefix is applied when this Snakefile is used as a module of ../Snakefile.
@@ -71,6 +76,11 @@ rule fragments_to_gene_scores:
     params:
         script=(SRC_DIR / "fragments_to_gene_scores.py")
     threads: 4
+    resources:
+        slurm_partition="short",
+        runtime=60*2, # max is 12h
+        mem_mb=32_000, # max is 240GiB per job
+        cpus_per_task=4 # max is 20 per job
     shell:
         '''
         uv run --script {params.script} \
@@ -85,6 +95,11 @@ rule untar_spatial:
         (RAW_DIR / "GSM6753044_MouseBrain_20um_100barcodes_H3K27me3_spatial.tar.gz")
     output:
         (SPATIAL_DIR / "tissue_positions_list.csv")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         INTERIM_DIR="$(dirname "$(dirname {output})")"
@@ -100,6 +115,11 @@ rule download_data:
         filename="|".join([re.escape(f) for f in FILES.keys()])
     params:
         file_url=lambda w: FILES[w.filename]
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
@@ -114,6 +134,11 @@ rule vitessce_config:
         (SRC_DIR / "vitessce_config.py")
     output:
         "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         uv run --script {input} -o {output}

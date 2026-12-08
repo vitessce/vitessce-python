@@ -117,3 +117,58 @@ Configure the AWS CLI by setting AWS environment variables ([reference](https://
 ```sh
 uv run snakemake --cores all --rerun-triggers mtime --config upload=true
 ```
+
+### Run on a SLURM cluster
+
+Snakemake 8+ replaced the `--slurm` flag with an executor plugin. Install it into the environment alongside the `demos` extra:
+
+```sh
+# source ~/.bashrc_mark
+# ssh-add ~/.ssh/my_id
+
+# cd research/vitessce-python
+# uv sync --extra demos
+# source .venv/bin/activate
+# unset CONDA_PREFIX
+uv pip install snakemake-executor-plugin-slurm
+```
+
+Then, from within the `demos` directory:
+
+```sh
+export SLURM_ACCOUNT=$(sshare -u me -U | cut -d ' ' -f 1 | tail -n 1)
+
+uv run snakemake --executor slurm -j 10 \
+  --rerun-triggers mtime \
+  --keep-incomplete --keep-going --latency-wait 30 \
+  --default-resources slurm_account=$SLURM_ACCOUNT slurm_partition=short runtime=30 mem_mb=8000
+```
+
+Notes:
+- `runtime` is in minutes (strings such as `runtime="2h"` also work). If `slurm_account` is omitted, the plugin tries to guess it, but setting it explicitly is safer.
+- Without `mem_mb`, jobs get Snakemake's default (about 1 GB or twice the input size), which is too little for most SpatialData and AnnData demos. Adjust the global default as needed, or set `resources: mem_mb=..., runtime=...` on individual heavy rules.
+- A rule's `threads:` maps to `--cpus-per-task`.
+- `uv` must be on the `PATH` on the compute nodes, and `UV_CACHE_DIR` should be on a shared filesystem so that each job does not reinstall its script's dependencies.
+- The Snakemake controller process must stay alive for the whole run. Start it in `tmux` or `screen` on the login node, or submit it as its own long-running, low-resource `sbatch` job.
+- Use `--dry-run` first to check that the jobs resolve.
+
+Optionally, move these flags into a [profile](https://snakemake.readthedocs.io/en/stable/executing/cli.html#profiles), e.g., `~/.config/snakemake/slurm/config.yaml`:
+
+```yaml
+executor: slurm
+jobs: 10
+latency-wait: 30
+keep-going: true
+keep-incomplete: true
+rerun-triggers: mtime
+default-resources:
+  slurm_partition: short
+  runtime: 30
+  mem_mb: 8000
+```
+
+and run:
+
+```sh
+uv run snakemake --profile slurm --default-resources slurm_account=$SLURM_ACCOUNT
+```

@@ -38,6 +38,11 @@ rule convert_to_spatialdata:
         script=(SRC_DIR / "convert_to_spatialdata.py"),
         scan=SCAN,
         channel_names=CHANNEL_NAMES
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=32_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
     shell:
         '''
         uv run --script {params.script} -i {input.image} -c {input.counts} -s {params.scan} -o {output} --channel_names "{params.channel_names}"
@@ -50,6 +55,11 @@ rule extract_image:
         (RAW_DIR / "mu_dev_E11_image_files" / f"{SCAN}.ome.tiff")
     params:
         member=f"mu_dev_E11_image_files/{SCAN}.ome.tiff"
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         tar -xzf {input} -C "$(dirname {input})" {params.member}
@@ -61,6 +71,11 @@ rule extract_counts:
         (RAW_DIR / "mu_dev_count_results.tar.gz")
     output:
         (RAW_DIR / "mu_dev_count_results" / "Export4_NormalizationQ3.xlsx")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         tar -xzf {input} -C "$(dirname {input})" mu_dev_count_results/Export4_NormalizationQ3.xlsx
@@ -74,6 +89,11 @@ rule download_data:
         file_url=lambda w: f"{SOA_BUCKET_URL}/{w.filename}.tar.gz"
     wildcard_constraints:
         filename="mu_dev_count_results|mu_dev_E11_image_files"
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
@@ -88,6 +108,11 @@ rule vitessce_config:
         (SRC_DIR / "vitessce_config.py")
     output:
         "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
     shell:
         '''
         uv run --script {input} -o {output}

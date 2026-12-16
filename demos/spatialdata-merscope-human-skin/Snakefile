@@ -18,7 +18,7 @@ DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
 #
 # Download size: ~6 GB (five uncompressed 1.2 GB mosaic images at z-plane 3; the tables,
 # Baysor boundaries, and transcripts are ~15 MB in total).
-RUN_URL = "https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/376/S-BIAD2376/Files/nsatlas/merfish/202311011251_D082--5-8--11012023_VMSC02301"
+RUN_URL = "ftp://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/376/S-BIAD2376/Files/nsatlas/merfish/202311011251_D082--5-8--11012023_VMSC02301"
 REGION_NAME = "region_0"
 REGION_URL = f"{RUN_URL}/{REGION_NAME}"
 # The middle of the 7 z-planes (z0 to z6), used for both the images and the cell boundaries.

@@ -17,7 +17,7 @@ DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
 #   https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/491/S-BIAD2491/Files/LyophilizationTest_FigS2/
 # License: CC BY 4.0.
 QPTIFF_NAME = "100124_fresh_lyo_Pap_noOT2_Slide1.er.qptiff"
-QPTIFF_URL = f"https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/491/S-BIAD2491/Files/LyophilizationTest_FigS2/{QPTIFF_NAME}"
+QPTIFF_URL = f"ftp://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/491/S-BIAD2491/Files/LyophilizationTest_FigS2/{QPTIFF_NAME}"
 
 rule all:
     input:

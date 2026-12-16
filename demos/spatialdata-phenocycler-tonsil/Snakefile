@@ -22,7 +22,7 @@ DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
 # The 233 MB cluster GeoJSON is not needed: the clusters are joined to the mask labels instead.
 SLIDE = 10
 FOV = 1
-ANNOTATION_URL = "https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/491/S-BIAD2491/Files/Annotation"
+ANNOTATION_URL = "ftp://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/491/S-BIAD2491/Files/Annotation"
 CLUSTERING_ID = "ed5c9413-5145-4cbb-937a-5512d62fdc98"
 FILES = {
     "image": f"input/ometiff/slide{SLIDE}_FOV{FOV}.ome.tiff",

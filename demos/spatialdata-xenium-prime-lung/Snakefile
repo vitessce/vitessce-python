@@ -21,7 +21,7 @@ DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
 # Download size: roughly 16 GB per section, mostly the DAPI z-stack (morphology.ome.tif, e.g.
 # 14.8 GB for GSK_A28LNG0FFPE1S62_X) and the transcripts (~0.8 GB).
 SECTION = "GSK_A61LNG3FFPE1S14_X"
-FILES_URL = "https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/797/S-BIAD3797/Files/gsk_xenium"
+FILES_URL = "ftp://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/797/S-BIAD3797/Files/gsk_xenium"
 SUFFIXES = [
     "cells.parquet",
     "cell_boundaries.parquet",

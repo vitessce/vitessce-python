@@ -21,7 +21,7 @@ DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
 # License: CC0 1.0.
 # The deposit has no cell type annotations, so the script computes Leiden clusters.
 RUN = "Run5654_399G0_32G77"
-FILES_URL = "https://ftp.ebi.ac.uk/biostudies/fire/S-BSST/483/S-BSST1483/Files"
+FILES_URL = "ftp://ftp.ebi.ac.uk/biostudies/fire/S-BSST/483/S-BSST1483/Files"
 RUN_FILES = [
     f"{RUN}_exprMat_file.csv",
     f"{RUN}_metadata_file.csv",

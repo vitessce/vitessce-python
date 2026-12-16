@@ -1,0 +1,94 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# 10x Genomics Xenium (Xenium Prime / Human 5K panel) of a fresh-frozen biopsy of an atopic dermatitis
+# (eczema) lesion from the lower back, taken before dupilumab treatment (~22,000 cells), from the
+# MintFlow study of tissue microenvironments.
+# Publication: Akbarnejad A, Steele L et al. (2025) "Mapping and reprogramming human tissue
+#   microenvironments with MintFlow", bioRxiv. https://doi.org/10.1101/2025.06.24.661094
+# Source: BioImage Archive S-BIAD4382 (no login), a standard Xenium Onboard Analysis output directory:
+#   https://www.ebi.ac.uk/biostudies/BioImages/studies/S-BIAD4382
+#   https://ftp.ebi.ac.uk/pub/databases/biostudies/S-BIAD/382/S-BIAD4382/Files/
+# License: CC0 1.0.
+#
+# Download size: ~0.5 GB plus the morphology_focus images (the 2 GB morphology.ome.tif z-stack
+# and the CSV/zarr duplicates of the parquet files are not downloaded).
+RUN_NAME = "output-XETG00055__0071160__BK65-SKI-21-FO-1-S4-B1__20251204__150948"
+RUN_URL = f"https://ftp.ebi.ac.uk/pub/databases/biostudies/S-BIAD/382/S-BIAD4382/Files/{RUN_NAME}"
+RUN_FILES = [
+    "experiment.xenium",
+    "gene_panel.json",
+    "metrics_summary.csv",
+    "cells.parquet",
+    "cell_boundaries.parquet",
+    "nucleus_boundaries.parquet",
+    "transcripts.parquet",
+    "cell_feature_matrix.h5",
+    "analysis.zarr.zip",
+] + [ f"morphology_focus/morphology_focus_{i:04d}.ome.tif" for i in range(4) ]
+RUN_DIR = RAW_DIR / RUN_NAME
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+rule to_spatialdata:
+    input:
+        [ (RUN_DIR / f) for f in RUN_FILES ]
+    output:
+        directory(PROCESSED_DIR / "xenium_5k_skin_atopic_dermatitis.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "to_spatialdata.py"),
+        run_dir=RUN_DIR
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=64_000, # max is 240GiB per job
+        cpus_per_task=4 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} -i {params.run_dir} -o {output}
+        '''
+
+rule download_file:
+    output:
+        (RUN_DIR / "{path}")
+    wildcard_constraints:
+        path="|".join(f.replace(".", "\\.") for f in RUN_FILES)
+    params:
+        file_url=lambda w: f"{RUN_URL}/{w.path}"
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

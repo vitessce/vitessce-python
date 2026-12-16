@@ -1,0 +1,88 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# 10x Genomics Visium section of human first-trimester decidua basalis invaded by
+# extravillous trophoblasts (GEO sample GSM9080376, Space Ranger sample 148071; 871 spots).
+# Publication: Moser G et al. (2026) "Remodeling lesions locate at sites of strong extravillous
+#   trophoblast invasion and are associated with neutrophil presence in the human first-trimester
+#   decidua", Human Reproduction. https://doi.org/10.1093/humrep/deag078
+# Source: NCBI GEO supplementary files (no login):
+#   https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM9080376
+#   https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM9080nnn/GSM9080376/suppl/
+# License: no restrictions (NCBI GEO data are free to use; see https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html).
+# GEO has no cell type annotations for this sample, so the script computes Leiden clusters.
+SAMPLE_PREFIX = "GSM9080376_148071"
+GEO_URL = "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM9080nnn/GSM9080376/suppl"
+GEO_FILES = [
+    "matrix.mtx.gz",
+    "barcodes.tsv.gz",
+    "features.tsv.gz",
+    "tissue_positions_list.csv.gz",
+    "scalefactors_json.json.gz",
+    "tissue_hires_image.png.gz",
+]
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+rule to_spatialdata:
+    input:
+        [ (RAW_DIR / f"{SAMPLE_PREFIX}_{f}") for f in GEO_FILES ]
+    output:
+        directory(PROCESSED_DIR / "visium_decidua_gsm9080376.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "to_spatialdata.py"),
+        prefix=SAMPLE_PREFIX
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=8_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} -i "$(dirname {input[0]})" -p {params.prefix} -o {output}
+        '''
+
+rule download_file:
+    output:
+        (RAW_DIR / (SAMPLE_PREFIX + "_{name}"))
+    wildcard_constraints:
+        name="|".join(f.replace(".", "\\.") for f in GEO_FILES)
+    params:
+        file_url=lambda w: f"{GEO_URL}/{SAMPLE_PREFIX}_{w.name}"
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

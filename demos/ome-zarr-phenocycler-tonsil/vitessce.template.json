@@ -1,0 +1,59 @@
+{
+  "version": "1.0.18",
+  "name": "PhenoCycler-Fusion human tonsil, 19-plex (S-BIAD2491)",
+  "description": "Fresh vs. lyophilized antibody staining of two FFPE tonsil sections",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "PhenoCycler tonsil",
+      "files": [
+        {
+          "fileType": "image.ome-zarr",
+          "url": "{{ base_url }}/phenocycler_tonsil_lyophilization.ome.zarr"
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 8,
+      "h": 12
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 8,
+      "y": 0,
+      "w": 4,
+      "h": 10
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 8,
+      "y": 10,
+      "w": 4,
+      "h": 2,
+      "props": {
+        "description": "This dataset contains a whole-slide multiplexed immunofluorescence scan (18 markers and DAPI) of two FFPE human tonsil sections, stained with fresh (top) and lyophilized (bottom) antibodies, profiled with Akoya PhenoCycler-Fusion. The data are from [Lee et al., BioImage Archive S-BIAD2491](https://doi.org/10.6019/S-BIAD2491).",
+        "descriptionType": "markdown"
+      }
+    }
+  ],
+  "initStrategy": "auto"
+}

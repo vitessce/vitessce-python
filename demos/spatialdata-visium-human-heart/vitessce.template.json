@@ -1,0 +1,224 @@
+{
+  "version": "1.0.18",
+  "name": "Visium adult human heart",
+  "description": "Kanemaru et al. 2023 cardiac niches (CELLxGENE), sample HCAHeartST13233999",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "Visium human heart",
+      "files": [
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/visium_human_heart.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/table/X",
+              "initialFeatureFilterPath": "tables/table/var/highly_variable"
+            },
+            "obsSets": {
+              "obsSets": [
+                {
+                  "name": "Region annotation",
+                  "path": "tables/table/obs/annotation_final"
+                },
+                {
+                  "name": "Cell type (Cell Ontology)",
+                  "path": "tables/table/obs/cell_type"
+                }
+              ],
+              "tablePath": "tables/table"
+            },
+            "obsSpots": {
+              "path": "shapes/spots",
+              "tablePath": "tables/table",
+              "coordinateSystem": "global"
+            },
+            "image": {
+              "path": "images/fullres_image",
+              "coordinateSystem": "global"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "spot",
+            "featureType": "gene",
+            "featureValueType": "expression"
+          }
+        },
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/visium_human_heart.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/cell_abundance/X"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "spot",
+            "featureType": "cellType",
+            "featureValueType": "abundance"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "imageLayer": {
+      "init_A_image_0": "__dummy__"
+    },
+    "photometricInterpretation": {
+      "init_A_image_0": "RGB"
+    },
+    "metaCoordinationScopes": {
+      "init_A_image_0": {
+        "imageLayer": [
+          "init_A_image_0"
+        ]
+      },
+      "init_A_obsSpots_0": {
+        "spotLayer": [
+          "init_A_obsSpots_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_A_image_0": {
+        "imageLayer": {
+          "photometricInterpretation": {
+            "init_A_image_0": "init_A_image_0"
+          }
+        }
+      },
+      "init_A_obsSpots_0": {
+        "spotLayer": {
+          "obsColorEncoding": {
+            "init_A_obsSpots_0": "init_A_obsSpots_0"
+          }
+        }
+      }
+    },
+    "spotLayer": {
+      "init_A_obsSpots_0": "__dummy__"
+    },
+    "obsColorEncoding": {
+      "init_A_obsSpots_0": "cellSetSelection"
+    },
+    "obsType": {
+      "A": "spot"
+    },
+    "featureType": {
+      "A": "gene",
+      "B": "cellType"
+    },
+    "featureValueType": {
+      "A": "expression",
+      "B": "abundance"
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSpots_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSpots_0"
+        ],
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 7,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSpots_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSpots_0"
+        ],
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "x": 6,
+      "y": 0,
+      "w": 3,
+      "h": 3,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "x": 6,
+      "y": 3,
+      "w": 3,
+      "h": 3,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A"
+      },
+      "x": 9,
+      "y": 0,
+      "w": 3,
+      "h": 7,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "heatmap",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "B",
+        "featureValueType": "B"
+      },
+      "x": 0,
+      "y": 7,
+      "w": 12,
+      "h": 5,
+      "props": {
+        "transpose": true
+      },
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 6,
+      "y": 6,
+      "w": 3,
+      "h": 0,
+      "props": {
+        "description": "This dataset contains spatial gene expression of an adult human heart section, profiled with 10x Genomics Visium, with cell2location estimates of cell type abundance per spot. The data are described in [Kanemaru et al., Nature 2023](https://doi.org/10.1038/s41586-023-06311-1) and were obtained from [CELLxGENE Discover](https://cellxgene.cziscience.com/collections/3116d060-0a8e-4767-99bb-e866badea1ed).",
+        "descriptionType": "markdown"
+      }
+    }
+  ],
+  "initStrategy": "auto"
+}

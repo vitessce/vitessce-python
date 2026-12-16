@@ -1,0 +1,234 @@
+{
+  "version": "1.0.18",
+  "name": "Visium human first-trimester decidua (GSM9080376)",
+  "description": "Moser et al. 2026, with Leiden clusters computed in the processing script",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "Visium decidua",
+      "files": [
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/visium_decidua_gsm9080376.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/table/X",
+              "initialFeatureFilterPath": "tables/table/var/highly_variable"
+            },
+            "obsSets": {
+              "obsSets": [
+                {
+                  "name": "Leiden",
+                  "path": "tables/table/obs/leiden"
+                }
+              ],
+              "tablePath": "tables/table"
+            },
+            "obsSpots": {
+              "path": "shapes/spots",
+              "tablePath": "tables/table",
+              "coordinateSystem": "global"
+            },
+            "image": {
+              "path": "images/hires_image",
+              "coordinateSystem": "global"
+            },
+            "obsEmbedding": [
+              {
+                "path": "tables/table/obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "UMAP"
+              }
+            ]
+          },
+          "coordinationValues": {
+            "obsType": "spot",
+            "featureType": "gene",
+            "featureValueType": "expression"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "embeddingType": {
+      "A": "UMAP"
+    },
+    "imageLayer": {
+      "init_A_image_0": "__dummy__"
+    },
+    "photometricInterpretation": {
+      "init_A_image_0": "RGB"
+    },
+    "metaCoordinationScopes": {
+      "init_A_image_0": {
+        "imageLayer": [
+          "init_A_image_0"
+        ]
+      },
+      "init_A_obsSpots_0": {
+        "spotLayer": [
+          "init_A_obsSpots_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_A_image_0": {
+        "imageLayer": {
+          "photometricInterpretation": {
+            "init_A_image_0": "init_A_image_0"
+          }
+        }
+      },
+      "init_A_obsSpots_0": {
+        "spotLayer": {
+          "obsColorEncoding": {
+            "init_A_obsSpots_0": "init_A_obsSpots_0"
+          }
+        }
+      }
+    },
+    "spotLayer": {
+      "init_A_obsSpots_0": "__dummy__"
+    },
+    "obsColorEncoding": {
+      "init_A_obsSpots_0": "geneSelection"
+    },
+    "obsType": {
+      "A": "spot"
+    },
+    "featureType": {
+      "A": "gene"
+    },
+    "featureValueType": {
+      "A": "expression"
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSpots_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSpots_0"
+        ],
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 7,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSpots_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSpots_0"
+        ],
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "x": 6,
+      "y": 0,
+      "w": 3,
+      "h": 3,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "x": 6,
+      "y": 3,
+      "w": 3,
+      "h": 3,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "x": 9,
+      "y": 0,
+      "w": 3,
+      "h": 3,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "embeddingType": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "x": 9,
+      "y": 3,
+      "w": 3,
+      "h": 3,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "heatmap",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "x": 0,
+      "y": 7,
+      "w": 12,
+      "h": 5,
+      "props": {
+        "transpose": true
+      },
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 6,
+      "y": 6,
+      "w": 3,
+      "h": 0,
+      "props": {
+        "description": "This dataset contains spatial gene expression of human first-trimester decidua basalis invaded by extravillous trophoblasts, profiled with 10x Genomics Visium. The data are described in [Moser et al., Human Reproduction 2026](https://doi.org/10.1093/humrep/deag078) and were obtained from GEO ([GSM9080376](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM9080376)). Leiden clusters were computed in the processing script.",
+        "descriptionType": "markdown"
+      }
+    }
+  ],
+  "initStrategy": "auto"
+}

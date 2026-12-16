@@ -1,0 +1,99 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# Vizgen MERSCOPE (MERFISH) of normal adult human skin on a 499-gene panel, with the study's
+# Baysor cell segmentation (3,003 cells in region_0 of run 202311011251_D082--5-8--11012023_VMSC02301).
+# Publication: Restrepo P et al. (2026) "A single-cell spatial census of human skin anatomy",
+#   Nature Genetics. https://doi.org/10.1038/s41588-026-02552-8
+# Source: BioImage Archive S-BIAD2376 (no login):
+#   https://www.ebi.ac.uk/biostudies/BioImages/studies/S-BIAD2376
+#   https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/376/S-BIAD2376/Files/nsatlas/merfish/
+# License: CC BY 4.0.
+#
+# Download size: ~6 GB (five uncompressed 1.2 GB mosaic images at z-plane 3; the tables,
+# Baysor boundaries, and transcripts are ~15 MB in total).
+RUN_URL = "https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/376/S-BIAD2376/Files/nsatlas/merfish/202311011251_D082--5-8--11012023_VMSC02301"
+REGION_NAME = "region_0"
+REGION_URL = f"{RUN_URL}/{REGION_NAME}"
+# The middle of the 7 z-planes (z0 to z6), used for both the images and the cell boundaries.
+Z_LAYER = 3
+STAINS = ["DAPI", "PolyT", "Cellbound1", "Cellbound2", "Cellbound3"]
+REGION_FILES = [
+    "baysor_cell_by_gene.csv",
+    "baysor_cell_metadata.csv",
+    "baysor_micron_space.parquet",
+    "detected_transcripts.csv",
+    "images/micron_to_mosaic_pixel_transform.csv",
+] + [ f"images/mosaic_{stain}_z{Z_LAYER}.tif" for stain in STAINS ]
+REGION_DIR = RAW_DIR / REGION_NAME
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+rule to_spatialdata:
+    input:
+        [ (REGION_DIR / f) for f in REGION_FILES ]
+    output:
+        directory(PROCESSED_DIR / "merscope_human_skin_region_0.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "to_spatialdata.py"),
+        region_dir=REGION_DIR,
+        region_name=REGION_NAME,
+        z_layer=Z_LAYER
+    resources:
+        slurm_partition="short",
+        runtime=60*2, # max is 12h
+        mem_mb=32_000, # max is 240GiB per job
+        cpus_per_task=4 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} \
+            -i {params.region_dir} \
+            -r {params.region_name} \
+            -z {params.z_layer} \
+            -o {output}
+        '''
+
+rule download_file:
+    output:
+        (REGION_DIR / "{path}")
+    wildcard_constraints:
+        path="|".join(f.replace(".", "\\.") for f in REGION_FILES)
+    params:
+        file_url=lambda w: f"{REGION_URL}/{w.path}"
+    resources:
+        slurm_partition="short",
+        runtime=60*6, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

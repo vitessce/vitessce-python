@@ -16,6 +16,7 @@ BUCKET = PosixPath(BUCKET_NAME) / "vitessce-python-demos" / BUCKET_VERSION
 # To add a demo, append its directory name here and add
 # a corresponding `module` + `use rule` block below.
 DEMO_DIRS = [
+    "anndata-chromium-fetal-lung",
     "anndata-chromium-pbmc",
     "anndata-parse-pbmc",
     "combat-2022",
@@ -26,27 +27,39 @@ DEMO_DIRS = [
     "meta-2022-azimuth",
     "mudata-cite-seq-pbmc",
     "mudata-pbmc-multiome-10x",
-    "mudata-snareseq2-lung-hubmap",
-    "ome-zarr-lightsheet-hubmap-spleen",
+    # "mudata-snareseq2-lung-hubmap",  # HuBMAP URLs down for maintenance
+    # "ome-zarr-lightsheet-hubmap-spleen",  # HuBMAP URLs down for maintenance
+    "ome-zarr-phenocycler-tonsil",
+    "spatialdata-atera-breast-cancer",
     "spatialdata-atera-kidney",
     "spatialdata-aviti24-teton-hela-tnfa",
-    "spatialdata-codex-hubmap-large-intestine",
+    # "spatialdata-codex-hubmap-large-intestine",  # HuBMAP URLs down for maintenance
     "spatialdata-cosmx-nsclc",
+    "spatialdata-cosmx-synovium",
     "spatialdata-dbit-seq-mouse-embryo",
     "spatialdata-geomx-mouse-embryo",
     "spatialdata-merfish-zhuang-abca-4",
+    "spatialdata-merscope-human-skin",
     "spatialdata-merscope-mouse-brain",
-    "spatialdata-mibi-hubmap-uterus",
+    # "spatialdata-mibi-hubmap-uterus",  # HuBMAP URLs down for maintenance
     "spatialdata-opendvp-tnbc",
     "spatialdata-openst-mouse-hippocampus",
-    "spatialdata-slide-seq-hubmap-kidney",
+    "spatialdata-phenocycler-tonsil",
+    # "spatialdata-slide-seq-hubmap-kidney",  # HuBMAP URLs down for maintenance
     "spatialdata-spatial-atac-rna-mouse-brain",
     "spatialdata-spatial-cut-and-tag-rna-mouse-brain",
     "spatialdata-stellaromics-pyxa-small",
     "spatialdata-visium",
+    "spatialdata-visium-cytassist-breast-cancer",
+    "spatialdata-visium-decidua",
     "spatialdata-visium-hd-3.0.0",
     "spatialdata-visium-hd-4.0.1",
+    "spatialdata-visium-human-heart",
+    "spatialdata-xenium-5k-skin",
+    "spatialdata-xenium-osteosarcoma",
+    "spatialdata-xenium-prime-lung",
     "spatialdata-xenium-rep1",
+    "spatialdata-xenium-sea-ad-caudate",
 ]
 
 # Demos that are registered as modules (so their rules can be run explicitly,
@@ -55,9 +68,12 @@ DEMO_DIRS = [
 #   (the Illumina demo dataset is behind a registration form).
 # - spatialdata-maldi-msi-timstof-mouse-brain: Thyra can only read Bruker timsTOF .d data
 #   on Linux/Windows, and the raw download is ~19 GB.
+# - spatialdata-xenium-lynx-liver: the data are licensed CC BY-NC-ND 4.0, whose NoDerivatives term
+#   may not allow redistributing a converted copy.
 MANUAL_DEMO_DIRS = [
     "spatialdata-illumina-stratamap-mouse-kidney",
     "spatialdata-maldi-msi-timstof-mouse-brain",
+    "spatialdata-xenium-lynx-liver",
 ]
 
 module combat_2022:
@@ -144,17 +160,17 @@ module mudata_pbmc_multiome_10x:
 
 use rule * from mudata_pbmc_multiome_10x as mudata_pbmc_multiome_10x_*
 
-module mudata_snareseq2_lung_hubmap:
-    snakefile: "mudata-snareseq2-lung-hubmap/Snakefile"
-    prefix: "mudata-snareseq2-lung-hubmap"
+# module mudata_snareseq2_lung_hubmap:
+#     snakefile: "mudata-snareseq2-lung-hubmap/Snakefile"
+#     prefix: "mudata-snareseq2-lung-hubmap"
+#
+# use rule * from mudata_snareseq2_lung_hubmap as mudata_snareseq2_lung_hubmap_*
 
-use rule * from mudata_snareseq2_lung_hubmap as mudata_snareseq2_lung_hubmap_*
-
-module ome_zarr_lightsheet_hubmap_spleen:
-    snakefile: "ome-zarr-lightsheet-hubmap-spleen/Snakefile"
-    prefix: "ome-zarr-lightsheet-hubmap-spleen"
-
-use rule * from ome_zarr_lightsheet_hubmap_spleen as ome_zarr_lightsheet_hubmap_spleen_*
+# module ome_zarr_lightsheet_hubmap_spleen:
+#     snakefile: "ome-zarr-lightsheet-hubmap-spleen/Snakefile"
+#     prefix: "ome-zarr-lightsheet-hubmap-spleen"
+#
+# use rule * from ome_zarr_lightsheet_hubmap_spleen as ome_zarr_lightsheet_hubmap_spleen_*
 
 module spatialdata_atera_kidney:
     snakefile: "spatialdata-atera-kidney/Snakefile"
@@ -168,11 +184,11 @@ module spatialdata_aviti24_teton_hela_tnfa:
 
 use rule * from spatialdata_aviti24_teton_hela_tnfa as spatialdata_aviti24_teton_hela_tnfa_*
 
-module spatialdata_codex_hubmap_large_intestine:
-    snakefile: "spatialdata-codex-hubmap-large-intestine/Snakefile"
-    prefix: "spatialdata-codex-hubmap-large-intestine"
-
-use rule * from spatialdata_codex_hubmap_large_intestine as spatialdata_codex_hubmap_large_intestine_*
+# module spatialdata_codex_hubmap_large_intestine:
+#     snakefile: "spatialdata-codex-hubmap-large-intestine/Snakefile"
+#     prefix: "spatialdata-codex-hubmap-large-intestine"
+#
+# use rule * from spatialdata_codex_hubmap_large_intestine as spatialdata_codex_hubmap_large_intestine_*
 
 module spatialdata_cosmx_nsclc:
     snakefile: "spatialdata-cosmx-nsclc/Snakefile"
@@ -216,11 +232,11 @@ module spatialdata_merscope_mouse_brain:
 
 use rule * from spatialdata_merscope_mouse_brain as spatialdata_merscope_mouse_brain_*
 
-module spatialdata_mibi_hubmap_uterus:
-    snakefile: "spatialdata-mibi-hubmap-uterus/Snakefile"
-    prefix: "spatialdata-mibi-hubmap-uterus"
-
-use rule * from spatialdata_mibi_hubmap_uterus as spatialdata_mibi_hubmap_uterus_*
+# module spatialdata_mibi_hubmap_uterus:
+#     snakefile: "spatialdata-mibi-hubmap-uterus/Snakefile"
+#     prefix: "spatialdata-mibi-hubmap-uterus"
+#
+# use rule * from spatialdata_mibi_hubmap_uterus as spatialdata_mibi_hubmap_uterus_*
 
 module spatialdata_opendvp_tnbc:
     snakefile: "spatialdata-opendvp-tnbc/Snakefile"
@@ -234,11 +250,11 @@ module spatialdata_openst_mouse_hippocampus:
 
 use rule * from spatialdata_openst_mouse_hippocampus as spatialdata_openst_mouse_hippocampus_*
 
-module spatialdata_slide_seq_hubmap_kidney:
-    snakefile: "spatialdata-slide-seq-hubmap-kidney/Snakefile"
-    prefix: "spatialdata-slide-seq-hubmap-kidney"
-
-use rule * from spatialdata_slide_seq_hubmap_kidney as spatialdata_slide_seq_hubmap_kidney_*
+# module spatialdata_slide_seq_hubmap_kidney:
+#     snakefile: "spatialdata-slide-seq-hubmap-kidney/Snakefile"
+#     prefix: "spatialdata-slide-seq-hubmap-kidney"
+#
+# use rule * from spatialdata_slide_seq_hubmap_kidney as spatialdata_slide_seq_hubmap_kidney_*
 
 module spatialdata_spatial_atac_rna_mouse_brain:
     snakefile: "spatialdata-spatial-atac-rna-mouse-brain/Snakefile"
@@ -257,6 +273,90 @@ module spatialdata_stellaromics_pyxa_small:
     prefix: "spatialdata-stellaromics-pyxa-small"
 
 use rule * from spatialdata_stellaromics_pyxa_small as spatialdata_stellaromics_pyxa_small_*
+
+module anndata_chromium_fetal_lung:
+    snakefile: "anndata-chromium-fetal-lung/Snakefile"
+    prefix: "anndata-chromium-fetal-lung"
+
+use rule * from anndata_chromium_fetal_lung as anndata_chromium_fetal_lung_*
+
+module ome_zarr_phenocycler_tonsil:
+    snakefile: "ome-zarr-phenocycler-tonsil/Snakefile"
+    prefix: "ome-zarr-phenocycler-tonsil"
+
+use rule * from ome_zarr_phenocycler_tonsil as ome_zarr_phenocycler_tonsil_*
+
+module spatialdata_atera_breast_cancer:
+    snakefile: "spatialdata-atera-breast-cancer/Snakefile"
+    prefix: "spatialdata-atera-breast-cancer"
+
+use rule * from spatialdata_atera_breast_cancer as spatialdata_atera_breast_cancer_*
+
+module spatialdata_cosmx_synovium:
+    snakefile: "spatialdata-cosmx-synovium/Snakefile"
+    prefix: "spatialdata-cosmx-synovium"
+
+use rule * from spatialdata_cosmx_synovium as spatialdata_cosmx_synovium_*
+
+module spatialdata_merscope_human_skin:
+    snakefile: "spatialdata-merscope-human-skin/Snakefile"
+    prefix: "spatialdata-merscope-human-skin"
+
+use rule * from spatialdata_merscope_human_skin as spatialdata_merscope_human_skin_*
+
+module spatialdata_phenocycler_tonsil:
+    snakefile: "spatialdata-phenocycler-tonsil/Snakefile"
+    prefix: "spatialdata-phenocycler-tonsil"
+
+use rule * from spatialdata_phenocycler_tonsil as spatialdata_phenocycler_tonsil_*
+
+module spatialdata_visium_cytassist_breast_cancer:
+    snakefile: "spatialdata-visium-cytassist-breast-cancer/Snakefile"
+    prefix: "spatialdata-visium-cytassist-breast-cancer"
+
+use rule * from spatialdata_visium_cytassist_breast_cancer as spatialdata_visium_cytassist_breast_cancer_*
+
+module spatialdata_visium_decidua:
+    snakefile: "spatialdata-visium-decidua/Snakefile"
+    prefix: "spatialdata-visium-decidua"
+
+use rule * from spatialdata_visium_decidua as spatialdata_visium_decidua_*
+
+module spatialdata_visium_human_heart:
+    snakefile: "spatialdata-visium-human-heart/Snakefile"
+    prefix: "spatialdata-visium-human-heart"
+
+use rule * from spatialdata_visium_human_heart as spatialdata_visium_human_heart_*
+
+module spatialdata_xenium_5k_skin:
+    snakefile: "spatialdata-xenium-5k-skin/Snakefile"
+    prefix: "spatialdata-xenium-5k-skin"
+
+use rule * from spatialdata_xenium_5k_skin as spatialdata_xenium_5k_skin_*
+
+module spatialdata_xenium_osteosarcoma:
+    snakefile: "spatialdata-xenium-osteosarcoma/Snakefile"
+    prefix: "spatialdata-xenium-osteosarcoma"
+
+use rule * from spatialdata_xenium_osteosarcoma as spatialdata_xenium_osteosarcoma_*
+
+module spatialdata_xenium_prime_lung:
+    snakefile: "spatialdata-xenium-prime-lung/Snakefile"
+    prefix: "spatialdata-xenium-prime-lung"
+
+use rule * from spatialdata_xenium_prime_lung as spatialdata_xenium_prime_lung_*
+
+module spatialdata_xenium_sea_ad_caudate:
+    snakefile: "spatialdata-xenium-sea-ad-caudate/Snakefile"
+    prefix: "spatialdata-xenium-sea-ad-caudate"
+
+use rule * from spatialdata_xenium_sea_ad_caudate as spatialdata_xenium_sea_ad_caudate_*
+
+module spatialdata_xenium_lynx_liver:
+    snakefile: "spatialdata-xenium-lynx-liver/Snakefile"
+    prefix: "spatialdata-xenium-lynx-liver"
+
+use rule * from spatialdata_xenium_lynx_liver as spatialdata_xenium_lynx_liver_*
 
 # End demo module list.
 

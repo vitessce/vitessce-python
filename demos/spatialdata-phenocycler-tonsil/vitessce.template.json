@@ -1,0 +1,321 @@
+{
+  "version": "1.0.18",
+  "name": "PhenoCycler-Fusion human tonsil (S-BIAD2491, slide 10 FOV 1)",
+  "description": "Mesmer segmentation with PhenoGraph clusters and manual annotations",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "PhenoCycler tonsil",
+      "files": [
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/phenocycler_tonsil_slide10_fov1.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/table/X",
+              "region": "cell_labels"
+            },
+            "obsSets": {
+              "obsSets": [
+                {
+                  "name": "Cell type (cluster annotation)",
+                  "path": "tables/table/obs/cell_type"
+                },
+                {
+                  "name": "PhenoGraph cluster",
+                  "path": "tables/table/obs/phenograph_cluster"
+                }
+              ],
+              "tablePath": "tables/table",
+              "region": "cell_labels"
+            },
+            "image": {
+              "path": "images/image",
+              "coordinateSystem": "global"
+            },
+            "obsSegmentations": {
+              "path": "labels/cell_labels",
+              "tablePath": "tables/table",
+              "coordinateSystem": "global"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "cell",
+            "featureType": "marker"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "featureType": {
+      "A": "marker"
+    },
+    "obsColorEncoding": {
+      "A": "cellSetSelection"
+    },
+    "imageLayer": {
+      "init_A_image_0": "__dummy__"
+    },
+    "photometricInterpretation": {
+      "init_A_image_0": "BlackIsZero"
+    },
+    "spatialLayerOpacity": {
+      "init_A_image_0": 1.0,
+      "init_A_obsSegmentations_0": 1.0
+    },
+    "imageChannel": {
+      "init_A_image_0": "__dummy__",
+      "init_A_image_1": "__dummy__",
+      "init_A_image_2": "__dummy__"
+    },
+    "spatialTargetC": {
+      "init_A_image_0": 0,
+      "init_A_image_1": 1,
+      "init_A_image_2": 2
+    },
+    "spatialChannelColor": {
+      "init_A_image_0": [
+        0,
+        0,
+        255
+      ],
+      "init_A_image_1": [
+        255,
+        0,
+        0
+      ],
+      "init_A_image_2": [
+        0,
+        255,
+        0
+      ]
+    },
+    "spatialChannelVisible": {
+      "init_A_image_0": true,
+      "init_A_image_1": true,
+      "init_A_image_2": true,
+      "init_A_obsSegmentations_0": true
+    },
+    "metaCoordinationScopes": {
+      "init_A_image_0": {
+        "imageLayer": [
+          "init_A_image_0"
+        ]
+      },
+      "init_A_obsSegmentations_0": {
+        "segmentationLayer": [
+          "init_A_obsSegmentations_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_A_image_0": {
+        "imageLayer": {
+          "photometricInterpretation": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "spatialLayerOpacity": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "imageChannel": {
+            "init_A_image_0": [
+              "init_A_image_0",
+              "init_A_image_1",
+              "init_A_image_2"
+            ]
+          }
+        },
+        "imageChannel": {
+          "spatialTargetC": {
+            "init_A_image_0": "init_A_image_0",
+            "init_A_image_1": "init_A_image_1",
+            "init_A_image_2": "init_A_image_2"
+          },
+          "spatialChannelColor": {
+            "init_A_image_0": "init_A_image_0",
+            "init_A_image_1": "init_A_image_1",
+            "init_A_image_2": "init_A_image_2"
+          },
+          "spatialChannelVisible": {
+            "init_A_image_0": "init_A_image_0",
+            "init_A_image_1": "init_A_image_1",
+            "init_A_image_2": "init_A_image_2"
+          }
+        }
+      },
+      "init_A_obsSegmentations_0": {
+        "segmentationLayer": {
+          "spatialLayerVisible": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "spatialLayerOpacity": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "segmentationChannel": {
+            "init_A_obsSegmentations_0": [
+              "init_A_obsSegmentations_0"
+            ]
+          }
+        },
+        "segmentationChannel": {
+          "obsType": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "featureType": {
+            "init_A_obsSegmentations_0": "A"
+          },
+          "obsColorEncoding": {
+            "init_A_obsSegmentations_0": "A"
+          },
+          "spatialChannelVisible": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "spatialSegmentationFilled": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "spatialSegmentationStrokeWidth": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          }
+        }
+      }
+    },
+    "segmentationLayer": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "spatialLayerVisible": {
+      "init_A_obsSegmentations_0": true
+    },
+    "segmentationChannel": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "obsType": {
+      "init_A_obsSegmentations_0": "cell",
+      "A": "cell"
+    },
+    "spatialSegmentationFilled": {
+      "init_A_obsSegmentations_0": false
+    },
+    "spatialSegmentationStrokeWidth": {
+      "init_A_obsSegmentations_0": 1.0
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "featureType": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 7,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "featureType": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 6,
+      "y": 0,
+      "w": 3,
+      "h": 3,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "featureType": "A",
+        "obsColorEncoding": "A",
+        "obsType": "A"
+      },
+      "x": 6,
+      "y": 3,
+      "w": 3,
+      "h": 2,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "featureType": "A",
+        "obsColorEncoding": "A",
+        "obsType": "A"
+      },
+      "x": 9,
+      "y": 0,
+      "w": 3,
+      "h": 3,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "obsSetSizes",
+      "coordinationScopes": {
+        "dataset": "A",
+        "featureType": "A",
+        "obsColorEncoding": "A",
+        "obsType": "A"
+      },
+      "x": 9,
+      "y": 3,
+      "w": 3,
+      "h": 3,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "heatmap",
+      "coordinationScopes": {
+        "dataset": "A",
+        "featureType": "A",
+        "obsColorEncoding": "A",
+        "obsType": "A"
+      },
+      "x": 0,
+      "y": 7,
+      "w": 12,
+      "h": 5,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 6,
+      "y": 5,
+      "w": 3,
+      "h": 0,
+      "props": {
+        "description": "This dataset contains multiplexed immunofluorescence imaging of FFPE human tonsil, profiled with Akoya PhenoCycler-Fusion, with the study's Mesmer cell segmentation, PhenoGraph clusters, and manual cluster annotations. The data are from [Lee et al., BioImage Archive S-BIAD2491](https://doi.org/10.6019/S-BIAD2491).",
+        "descriptionType": "markdown"
+      }
+    }
+  ],
+  "initStrategy": "auto"
+}

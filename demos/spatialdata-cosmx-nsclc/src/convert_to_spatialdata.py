@@ -36,8 +36,10 @@ we use X = x_global_px - x_min and Y = y_top - y_global_px, where y_top is the t
 top-most FOV. The script checks this against the label masks (mask centroids vs. the metadata).
 """
 import argparse
+import tempfile
 from os.path import join
 
+import dask
 import numpy as np
 import pandas as pd
 import igraph as ig
@@ -58,6 +60,12 @@ from vitessce.data_utils import (
     sdata_points_process_columns,
     sdata_points_modify_row_group_size,
 )
+
+# Keep dask's spill/shuffle files (e.g., from the `sort_values` in `sdata_morton_sort_points`)
+# in the job's temp directory (TMPDIR, set by Snakemake's `tmpdir` resource).
+# This overrides any `temporary-directory` in a user-level dask config (e.g., ~/.config/dask/*.yaml),
+# which may point to a directory that does not exist on the machine running the job.
+dask.config.set({"temporary-directory": tempfile.gettempdir()})
 
 FOV_W, FOV_H = 5472, 3648  # CosMx FOV size in pixels.
 # Label value of a cell in the stitched label image: fov * FOV_LABEL_OFFSET + (per-FOV) cell_ID.

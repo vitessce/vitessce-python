@@ -20,8 +20,10 @@
 # ///
 import argparse
 import shutil
+import tempfile
 from os.path import isdir
 
+import dask
 import geopandas as gpd
 import numpy as np
 import scanpy as sc
@@ -35,6 +37,12 @@ from vitessce.data_utils import (
     sdata_points_process_columns,
     sdata_points_modify_row_group_size,
 )
+
+# Keep dask's spill/shuffle files (e.g., from the `sort_values` in `sdata_morton_sort_points`)
+# in the job's temp directory (TMPDIR, set by Snakemake's `tmpdir` resource).
+# This overrides any `temporary-directory` in a user-level dask config (e.g., ~/.config/dask/*.yaml),
+# which may point to a directory that does not exist on the machine running the job.
+dask.config.set({"temporary-directory": tempfile.gettempdir()})
 
 TABLE = "rna"
 POINTS = "transcripts"

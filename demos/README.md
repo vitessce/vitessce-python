@@ -138,18 +138,21 @@ Then, from within the `demos` directory:
 
 ```sh
 export SLURM_ACCOUNT=$(sshare -u me -U | cut -d ' ' -f 1 | tail -n 1)
+# Temporary files go in personal scratch space (/n/scratch/users/<first letter of username>/<username>/).
+export DEMOS_TMPDIR=/n/scratch/users/${USER:0:1}/$USER/vitessce-python-demos/tmp
+mkdir -p $DEMOS_TMPDIR
 
 uv run snakemake --executor slurm -j 10 \
   --rerun-triggers mtime \
   --keep-incomplete --keep-going --latency-wait 30 \
-  --default-resources slurm_account=$SLURM_ACCOUNT slurm_partition=short runtime=30 mem_mb=8000
+  --default-resources slurm_account=$SLURM_ACCOUNT slurm_partition=short runtime=30 mem_mb=8000 tmpdir=$DEMOS_TMPDIR
 ```
 
 Notes:
 - `runtime` is in minutes (strings such as `runtime="2h"` also work). If `slurm_account` is omitted, the plugin tries to guess it, but setting it explicitly is safer.
 - Without `mem_mb`, jobs get Snakemake's default (about 1 GB or twice the input size), which is too little for most SpatialData and AnnData demos. Adjust the global default as needed, or set `resources: mem_mb=..., runtime=...` on individual heavy rules.
 - A rule's `threads:` maps to `--cpus-per-task`.
-- On O2, `common.smk` sets `TMPDIR` and `DASK_TEMPORARY_DIRECTORY` for every job to `/n/scratch/users/<first letter of $USER>/$USER/vitessce-python-demos/tmp`, so temporary files (e.g., dask shuffle/spill files) go to personal scratch space rather than node-local `/tmp`. This overrides the `tmpdir` resource and any `temporary-directory` in a user-level dask config.
+- Snakemake sets each job's `TMPDIR` from the `tmpdir` resource (default: the system temp directory, i.e., node-local `/tmp`). The directory must exist: if it does not, Python's `tempfile` silently falls back to `/tmp`. The demo scripts that morton-sort points point dask's spill/shuffle files at `tempfile.gettempdir()` (i.e., `TMPDIR`), overriding any `temporary-directory` in a user-level dask config.
 - `uv` must be on the `PATH` on the compute nodes, and `UV_CACHE_DIR` should be on a shared filesystem so that each job does not reinstall its script's dependencies.
 - The Snakemake controller process must stay alive for the whole run. Start it in `tmux` or `screen` on the login node, or submit it as its own long-running, low-resource `sbatch` job.
 - Use `--dry-run` first to check that the jobs resolve.
@@ -172,5 +175,5 @@ default-resources:
 and run:
 
 ```sh
-uv run snakemake --profile slurm --default-resources slurm_account=$SLURM_ACCOUNT
+uv run snakemake --profile slurm --default-resources slurm_account=$SLURM_ACCOUNT slurm_partition=short runtime=30 mem_mb=8000 tmpdir=$DEMOS_TMPDIR
 ```

@@ -1,31 +1,9 @@
 from pathlib import Path
-import os
 import yaml
 import platform
 
 # Check if this is running on O2
 IS_O2 = (platform.system() == "Linux")
-
-# On O2, temporary files go in the user's personal scratch space
-# (/n/scratch/users/<first letter of username>/<username>/), not the small node-local /tmp.
-# Elsewhere, use the job's temp directory (Snakemake sets TMPDIR from the `tmpdir` resource).
-if IS_O2:
-    _user = os.environ["USER"]
-    O2_TMP_DIR = Path("/n/scratch/users") / _user[0] / _user / "vitessce-python-demos" / "tmp"
-    _tmp_dir = str(O2_TMP_DIR)
-else:
-    _tmp_dir = "${{TMPDIR:-/tmp}}"
-
-# Export TMPDIR (used by Python's tempfile, uv, etc.) and DASK_TEMPORARY_DIRECTORY
-# (dask's spill/shuffle files, e.g., from `sort_values` in the morton sorting of points).
-# The DASK_TEMPORARY_DIRECTORY env var takes precedence over any `temporary-directory`
-# in a user-level dask config (e.g., ~/.config/dask/*.yaml), which may point to a missing directory.
-# Setting shell.prefix replaces Snakemake's default prefix, so `set -euo pipefail;` is repeated here.
-shell.prefix(
-    "set -euo pipefail; "
-    f'export TMPDIR="{_tmp_dir}"; mkdir -p "$TMPDIR"; '
-    'export DASK_TEMPORARY_DIRECTORY="$TMPDIR"; '
-)
 
 # Root data directory on O2 (shared lab storage); each demo gets its own subdirectory.
 O2_DATA_ROOT = Path("/n/data1/hms/dbmi/gehlenborg/lab/vitessce-python-demos")

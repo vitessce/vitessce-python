@@ -118,6 +118,14 @@ Configure the AWS CLI by setting AWS environment variables ([reference](https://
 uv run snakemake --cores all --rerun-triggers mtime --config upload=true
 ```
 
+The default target only uploads once every demo in `DEMO_DIRS` has been processed. To upload just the demos that finished (e.g., when some source URLs are temporarily down), build with `--keep-going` and then run the `upload_finished` rule. It skips any demo whose processed outputs are not all on disk, and it never triggers processing:
+
+```sh
+uv run snakemake --cores all --rerun-triggers mtime --keep-going
+uv run snakemake --cores 1 upload_finished --config upload-dry-run=true  # list what would be uploaded or skipped
+uv run snakemake --cores 1 upload_finished
+```
+
 ### Run on a SLURM cluster
 
 Snakemake 8+ replaced the `--slurm` flag with an executor plugin. Install it into the environment alongside the `demos` extra:

@@ -27,25 +27,26 @@ DEMO_DIRS = [
     "meta-2022-azimuth",
     "mudata-cite-seq-pbmc",
     "mudata-pbmc-multiome-10x",
-    # "mudata-snareseq2-lung-hubmap",  # HuBMAP URLs down for maintenance
-    # "ome-zarr-lightsheet-hubmap-spleen",  # HuBMAP URLs down for maintenance
+    "mudata-snareseq2-lung-hubmap",
+    "ome-zarr-lightsheet-hubmap-spleen",
     "ome-zarr-phenocycler-tonsil",
     "spatialdata-atera-breast-cancer",
     "spatialdata-atera-kidney",
     "spatialdata-aviti24-teton-hela-tnfa",
-    # "spatialdata-codex-hubmap-large-intestine",  # HuBMAP URLs down for maintenance
+    "spatialdata-codex-hubmap-large-intestine",
     "spatialdata-cosmx-nsclc",
     "spatialdata-cosmx-synovium",
     "spatialdata-dbit-seq-mouse-embryo",
     "spatialdata-geomx-mouse-embryo",
+    "spatialdata-merfish-allen-mouse-brain-section-38",
     "spatialdata-merfish-zhuang-abca-4",
     "spatialdata-merscope-human-skin",
     "spatialdata-merscope-mouse-brain",
-    # "spatialdata-mibi-hubmap-uterus",  # HuBMAP URLs down for maintenance
+    "spatialdata-mibi-hubmap-uterus",
     "spatialdata-opendvp-tnbc",
     "spatialdata-openst-mouse-hippocampus",
     "spatialdata-phenocycler-tonsil",
-    # "spatialdata-slide-seq-hubmap-kidney",  # HuBMAP URLs down for maintenance
+    "spatialdata-slide-seq-hubmap-kidney",
     "spatialdata-spatial-atac-rna-mouse-brain",
     "spatialdata-spatial-cut-and-tag-rna-mouse-brain",
     "spatialdata-stellaromics-pyxa-small",
@@ -160,17 +161,17 @@ module mudata_pbmc_multiome_10x:
 
 use rule * from mudata_pbmc_multiome_10x as mudata_pbmc_multiome_10x_*
 
-# module mudata_snareseq2_lung_hubmap:
-#     snakefile: "mudata-snareseq2-lung-hubmap/Snakefile"
-#     prefix: "mudata-snareseq2-lung-hubmap"
-#
-# use rule * from mudata_snareseq2_lung_hubmap as mudata_snareseq2_lung_hubmap_*
+module mudata_snareseq2_lung_hubmap:
+    snakefile: "mudata-snareseq2-lung-hubmap/Snakefile"
+    prefix: "mudata-snareseq2-lung-hubmap"
 
-# module ome_zarr_lightsheet_hubmap_spleen:
-#     snakefile: "ome-zarr-lightsheet-hubmap-spleen/Snakefile"
-#     prefix: "ome-zarr-lightsheet-hubmap-spleen"
-#
-# use rule * from ome_zarr_lightsheet_hubmap_spleen as ome_zarr_lightsheet_hubmap_spleen_*
+use rule * from mudata_snareseq2_lung_hubmap as mudata_snareseq2_lung_hubmap_*
+
+module ome_zarr_lightsheet_hubmap_spleen:
+    snakefile: "ome-zarr-lightsheet-hubmap-spleen/Snakefile"
+    prefix: "ome-zarr-lightsheet-hubmap-spleen"
+
+use rule * from ome_zarr_lightsheet_hubmap_spleen as ome_zarr_lightsheet_hubmap_spleen_*
 
 module spatialdata_atera_kidney:
     snakefile: "spatialdata-atera-kidney/Snakefile"
@@ -184,11 +185,11 @@ module spatialdata_aviti24_teton_hela_tnfa:
 
 use rule * from spatialdata_aviti24_teton_hela_tnfa as spatialdata_aviti24_teton_hela_tnfa_*
 
-# module spatialdata_codex_hubmap_large_intestine:
-#     snakefile: "spatialdata-codex-hubmap-large-intestine/Snakefile"
-#     prefix: "spatialdata-codex-hubmap-large-intestine"
-#
-# use rule * from spatialdata_codex_hubmap_large_intestine as spatialdata_codex_hubmap_large_intestine_*
+module spatialdata_codex_hubmap_large_intestine:
+    snakefile: "spatialdata-codex-hubmap-large-intestine/Snakefile"
+    prefix: "spatialdata-codex-hubmap-large-intestine"
+
+use rule * from spatialdata_codex_hubmap_large_intestine as spatialdata_codex_hubmap_large_intestine_*
 
 module spatialdata_cosmx_nsclc:
     snakefile: "spatialdata-cosmx-nsclc/Snakefile"
@@ -226,17 +227,23 @@ module spatialdata_merfish_zhuang_abca_4:
 
 use rule * from spatialdata_merfish_zhuang_abca_4 as spatialdata_merfish_zhuang_abca_4_*
 
+module spatialdata_merfish_allen_mouse_brain_section_38:
+    snakefile: "spatialdata-merfish-allen-mouse-brain-section-38/Snakefile"
+    prefix: "spatialdata-merfish-allen-mouse-brain-section-38"
+
+use rule * from spatialdata_merfish_allen_mouse_brain_section_38 as spatialdata_merfish_allen_mouse_brain_section_38_*
+
 module spatialdata_merscope_mouse_brain:
     snakefile: "spatialdata-merscope-mouse-brain/Snakefile"
     prefix: "spatialdata-merscope-mouse-brain"
 
 use rule * from spatialdata_merscope_mouse_brain as spatialdata_merscope_mouse_brain_*
 
-# module spatialdata_mibi_hubmap_uterus:
-#     snakefile: "spatialdata-mibi-hubmap-uterus/Snakefile"
-#     prefix: "spatialdata-mibi-hubmap-uterus"
-#
-# use rule * from spatialdata_mibi_hubmap_uterus as spatialdata_mibi_hubmap_uterus_*
+module spatialdata_mibi_hubmap_uterus:
+    snakefile: "spatialdata-mibi-hubmap-uterus/Snakefile"
+    prefix: "spatialdata-mibi-hubmap-uterus"
+
+use rule * from spatialdata_mibi_hubmap_uterus as spatialdata_mibi_hubmap_uterus_*
 
 module spatialdata_opendvp_tnbc:
     snakefile: "spatialdata-opendvp-tnbc/Snakefile"
@@ -250,11 +257,11 @@ module spatialdata_openst_mouse_hippocampus:
 
 use rule * from spatialdata_openst_mouse_hippocampus as spatialdata_openst_mouse_hippocampus_*
 
-# module spatialdata_slide_seq_hubmap_kidney:
-#     snakefile: "spatialdata-slide-seq-hubmap-kidney/Snakefile"
-#     prefix: "spatialdata-slide-seq-hubmap-kidney"
-#
-# use rule * from spatialdata_slide_seq_hubmap_kidney as spatialdata_slide_seq_hubmap_kidney_*
+module spatialdata_slide_seq_hubmap_kidney:
+    snakefile: "spatialdata-slide-seq-hubmap-kidney/Snakefile"
+    prefix: "spatialdata-slide-seq-hubmap-kidney"
+
+use rule * from spatialdata_slide_seq_hubmap_kidney as spatialdata_slide_seq_hubmap_kidney_*
 
 module spatialdata_spatial_atac_rna_mouse_brain:
     snakefile: "spatialdata-spatial-atac-rna-mouse-brain/Snakefile"
@@ -365,26 +372,46 @@ def get_demo_outputs(demo_dir):
     return load_demo_outputs(Path(workflow.basedir) / demo_dir)
 
 
-IN_FILES = [
-    # On O2, the processed directory is absolute, so the joined path ignores `demo_dir`.
-    str(Path(demo_dir) / get_data_dirs(demo_dir)[2] / demo_output)
+def get_demo_file_pairs(demo_dir):
+    """Return a list of (local processed path, S3 destination) pairs for a demo's outputs."""
+    return [
+        (
+            # On O2, the processed directory is absolute, so the joined path ignores `demo_dir`.
+            str(Path(demo_dir) / get_data_dirs(demo_dir)[2] / demo_output),
+            str(BUCKET / demo_dir / demo_output),
+        )
+        for demo_output in get_demo_outputs(demo_dir)
+    ]
+
+
+def upload_file_pairs(file_pairs):
+    print("Uploading")
+    for in_file, out_file in file_pairs:
+        if os.path.isdir(in_file):
+            shell(f"aws s3 sync {in_file} s3://{out_file}")
+        else:
+            shell(f"aws s3 cp {in_file} s3://{out_file}")
+
+
+def print_file_pairs(file_pairs):
+    for in_file, out_file in file_pairs:
+        print(f"{in_file} s3://{out_file}")
+
+
+FILE_PAIRS = [
+    file_pair
     for demo_dir in DEMO_DIRS
-    for demo_output in get_demo_outputs(demo_dir)
-]
-OUT_FILES = [
-    str(BUCKET / demo_dir / demo_output)
-    for demo_dir in DEMO_DIRS
-    for demo_output in get_demo_outputs(demo_dir)
+    for file_pair in get_demo_file_pairs(demo_dir)
 ]
 
 
 rule all:
     default_target: True
     input:
-        in_files=IN_FILES
+        in_files=[in_file for in_file, _ in FILE_PAIRS]
     params:
         should_upload=config.get("upload"),
-        out_files=OUT_FILES
+        file_pairs=FILE_PAIRS
     resources:
         slurm_partition="short",
         runtime=60*12, # max is 12h
@@ -392,16 +419,45 @@ rule all:
         cpus_per_task=2 # max is 20 per job
     run:
         if str2bool(str(params.should_upload)):
-            print("Uploading")
-            for in_file, out_file in zip(input.in_files, params.out_files):
-                if os.path.isdir(in_file):
-                    shell(f"aws s3 sync {in_file} s3://{out_file}")
-                else:
-                    shell(f"aws s3 cp {in_file} s3://{out_file}")
+            upload_file_pairs(params.file_pairs)
         else:
             print("Not uploading. To upload, use snakemake --config upload=true")
-            for in_file, out_file in zip(input.in_files, params.out_files):
-                shell(f"echo \"{in_file} s3://{out_file}\"")
+            print_file_pairs(params.file_pairs)
+
+
+# Upload the processed outputs of every demo in DEMO_DIRS whose outputs are all present on disk,
+# skipping (without building) any demo with missing outputs (e.g., because its workflow failed
+# or has not been run yet). Usage:
+#   uv run snakemake --cores all --keep-going                               # build what can be built
+#   uv run snakemake --cores 1 upload_finished                              # upload the demos that finished
+#   uv run snakemake --cores 1 upload_finished --config upload-dry-run=true # only list what would be uploaded/skipped
+# The rule has no inputs, so it never triggers any processing; outputs are checked when it runs.
+rule upload_finished:
+    params:
+        dry_run=config.get("upload-dry-run"),
+        demo_file_pairs={ demo_dir: get_demo_file_pairs(demo_dir) for demo_dir in DEMO_DIRS }
+    resources:
+        slurm_partition="short",
+        runtime=60*12, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
+    run:
+        finished_file_pairs = []
+        skipped_demo_dirs = []
+        for demo_dir, file_pairs in params.demo_file_pairs.items():
+            if all(os.path.exists(in_file) for in_file, _ in file_pairs):
+                finished_file_pairs += file_pairs
+            else:
+                skipped_demo_dirs.append(demo_dir)
+        if skipped_demo_dirs:
+            print("Skipping demos with missing processed outputs:")
+            for demo_dir in skipped_demo_dirs:
+                print(f"  {demo_dir}")
+        if str2bool(str(params.dry_run)):
+            print("Dry run (upload-dry-run=true). Would upload:")
+            print_file_pairs(finished_file_pairs)
+        else:
+            upload_file_pairs(finished_file_pairs)
 
 
 # Render each demo's vitessce.template.json to vitessce.local.json and vitessce.remote.json.

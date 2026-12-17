@@ -1,0 +1,211 @@
+{
+  "version": "1.0.18",
+  "name": "MERFISH mouse brain coronal section (Allen ABC atlas, C57BL6J-638850.38)",
+  "description": "Allen MERFISH (Yao et al. 2023), one coronal section, with ABC atlas cell types, CCF regions, and an expression UMAP",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "C57BL6J-638850.38",
+      "files": [
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/allen_merfish_section_38.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/table/X"
+            },
+            "obsSets": {
+              "obsSets": [
+                {
+                  "name": "Cell group",
+                  "path": "tables/table/obs/cell_group"
+                },
+                {
+                  "name": "Class",
+                  "path": "tables/table/obs/class"
+                },
+                {
+                  "name": "Subclass",
+                  "path": "tables/table/obs/subclass"
+                },
+                {
+                  "name": "Supertype",
+                  "path": "tables/table/obs/supertype"
+                },
+                {
+                  "name": "Cluster",
+                  "path": "tables/table/obs/cluster"
+                },
+                {
+                  "name": "Neurotransmitter",
+                  "path": "tables/table/obs/neurotransmitter"
+                },
+                {
+                  "name": "CCF region",
+                  "path": "tables/table/obs/ccf_region"
+                }
+              ],
+              "tablePath": "tables/table"
+            },
+            "obsSpots": {
+              "path": "shapes/cell_circles",
+              "tablePath": "tables/table",
+              "coordinateSystem": "global"
+            },
+            "obsEmbedding": [
+              {
+                "path": "tables/table/obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "UMAP"
+              }
+            ]
+          },
+          "coordinationValues": {
+            "obsType": "cell"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "obsColorEncoding": {
+      "A": "cellSetSelection"
+    },
+    "featureSelection": {
+      "A": null
+    },
+    "embeddingType": {
+      "A": "UMAP"
+    },
+    "spotLayer": {
+      "init_A_obsSpots_0": "__dummy__"
+    },
+    "obsType": {
+      "init_A_obsSpots_0": "cell",
+      "A": "cell"
+    },
+    "metaCoordinationScopes": {
+      "init_A_obsSpots_0": {
+        "spotLayer": [
+          "init_A_obsSpots_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_A_obsSpots_0": {
+        "spotLayer": {
+          "obsType": {
+            "init_A_obsSpots_0": "init_A_obsSpots_0"
+          },
+          "obsColorEncoding": {
+            "init_A_obsSpots_0": "A"
+          },
+          "featureSelection": {
+            "init_A_obsSpots_0": "A"
+          }
+        }
+      }
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_obsSpots_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_obsSpots_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 12,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_obsSpots_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_obsSpots_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 6,
+      "y": 0,
+      "w": 3,
+      "h": 4,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsColorEncoding": "A",
+        "obsType": "A"
+      },
+      "x": 9,
+      "y": 0,
+      "w": 3,
+      "h": 6,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsColorEncoding": "A",
+        "featureSelection": "A",
+        "obsType": "A"
+      },
+      "x": 6,
+      "y": 4,
+      "w": 3,
+      "h": 6,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsColorEncoding": "A",
+        "featureSelection": "A",
+        "embeddingType": "A",
+        "obsType": "A"
+      },
+      "x": 9,
+      "y": 6,
+      "w": 3,
+      "h": 6,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 6,
+      "y": 10,
+      "w": 3,
+      "h": 2,
+      "props": {
+        "description": "This dataset contains MERFISH spatial transcriptomics (500-gene panel) of one coronal section (C57BL6J-638850.38) of an adult mouse brain, with cell type labels from the Allen whole mouse brain taxonomy and Allen CCF regions, from the Allen Brain Cell Atlas. The data are described in [Yao et al., Nature 2023](https://doi.org/10.1038/s41586-023-06812-z). ",
+        "descriptionType": "markdown"
+      }
+    }
+  ],
+  "initStrategy": "auto"
+}

@@ -75,8 +75,20 @@ rule download_file:
         mem_mb=2_000, # max is 240GiB per job
         cpus_per_task=1 # max is 20 per job
     shell:
+        # The FTP server can close the connection early without curl reporting an error,
+        # which leaves a truncated file. Resume until the size matches the server's Content-Length.
         '''
-        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        expected=$(curl -sIL "{params.file_url}" | tr -d '\\r' | awk 'tolower($1) == "content-length:" {{print $2}}' | tail -n 1)
+        for attempt in $(seq 1 20); do
+            curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}" || true
+            actual=$(wc -c < {output} | tr -d ' ')
+            if [ -z "$expected" ] || [ "$actual" = "$expected" ]; then
+                exit 0
+            fi
+            echo "{output}: got $actual of $expected bytes (attempt $attempt), resuming" >&2
+            sleep 3
+        done
+        exit 1
         '''
 
 # Generate the Vitessce configuration template from src/vitessce_config.py,

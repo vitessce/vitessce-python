@@ -78,12 +78,15 @@ def process_h5ad_files(args):
     atac_adata = to_csc(atac_adata)
 
     # Use chunks in case data is not sparse.
-    rna_adata.write_zarr(args.output_rna, [rna_adata.shape[0], 10])
-    atac_adata.write_zarr(args.output_atac, [atac_adata.shape[0], 10])
+    rna_adata.write_zarr(args.output_rna, chunks=[rna_adata.shape[0], 10])
+    atac_adata.write_zarr(args.output_atac, chunks=[atac_adata.shape[0], 10])
 
     # Visium processing
     num_cells = visium_adata.obs.shape[0]
-    visium_adata.obsm['spatial'] = visium_adata.obsm['X_spatial']
+    # Older CELLxGENE schema versions stored Visium coordinates in obsm['X_spatial'];
+    # CELLxGENE schema 5+ stores them in obsm['spatial'].
+    if 'spatial' not in visium_adata.obsm:
+        visium_adata.obsm['spatial'] = visium_adata.obsm['X_spatial']
     visium_adata.obsm['xy'] = visium_adata.obs[['X', 'Y']].values
 
     with open(args.input_visium_img_scalefactors) as f:

@@ -17,7 +17,7 @@ DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
 #   processed by changing RUN_PREFIX below.
 # License: CC0 1.0.
 #
-# Download size: ~3.5 GB (the 26 GB morphology.ome.tif z-stack, the CSV duplicates of the parquet files,
+# Download size: ~3.9 GB (the 26 GB morphology.ome.tif z-stack, the CSV duplicates of the parquet files,
 # and aux_outputs/ are not downloaded; the morphology_focus/ images are listed through the S3 API).
 BUCKET_URL = "https://sid-sijbrandij-osteosarc-dataset.s3.us-west-2.amazonaws.com"
 RUN_PREFIX = "xenium/T0/output-XETG00279__0078011__B3__20260211__182948"
@@ -31,6 +31,9 @@ RUN_FILES = [
     "transcripts.parquet",
     "cell_feature_matrix.h5",
     "analysis.zarr.zip",
+    # Required by spatialdata-io's xenium reader: without it, the reader falls back to the
+    # *.csv.gz files (cell_id <-> label_id mappings) even when the parquet files are present.
+    "cells.zarr.zip",
 ]
 RUN_DIR = RAW_DIR / Path(RUN_PREFIX).name
 

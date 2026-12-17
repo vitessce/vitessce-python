@@ -74,7 +74,7 @@ def add_clusters(table):
     sc.pp.neighbors(adata)
     sc.tl.leiden(adata, resolution=1.0, flavor="igraph", n_iterations=2, random_state=0)
     sc.tl.umap(adata, random_state=0)
-    leiden = adata.obs["leiden"].map(lambda c: f"Cluster {c}")
+    leiden = adata.obs["leiden"].astype(str).map(lambda c: f"Cluster {c}")
     categories = [f"Cluster {c}" for c in sorted(adata.obs["leiden"].unique(), key=int)] + ["filtered"]
     table.obs["leiden"] = pd.Categorical(leiden.reindex(table.obs_names).fillna("filtered"), categories=categories)
     table.obsm["X_umap"] = (

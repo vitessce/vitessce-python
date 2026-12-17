@@ -65,9 +65,18 @@ rule download_file:
         runtime=60*12, # max is 12h
         mem_mb=2_000, # max is 240GiB per job
         cpus_per_task=1 # max is 20 per job
+    # curl's --retry does not cover a dropped connection mid-transfer (exit 18,
+    # "transfer closed with N bytes remaining"), which the EBI server does on the
+    # ~13 GB morphology.ome.tif. Snakemake deletes the partial output when the job
+    # fails, so retry here in the shell and resume (-C -) from the partial file.
     shell:
         '''
-        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        for attempt in $(seq 1 10); do
+            curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}" && exit 0
+            echo "curl attempt $attempt failed (exit $?); resuming in 10s" >&2
+            sleep 10
+        done
+        exit 1
         '''
 
 # Generate the Vitessce configuration template from src/vitessce_config.py,

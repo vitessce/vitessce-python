@@ -1,0 +1,76 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# Akoya PhenoCycler-Fusion whole-slide scan of two FFPE human tonsil sections, stained with fresh (top)
+# and lyophilized (bottom) antibodies, with 18 markers and DAPI (13 GB QPTIFF; image only).
+# Publication: Lee JL et al. (2025) "Large-scale quantitative assessment of tissue preparation and staining
+#   conditions for robust multiplexed imaging of FFPE tissue samples", BioImage Archive.
+#   https://doi.org/10.6019/S-BIAD2491
+# Source: BioImage Archive S-BIAD2491 (no login):
+#   https://www.ebi.ac.uk/biostudies/BioImages/studies/S-BIAD2491
+#   https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/491/S-BIAD2491/Files/LyophilizationTest_FigS2/
+# License: CC BY 4.0.
+QPTIFF_NAME = "100124_fresh_lyo_Pap_noOT2_Slide1.er.qptiff"
+QPTIFF_URL = f"ftp://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/491/S-BIAD2491/Files/LyophilizationTest_FigS2/{QPTIFF_NAME}"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+rule convert_to_ome_zarr:
+    input:
+        (RAW_DIR / QPTIFF_NAME)
+    output:
+        directory(PROCESSED_DIR / "phenocycler_tonsil_lyophilization.ome.zarr")
+    params:
+        script=(SRC_DIR / "qptiff_to_ome_zarr.py")
+    resources:
+        slurm_partition="short",
+        runtime=60*6, # max is 12h
+        mem_mb=32_000, # max is 240GiB per job
+        cpus_per_task=4 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} -i {input} -o {output}
+        '''
+
+rule download_data:
+    output:
+        (RAW_DIR / QPTIFF_NAME)
+    params:
+        file_url=QPTIFF_URL
+    resources:
+        slurm_partition="short",
+        runtime=60*12, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

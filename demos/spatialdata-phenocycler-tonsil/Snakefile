@@ -1,0 +1,99 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# Akoya PhenoCycler-Fusion multiplexed immunofluorescence of FFPE human tonsil (slide 10, field of view 1:
+# a 13-marker + DAPI crop), with the study's Mesmer cell segmentation, per-cell marker intensities,
+# PhenoGraph clusters, and manual cluster annotations (B cells, CD4+/CD8+ T cells, Tregs, ...).
+# Publication: Lee JL et al. (2025) "Large-scale quantitative assessment of tissue preparation and staining
+#   conditions for robust multiplexed imaging of FFPE tissue samples", BioImage Archive.
+#   https://doi.org/10.6019/S-BIAD2491
+# Source: BioImage Archive S-BIAD2491 (no login):
+#   https://www.ebi.ac.uk/biostudies/BioImages/studies/S-BIAD2491
+#   https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/491/S-BIAD2491/Files/Annotation/
+# License: CC BY 4.0.
+#
+# Download size: ~1.15 GB (863 MB OME-TIFF, 154 MB mask, 109 MB h5ad, 27 MB clusters).
+# The 233 MB cluster GeoJSON is not needed: the clusters are joined to the mask labels instead.
+SLIDE = 10
+FOV = 1
+ANNOTATION_URL = "ftp://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/491/S-BIAD2491/Files/Annotation"
+CLUSTERING_ID = "ed5c9413-5145-4cbb-937a-5512d62fdc98"
+FILES = {
+    "image": f"input/ometiff/slide{SLIDE}_FOV{FOV}.ome.tiff",
+    "mask": f"input/Mesmer_mask/segmentation_mask_{SLIDE}_FOV{FOV}.tiff",
+    "h5ad": f"input/h5ad/slide_{SLIDE}_adata.h5ad",
+    "clusters": f"output/slide_{SLIDE}_adata/clustering_results/{CLUSTERING_ID}.csv",
+}
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+rule to_spatialdata:
+    input:
+        **{ key: (RAW_DIR / path) for key, path in FILES.items() }
+    output:
+        directory(PROCESSED_DIR / f"phenocycler_tonsil_slide{SLIDE}_fov{FOV}.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "to_spatialdata.py"),
+        slide=SLIDE,
+        fov=FOV
+    resources:
+        slurm_partition="short",
+        runtime=60*2, # max is 12h
+        mem_mb=32_000, # max is 240GiB per job
+        cpus_per_task=4 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} \
+            --image {input.image} \
+            --mask {input.mask} \
+            --h5ad {input.h5ad} \
+            --clusters {input.clusters} \
+            --slide {params.slide} \
+            --fov {params.fov} \
+            -o {output}
+        '''
+
+rule download_file:
+    output:
+        (RAW_DIR / "{path}")
+    wildcard_constraints:
+        path="|".join(p.replace(".", "\\.") for p in FILES.values())
+    params:
+        file_url=lambda w: f"{ANNOTATION_URL}/{w.path}"
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

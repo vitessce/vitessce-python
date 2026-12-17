@@ -1,0 +1,122 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# 10x Genomics Xenium of one patient's osteosarcoma on a custom 428-gene panel (with probes for the tumour's
+# own mutations and T-cell receptor clonotypes): FFPE section from block B3 of the December 2022 resection
+# at diagnosis (T0, slide 0078011; 318,320 cells, ~96 million transcripts).
+# Source: Sid Sijbrandij's osteosarcoma dataset, Registry of Open Data on AWS (public S3 bucket, no login):
+#   https://registry.opendata.aws/sid-osteosarc/
+#   s3://sid-sijbrandij-osteosarc-dataset/xenium/  (sample catalog: https://osteosarc.com/data/)
+#   The bucket has five more Xenium sections (T0 block C3, T1, T2, and two T3 slides), which can be
+#   processed by changing RUN_PREFIX below.
+# License: CC0 1.0.
+#
+# Download size: ~3.9 GB (the 26 GB morphology.ome.tif z-stack, the CSV duplicates of the parquet files,
+# and aux_outputs/ are not downloaded; the morphology_focus/ images are listed through the S3 API).
+BUCKET_URL = "https://sid-sijbrandij-osteosarc-dataset.s3.us-west-2.amazonaws.com"
+RUN_PREFIX = "xenium/T0/output-XETG00279__0078011__B3__20260211__182948"
+RUN_FILES = [
+    "experiment.xenium",
+    "gene_panel.json",
+    "metrics_summary.csv",
+    "cells.parquet",
+    "cell_boundaries.parquet",
+    "nucleus_boundaries.parquet",
+    "transcripts.parquet",
+    "cell_feature_matrix.h5",
+    "analysis.zarr.zip",
+    # Required by spatialdata-io's xenium reader: without it, the reader falls back to the
+    # *.csv.gz files (cell_id <-> label_id mappings) even when the parquet files are present.
+    "cells.zarr.zip",
+]
+RUN_DIR = RAW_DIR / Path(RUN_PREFIX).name
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+rule to_spatialdata:
+    input:
+        files=[ (RUN_DIR / f) for f in RUN_FILES ],
+        morphology_focus=(RUN_DIR / "morphology_focus")
+    output:
+        directory(PROCESSED_DIR / "xenium_osteosarcoma_t0_b3.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "to_spatialdata.py"),
+        run_dir=RUN_DIR
+    resources:
+        slurm_partition="short",
+        runtime=60*12, # max is 12h
+        mem_mb=200_000, # max is 240GiB per job
+        cpus_per_task=8 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} -i {params.run_dir} -o {output}
+        '''
+
+# List the morphology_focus/ images through the S3 ListObjectsV2 API, then download them.
+rule download_morphology_focus:
+    output:
+        directory(RUN_DIR / "morphology_focus")
+    params:
+        list_url=f"{BUCKET_URL}/?list-type=2&prefix={RUN_PREFIX}/morphology_focus/",
+        bucket_url=BUCKET_URL
+    resources:
+        slurm_partition="short",
+        runtime=60*6, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        mkdir -p {output}
+        curl -sL --retry 999 --retry-delay 3 "{params.list_url}" \
+            | python3 -c 'import re, sys; print("\\n".join(k for k in re.findall(r"<Key>([^<]+)</Key>", sys.stdin.read()) if k.endswith(".ome.tif")))' \
+            > {output}/files.txt
+        while read -r key; do
+            curl -L --retry 999 --retry-delay 3 -C - -o "{output}/$(basename "$key")" "{params.bucket_url}/$key"
+        done < {output}/files.txt
+        rm {output}/files.txt
+        '''
+
+rule download_file:
+    output:
+        (RUN_DIR / "{name}")
+    wildcard_constraints:
+        name="|".join(f.replace(".", "\\.") for f in RUN_FILES)
+    params:
+        file_url=lambda w: f"{BUCKET_URL}/{RUN_PREFIX}/{w.name}"
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

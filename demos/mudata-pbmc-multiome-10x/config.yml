@@ -1,0 +1,3 @@
+output:
+- pbmc_multiome_10x.h5mu.zarr
+- pbmc_multiome_10x.genomic-profiles.zarr

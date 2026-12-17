@@ -1,0 +1,190 @@
+{
+  "version": "1.0.18",
+  "name": "10x Chromium human fetal lung T, NK and ILC cells",
+  "description": "He et al. 2022 fetal lung atlas (CELLxGENE), with the authors' cell type annotations and UMAP",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "Fetal lung T, NK and ILC cells",
+      "files": [
+        {
+          "fileType": "anndata.zarr",
+          "url": "{{ base_url }}/chromium_fetal_lung_t_nk_ilc.h5ad.zarr",
+          "options": {
+            "obsEmbedding": [
+              {
+                "path": "obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "UMAP"
+              }
+            ],
+            "obsSets": [
+              {
+                "name": "Cell type (authors)",
+                "path": "obs/new_celltype"
+              },
+              {
+                "name": "Cell type (Cell Ontology)",
+                "path": "obs/cell_type"
+              },
+              {
+                "name": "Leiden",
+                "path": "obs/leiden"
+              },
+              {
+                "name": "Dissection",
+                "path": "obs/dissection"
+              },
+              {
+                "name": "Cell cycle phase",
+                "path": "obs/phase"
+              }
+            ],
+            "obsFeatureMatrix": {
+              "path": "X",
+              "initialFeatureFilterPath": "var/is_marker"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "cell",
+            "featureType": "gene",
+            "featureValueType": "expression"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "embeddingType": {
+      "A": "UMAP"
+    },
+    "obsType": {
+      "A": "cell"
+    },
+    "featureType": {
+      "A": "gene"
+    },
+    "featureValueType": {
+      "A": "expression"
+    }
+  },
+  "layout": [
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "embeddingType": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 5,
+      "h": 7,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A"
+      },
+      "x": 5,
+      "y": 0,
+      "w": 3,
+      "h": 4,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "obsSetSizes",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A"
+      },
+      "x": 8,
+      "y": 7,
+      "w": 4,
+      "h": 4,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "featureType": "A"
+      },
+      "x": 5,
+      "y": 4,
+      "w": 3,
+      "h": 3,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "obsSetFeatureValueDistribution",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "x": 8,
+      "y": 4,
+      "w": 4,
+      "h": 3,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "heatmap",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "x": 0,
+      "y": 7,
+      "w": 8,
+      "h": 5,
+      "props": {
+        "transpose": true
+      },
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "dotPlot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A"
+      },
+      "x": 8,
+      "y": 0,
+      "w": 4,
+      "h": 4,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 8,
+      "y": 11,
+      "w": 4,
+      "h": 1,
+      "props": {
+        "description": "This dataset contains single-cell RNA-seq of T, NK and innate lymphoid cells from human fetal lung, profiled with 10x Genomics Chromium Single Cell 5' (v1). The data are described in [He et al., Cell 2022](https://doi.org/10.1016/j.cell.2022.11.005) and were obtained from [CELLxGENE Discover](https://cellxgene.cziscience.com/collections/2d2e2acd-dade-489f-a2da-6c11aa654028).",
+        "descriptionType": "markdown"
+      }
+    }
+  ],
+  "initStrategy": "auto"
+}

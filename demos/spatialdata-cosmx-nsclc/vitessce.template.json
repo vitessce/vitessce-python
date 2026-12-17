@@ -1,0 +1,263 @@
+{
+  "version": "1.0.18",
+  "name": "CosMx SMI NSCLC (Lung9_Rep1)",
+  "description": "NanoString CosMx non-small-cell lung cancer FFPE dataset (He et al. 2022), section Lung9_Rep1: stitched CellComposite image, cell segmentation masks, Leiden clusters, and morton-sorted transcripts",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "CosMx",
+      "files": [
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/cosmx_nsclc_lung9_rep1.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/table/X",
+              "region": "cell_labels"
+            },
+            "obsSets": {
+              "obsSets": [
+                {
+                  "name": "Leiden",
+                  "path": "tables/table/obs/leiden"
+                },
+                {
+                  "name": "FOV",
+                  "path": "tables/table/obs/fov"
+                }
+              ],
+              "tablePath": "tables/table",
+              "region": "cell_labels"
+            },
+            "image": {
+              "path": "images/composite",
+              "coordinateSystem": "global"
+            },
+            "obsSegmentations": {
+              "path": "labels/cell_labels",
+              "tablePath": "tables/table",
+              "coordinateSystem": "global"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "cell"
+          }
+        },
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/cosmx_nsclc_lung9_rep1.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/table/X"
+            },
+            "obsPoints": {
+              "path": "points/transcripts",
+              "tablePath": "tables/table",
+              "coordinateSystem": "global"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "point",
+            "featureType": "gene"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "obsColorEncoding": {
+      "A": "cellSetSelection"
+    },
+    "imageLayer": {
+      "init_A_image_0": "__dummy__"
+    },
+    "photometricInterpretation": {
+      "init_A_image_0": "RGB"
+    },
+    "spatialLayerOpacity": {
+      "init_A_image_0": 1.0
+    },
+    "metaCoordinationScopes": {
+      "init_A_image_0": {
+        "imageLayer": [
+          "init_A_image_0"
+        ]
+      },
+      "init_A_obsSegmentations_0": {
+        "segmentationLayer": [
+          "init_A_obsSegmentations_0"
+        ]
+      },
+      "init_A_obsPoints_0": {
+        "pointLayer": [
+          "init_A_obsPoints_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_A_image_0": {
+        "imageLayer": {
+          "photometricInterpretation": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "spatialLayerOpacity": {
+            "init_A_image_0": "init_A_image_0"
+          }
+        }
+      },
+      "init_A_obsSegmentations_0": {
+        "segmentationLayer": {
+          "segmentationChannel": {
+            "init_A_obsSegmentations_0": [
+              "init_A_obsSegmentations_0"
+            ]
+          }
+        },
+        "segmentationChannel": {
+          "obsType": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "obsColorEncoding": {
+            "init_A_obsSegmentations_0": "A"
+          },
+          "spatialChannelOpacity": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "spatialSegmentationFilled": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          }
+        }
+      },
+      "init_A_obsPoints_0": {
+        "pointLayer": {
+          "obsType": {
+            "init_A_obsPoints_0": "init_A_obsPoints_0"
+          },
+          "spatialLayerVisible": {
+            "init_A_obsPoints_0": "init_A_obsPoints_0"
+          }
+        }
+      }
+    },
+    "segmentationLayer": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "segmentationChannel": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "obsType": {
+      "init_A_obsSegmentations_0": "cell",
+      "init_A_obsPoints_0": "point",
+      "A": "cell"
+    },
+    "spatialChannelOpacity": {
+      "init_A_obsSegmentations_0": 0.5
+    },
+    "spatialSegmentationFilled": {
+      "init_A_obsSegmentations_0": false
+    },
+    "pointLayer": {
+      "init_A_obsPoints_0": "__dummy__"
+    },
+    "spatialLayerVisible": {
+      "init_A_obsPoints_0": false
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0",
+          "init_A_obsPoints_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0",
+          "init_A_obsPoints_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 8,
+      "h": 12,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0",
+          "init_A_obsPoints_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0",
+          "init_A_obsPoints_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 8,
+      "y": 0,
+      "w": 4,
+      "h": 3,
+      "props": {
+        "layerPerFeatureForPoints": true
+      },
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsColorEncoding": "A",
+        "obsType": "A"
+      },
+      "x": 8,
+      "y": 3,
+      "w": 4,
+      "h": 3,
+      "props": {
+        "enableMultiSelect": true,
+        "requireShiftForMultiSelect": false
+      },
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsColorEncoding": "A",
+        "obsType": "A"
+      },
+      "x": 8,
+      "y": 6,
+      "w": 4,
+      "h": 5,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 8,
+      "y": 11,
+      "w": 4,
+      "h": 1,
+      "props": {
+        "description": "This dataset contains in situ imaging of a 960-gene RNA panel in an FFPE human non-small-cell lung cancer section, profiled with the Bruker (NanoString) CosMx Spatial Molecular Imager. The data are described in [He et al., Nature Biotechnology 2022](https://doi.org/10.1038/s41587-022-01483-z).",
+        "descriptionType": "markdown"
+      }
+    }
+  ],
+  "initStrategy": "auto"
+}

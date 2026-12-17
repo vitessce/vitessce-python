@@ -1,0 +1,113 @@
+import re
+
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# Allen Brain Cell (ABC) Atlas MERFISH (500-gene panel) of one adult mouse brain (C57BL6J-638850),
+# restricted to a single coronal section, C57BL6J-638850.38 (which contains the dentate gyrus).
+#   Yao Z, van Velthoven CTJ, Kunst M, et al. A high-resolution transcriptomic and spatial atlas
+#   of cell types in the whole mouse brain. Nature 624, 317-332 (2023). https://doi.org/10.1038/s41586-023-06812-z
+#   https://alleninstitute.github.io/abc_atlas_access/descriptions/MERFISH-C57BL6J-638850.html
+# The source URLs, releases, and SHA-256 digests below are pinned in that provenance.json.
+# License: CC BY-NC 4.0 (see README.md).
+ABC_ATLAS_URL = "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com"
+SECTION = "C57BL6J-638850.38"
+SOURCES = {
+    "expression": {
+        "filename": f"{SECTION}-log2.h5ad",
+        "url": f"{ABC_ATLAS_URL}/expression_matrices/MERFISH-C57BL6J-638850-sections/20240330/{SECTION}-log2.h5ad",
+        "sha256": "1c3b3a9758f5d9f7fce6dde64f727ffde76b4dfd880d7492d80512c4978bc1be",
+    },
+    "metadata": {
+        "filename": "cell_metadata_with_cluster_annotation.csv",
+        "url": f"{ABC_ATLAS_URL}/metadata/MERFISH-C57BL6J-638850/20241115/views/cell_metadata_with_cluster_annotation.csv",
+        "sha256": "d8b89700f9dc0a50a1a96889169c28106697b7b8eafdb64f3721f1ff77d1cf78",
+    },
+    "ccf_coordinates": {
+        "filename": "reconstructed_coordinates.csv",
+        "url": f"{ABC_ATLAS_URL}/metadata/MERFISH-C57BL6J-638850-CCF/20231215/reconstructed_coordinates.csv",
+        "sha256": "19eed2674c43bf9ee72b87af3c9c3bbd84ad2524c29e75ba702d89710571d163",
+    },
+    "ccf_region_names": {
+        "filename": "parcellation_to_parcellation_term_membership_name.csv",
+        "url": f"{ABC_ATLAS_URL}/metadata/Allen-CCF-2020/20230630/views/parcellation_to_parcellation_term_membership_name.csv",
+        "sha256": "043dcac0b638475d60eb65e3b67a0fe56cae497cdea937f743299911da35d084",
+    },
+}
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+rule to_spatialdata:
+    input:
+        expression=(RAW_DIR / SOURCES["expression"]["filename"]),
+        metadata=(RAW_DIR / SOURCES["metadata"]["filename"]),
+        ccf_coordinates=(RAW_DIR / SOURCES["ccf_coordinates"]["filename"]),
+        ccf_region_names=(RAW_DIR / SOURCES["ccf_region_names"]["filename"])
+    output:
+        directory(PROCESSED_DIR / "allen_merfish_section_38.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "to_spatialdata.py"),
+        section=SECTION
+    resources:
+        slurm_partition="short",
+        runtime=60*2, # max is 12h
+        mem_mb=32_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} \
+            -s {params.section} \
+            -e {input.expression} \
+            -m {input.metadata} \
+            -c {input.ccf_coordinates} \
+            -r {input.ccf_region_names} \
+            -o {output}
+        '''
+
+rule download:
+    output:
+        (RAW_DIR / "{filename}")
+    wildcard_constraints:
+        filename="|".join(re.escape(s["filename"]) for s in SOURCES.values())
+    params:
+        file_url=lambda wildcards: next(s["url"] for s in SOURCES.values() if s["filename"] == wildcards.filename),
+        sha256=lambda wildcards: next(s["sha256"] for s in SOURCES.values() if s["filename"] == wildcards.filename)
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        # Verify against the SHA-256 digest pinned in the recipe's provenance.json.
+        echo "{params.sha256}  {output}" | shasum -a 256 -c -
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

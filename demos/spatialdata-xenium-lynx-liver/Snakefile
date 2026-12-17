@@ -1,0 +1,108 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# 10x Genomics Xenium (377-gene Multi-Tissue panel) serial section 01 of human liver sample NIH_F5,
+# from the LYNX study (seven serial sections, 5 um apart, registered to section 04; 52,808 cells
+# with cell type annotations).
+# Publication: Jin Y et al. (2026) "LYNX: a deep generative model for linking spatial dynamics and
+#   cell interactions in multimodal spatial data", bioRxiv. https://doi.org/10.64898/2026.07.09.737574
+# Source: Zenodo record 21110855 (https://zenodo.org/records/21110855, DOI 10.5281/zenodo.21110855).
+#   The record has a single archive, data.zip (21.5 GB), containing all sections (Xenium and DESI).
+#   Per the record description, each Xenium section store is at
+#   data/LYNX_liver_dataset/NIH_F5_3D/xenium/section_<nn>/sdata.zarr inside the archive
+#   (inferred from the description; the archive listing was not checked).
+#   Change SECTION below to process another section (01, 02, 04-08; there is no section 03).
+# License: CC BY-NC-ND 4.0. The NoDerivatives term may not allow redistributing a converted copy,
+#   so this demo is excluded from the default `all` target (and from the upload) in ../Snakefile.
+#
+# Download size: 21.5 GB (zip; only the selected section is extracted).
+SECTION = "01"
+ZIP_URL = "https://zenodo.org/api/records/21110855/files/data.zip/content"
+ZIP_MD5 = "122398c2abb22880fb170caa50a5c890"
+SECTION_PATH_IN_ZIP = f"data/LYNX_liver_dataset/NIH_F5_3D/xenium/section_{SECTION}/sdata.zarr"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+rule process_spatialdata:
+    input:
+        (RAW_DIR / f"section_{SECTION}_sdata.zarr")
+    output:
+        directory(PROCESSED_DIR / f"xenium_lynx_liver_nih_f5_section_{SECTION}.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "process_spatialdata.py")
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=64_000, # max is 240GiB per job
+        cpus_per_task=4 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} -i {input} -o {output}
+        '''
+
+# Extract only the selected section's SpatialData store from the archive.
+rule unzip_data:
+    input:
+        (RAW_DIR / "data.zip")
+    output:
+        directory(RAW_DIR / f"section_{SECTION}_sdata.zarr")
+    params:
+        section_path=SECTION_PATH_IN_ZIP,
+        tmp_dir=(RAW_DIR / f"section_{SECTION}_tmp")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        rm -rf {output} {params.tmp_dir}
+        unzip -q {input} "{params.section_path}/*" -d {params.tmp_dir}
+        mv {params.tmp_dir}/{params.section_path} {output}
+        rm -rf {params.tmp_dir}
+        '''
+
+rule download_data:
+    output:
+        (RAW_DIR / "data.zip")
+    params:
+        file_url=ZIP_URL,
+        md5=ZIP_MD5
+    resources:
+        slurm_partition="short",
+        runtime=60*6, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        echo "{params.md5}  {output}" | md5sum -c -
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

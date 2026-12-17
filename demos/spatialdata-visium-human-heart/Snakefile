@@ -1,0 +1,79 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# 10x Genomics Visium (Spatial Gene Expression V1) section of adult human heart
+# (sample HCAHeartST13233999), with the H&E image, per-spot region annotations,
+# and cell2location cell type abundance estimates.
+# Publication: Kanemaru K et al. (2023) "Spatially resolved multiomics of human cardiac niches",
+#   Nature 619, 801-810. https://doi.org/10.1038/s41586-023-06311-1
+# Source: CELLxGENE Discover, dataset fe5b3268-ddd8-415a-9432-f1f95bfdb500
+#   (collection https://cellxgene.cziscience.com/collections/3116d060-0a8e-4767-99bb-e866badea1ed),
+#   downloaded from the public CELLxGENE Census bucket (census release 2025-11-08; no login).
+#   The h5ad includes the full-resolution image in uns/spatial.
+# License: CC BY 4.0.
+DATASET_ID = "fe5b3268-ddd8-415a-9432-f1f95bfdb500"
+H5AD_URL = f"https://cellxgene-census-public-us-west-2.s3.us-west-2.amazonaws.com/cell-census/2025-11-08/h5ads/{DATASET_ID}.h5ad"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+# Build the SpatialData store (image, spot circles, gene expression table,
+# and cell2location abundance table) from the h5ad.
+rule to_spatialdata:
+    input:
+        (RAW_DIR / f"{DATASET_ID}.h5ad")
+    output:
+        directory(PROCESSED_DIR / "visium_human_heart.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "h5ad_to_spatialdata.py")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=16_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} -i {input} -o {output}
+        '''
+
+rule download_data:
+    output:
+        (RAW_DIR / f"{DATASET_ID}.h5ad")
+    params:
+        file_url=H5AD_URL
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

@@ -1,0 +1,179 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# Vizgen MERSCOPE: MERFISH Mouse Brain Receptor Map (483-gene panel, 3 coronal slices x 3 replicates).
+# We use Slice 2, Replicate 1.
+# Source (Vizgen data release; no login needed for this public Google Cloud Storage bucket):
+#   https://info.vizgen.com/mouse-brain-map
+#   https://console.cloud.google.com/storage/browser/vizgen-mouse-brain-map/BrainReceptorShowcase
+#   (read over HTTPS via https://storage.googleapis.com/vizgen-mouse-brain-map/...)
+# License: Vizgen's open-access data terms (see https://info.vizgen.com/mouse-brain-map);
+#   the data is free to use and was released by Vizgen as a "showcase" dataset.
+# Inspired by https://github.com/MicTott/spatialscape-examples/tree/main/merscope-mouse-brain
+#
+# Download size: ~34 GB (detected_transcripts.csv 3.2 GB, cell boundaries 5.8 GB in 1,242 HDF5 files,
+# and two 12.4 GB uncompressed mosaic images, DAPI and polyT, at the middle z-plane).
+#
+# This dataset predates the MERSCOPE cell_boundaries.parquet output, so the per-FOV
+# HDF5 cell boundary files are first converted to GeoParquet (src/hdf5_boundaries_to_parquet.py).
+BUCKET_URL = "https://storage.googleapis.com/vizgen-mouse-brain-map"
+SLICE_PREFIX = "BrainReceptorShowcase/Slice2/Replicate1"
+SLICE_URL = f"{BUCKET_URL}/{SLICE_PREFIX}"
+# Google Cloud Storage JSON API listing of the cell boundary files.
+BOUNDARIES_LIST_URL = (
+    "https://storage.googleapis.com/storage/v1/b/vizgen-mouse-brain-map/o"
+    f"?prefix={SLICE_PREFIX}/cell_boundaries/&maxResults=5000&fields=items(name),nextPageToken"
+)
+
+REGION_NAME = "slice2_replicate1"
+# The middle of the 7 z-planes (z0 to z6), used for both the images and the cell boundaries.
+Z_LAYER = 3
+STAINS = ["DAPI", "polyT"]
+SLICE_DIR = RAW_DIR / REGION_NAME
+INTERMEDIATE_DIR = DATA_DIR / "intermediate"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+rule to_spatialdata:
+    input:
+        counts=(SLICE_DIR / "cell_by_gene.csv"),
+        metadata=(SLICE_DIR / "cell_metadata.csv"),
+        transcripts=(SLICE_DIR / "detected_transcripts.csv"),
+        transform=(SLICE_DIR / "images" / "micron_to_mosaic_pixel_transform.csv"),
+        mosaics=[ (SLICE_DIR / "images" / f"mosaic_{stain}_z{Z_LAYER}.tif") for stain in STAINS ],
+        boundaries=(INTERMEDIATE_DIR / "cell_boundaries.parquet")
+    output:
+        directory(PROCESSED_DIR / "merscope_mouse_brain_slice2_replicate1.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "to_spatialdata.py"),
+        region_name=REGION_NAME,
+        z_layer=Z_LAYER
+    resources:
+        slurm_partition="short",
+        runtime=60*8, # max is 12h
+        mem_mb=120_000, # max is 240GiB per job
+        cpus_per_task=4 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} \
+            -i "$(dirname {input.counts})" \
+            -b {input.boundaries} \
+            -r {params.region_name} \
+            -z {params.z_layer} \
+            -o {output}
+        '''
+
+rule boundaries_to_parquet:
+    input:
+        (RAW_DIR / "cell_boundaries_hdf5")
+    output:
+        (INTERMEDIATE_DIR / "cell_boundaries.parquet")
+    params:
+        script=(SRC_DIR / "hdf5_boundaries_to_parquet.py"),
+        z_layer=Z_LAYER
+    resources:
+        slurm_partition="short",
+        runtime=60*2, # max is 12h
+        mem_mb=32_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} -i {input} -o {output} -z {params.z_layer}
+        '''
+
+rule download_boundaries:
+    output:
+        directory(RAW_DIR / "cell_boundaries_hdf5")
+    params:
+        list_url=BOUNDARIES_LIST_URL,
+        bucket_url=BUCKET_URL
+    resources:
+        slurm_partition="short",
+        runtime=60*12, # max is 12h
+        mem_mb=8_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        mkdir -p {output}
+        curl -sL --retry 999 --retry-delay 3 "{params.list_url}" \
+            | python3 -c 'import sys, json; d = json.load(sys.stdin); assert "nextPageToken" not in d; print("\\n".join(i["name"] for i in d["items"]))' \
+            > {output}/files.txt
+        while read -r name; do
+            curl -sL --retry 999 --retry-delay 3 -C - -o "{output}/$(basename "$name")" "{params.bucket_url}/$name"
+        done < {output}/files.txt
+        '''
+
+rule download_mosaic:
+    output:
+        (SLICE_DIR / "images" / "mosaic_{stain}_z{z}.tif")
+    params:
+        file_url=lambda w: f"{SLICE_URL}/images/mosaic_{w.stain}_z{w.z}.tif"
+    resources:
+        slurm_partition="short",
+        runtime=60*12, # max is 12h
+        mem_mb=8_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+rule download_transform:
+    output:
+        (SLICE_DIR / "images" / "micron_to_mosaic_pixel_transform.csv")
+    params:
+        file_url=f"{SLICE_URL}/images/micron_to_mosaic_pixel_transform.csv"
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+rule download_csv:
+    output:
+        (SLICE_DIR / "{name}.csv")
+    wildcard_constraints:
+        name="cell_by_gene|cell_metadata|detected_transcripts"
+    params:
+        file_url=lambda w: f"{SLICE_URL}/{w.name}.csv"
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

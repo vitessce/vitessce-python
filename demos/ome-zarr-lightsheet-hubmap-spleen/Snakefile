@@ -1,0 +1,93 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# 3D light-sheet fluorescence microscopy (LSFM) of cleared human spleen from HuBMAP.
+#
+# Image pyramid dataset: HBM759.DQHR.327 (Light Sheet [Image Pyramid]),
+#   uuid 71b3fdd770de565e5d48a73060b72189
+#   https://portal.hubmapconsortium.org/browse/dataset/71b3fdd770de565e5d48a73060b72189
+#   "Light Sheet [Image Pyramid] data from the spleen of a 20-year-old white male" (University of Florida TMC).
+# Raw (parent) dataset: HBM423.JZTB.864, uuid 073cad035ce246a0134e2214569adde9
+#   https://doi.org/10.35079/HBM423.JZTB.864
+#   Instrument: Zeiss LightSheet Z.1 (20x/1.0 clearing objective, 0.5x zoom), 1 channel (Iba1, 488 nm).
+#   Protocol: https://dx.doi.org/10.17504/protocols.io.bqaamsae
+# Access: HuBMAP public (open, no login) data; see https://hubmapconsortium.org/policies/
+#
+# The input is a single-channel ZYX OME-TIFF of 598 x 1920 x 1920 voxels
+# (0.455 x 0.455 x 1.0 um), ~3.5 GB, with a 2x XY pyramid.
+# To keep the output manageable, we use the 2x XY-downsampled level of the input pyramid
+# (598 x 960 x 960, ~0.91 x 0.91 x 1.0 um voxels) as the output full resolution,
+# then build 3 further levels by 2x2x2 mean downsampling (Z, Y, and X).
+#
+# Files are downloaded from the HuBMAP assets server (https://assets.hubmapconsortium.org/<uuid>/<path>).
+# Note: the assets server returns HTTP 403 for the default curl User-Agent, so we set a generic one.
+HUBMAP_UUID = "71b3fdd770de565e5d48a73060b72189"
+OME_TIFF_URL = f"https://assets.hubmapconsortium.org/{HUBMAP_UUID}/ometiff-pyramids/Level0/Channel1/UFL0007-SP-2-3-1.ome.tif"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+# Convert the OME-TIFF to a multiscale (Z, Y, X downsampled) OME-Zarr.
+rule convert_to_ome_zarr:
+    input:
+        (RAW_DIR / "UFL0007-SP-2-3-1.ome.tif")
+    output:
+        directory(PROCESSED_DIR / "lightsheet_hubmap_spleen.ome.zarr")
+    params:
+        script=(SRC_DIR / "ome_tiff_to_ome_zarr_3d.py")
+    resources:
+        slurm_partition="short",
+        runtime=60*2, # max is 12h
+        mem_mb=32_000, # max is 240GiB per job
+        cpus_per_task=4 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} \
+            -i {input} \
+            -o {output} \
+            --source-level 1 \
+            --num-levels 4 \
+            --channel-name "Iba1"
+        '''
+
+rule download_data:
+    output:
+        (RAW_DIR / "UFL0007-SP-2-3-1.ome.tif")
+    params:
+        file_url=OME_TIFF_URL
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -A "vitessce-demos" -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

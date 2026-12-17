@@ -1,0 +1,99 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# 10x Genomics Xenium Prime 5K of FFPE healthy human lung (bronchi) from organ donor 640C
+# (section GSK_A61LNG3FFPE1S14_X).
+# Publication: Wilbrey-Clark A, Polanski K, Teichmann SA (2026) "Xenium prime on healthy human lung
+#   samples", BioImage Archive. https://doi.org/10.6019/S-BIAD3797
+# Source: BioImage Archive S-BIAD3797 (no login):
+#   https://www.ebi.ac.uk/biostudies/BioImages/studies/S-BIAD3797
+#   https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/797/S-BIAD3797/Files/gsk_xenium/
+#   The deposit has 16 sections (7 bronchi, 9 parenchyma) from 9 donors; change SECTION below
+#   to process another.
+# License: CC BY 4.0.
+#
+# Download size: roughly 16 GB per section, mostly the DAPI z-stack (morphology.ome.tif, e.g.
+# 14.8 GB for GSK_A28LNG0FFPE1S62_X) and the transcripts (~0.8 GB).
+SECTION = "GSK_A61LNG3FFPE1S14_X"
+FILES_URL = "ftp://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/797/S-BIAD3797/Files/gsk_xenium"
+SUFFIXES = [
+    "cells.parquet",
+    "cell_boundaries.parquet",
+    "transcripts.parquet",
+    "cell_feature_matrix.h5",
+    "morphology.ome.tif",
+]
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+rule to_spatialdata:
+    input:
+        [ (RAW_DIR / f"{SECTION}_{s}") for s in SUFFIXES ]
+    output:
+        directory(PROCESSED_DIR / f"xenium_prime_lung_{SECTION}.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "to_spatialdata.py"),
+        section=SECTION
+    resources:
+        slurm_partition="short",
+        runtime=60*8, # max is 12h
+        mem_mb=128_000, # max is 240GiB per job
+        cpus_per_task=8 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} -i "$(dirname {input[0]})" -s {params.section} -o {output}
+        '''
+
+rule download_file:
+    output:
+        (RAW_DIR / (SECTION + "_{suffix}"))
+    wildcard_constraints:
+        suffix="|".join(s.replace(".", "\\.") for s in SUFFIXES)
+    params:
+        file_url=lambda w: f"{FILES_URL}/{SECTION}_{w.suffix}"
+    resources:
+        slurm_partition="short",
+        runtime=60*12, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    # curl's --retry does not cover a dropped connection mid-transfer (exit 18,
+    # "transfer closed with N bytes remaining"), which the EBI server does on the
+    # ~13 GB morphology.ome.tif. Snakemake deletes the partial output when the job
+    # fails, so retry here in the shell and resume (-C -) from the partial file.
+    shell:
+        '''
+        for attempt in $(seq 1 10); do
+            curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}" && exit 0
+            echo "curl attempt $attempt failed (exit $?); resuming in 10s" >&2
+            sleep 10
+        done
+        exit 1
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

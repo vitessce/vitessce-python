@@ -1,0 +1,97 @@
+import re
+
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# DBiT-seq (Deterministic Barcoding in Tissue, academic) E10 mouse embryo, 50 um pixels,
+# with co-profiled mRNA (whole transcriptome) and 22 proteins (antibody-derived tags).
+#
+# Publication: Liu Y, Yang M, Deng Y, et al. "High-Spatial-Resolution Multi-Omics Sequencing via
+# Deterministic Barcoding in Tissue". Cell 183(6):1665-1681 (2020). https://doi.org/10.1016/j.cell.2020.10.026
+# Data: GEO series GSE137986 (https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE137986). Data use: see the NCBI GEO disclaimer (https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html); submitters may claim IP rights.
+# - GSM4189613 (0702cL): mRNA count matrix (pixels x genes, pixel IDs "{x}x{y}") and the tissue image of the
+#   50 x 50 pixel region. https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM4189613
+# - GSM4202307 (0702aL): protein (ADT) count matrix of the same tissue section.
+#   https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM4202307
+#
+# Note: spatialdata-io has a `dbit` reader, but it expects an AnnData file with sequence barcodes plus a
+# barcode-to-position file, while GEO provides plain TSV matrices indexed by grid position.
+# So we build the SpatialData object directly (pixels as square polygons, as the `dbit` reader also does).
+GEO_URL = "https://ftp.ncbi.nlm.nih.gov/geo/samples"
+FILES = {
+    "GSM4189613_0702cL.tsv.gz": f"{GEO_URL}/GSM4189nnn/GSM4189613/suppl/GSM4189613_0702cL.tsv.gz",
+    "GSM4189613_0702cL-50um-e10.png.gz": f"{GEO_URL}/GSM4189nnn/GSM4189613/suppl/GSM4189613_0702cL-50um-e10.png.gz",
+    "GSM4202307_0702aL.tsv.gz": f"{GEO_URL}/GSM4202nnn/GSM4202307/suppl/GSM4202307_0702aL.tsv.gz",
+}
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+# Build a SpatialData object with the tissue image, the pixels as square polygon Shapes,
+# and one table per modality ("rna" and "protein"), both annotating the pixels.
+rule convert_to_spatialdata:
+    input:
+        rna=(RAW_DIR / "GSM4189613_0702cL.tsv.gz"),
+        protein=(RAW_DIR / "GSM4202307_0702aL.tsv.gz"),
+        image=(RAW_DIR / "GSM4189613_0702cL-50um-e10.png.gz")
+    output:
+        directory(PROCESSED_DIR / "dbit_seq_mouse_embryo_e10.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "convert_to_spatialdata.py")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=8_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} \
+            --rna {input.rna} \
+            --protein {input.protein} \
+            --image {input.image} \
+            -o {output}
+        '''
+
+rule download_data:
+    output:
+        (RAW_DIR / "{filename}")
+    wildcard_constraints:
+        filename="|".join([re.escape(f) for f in FILES.keys()])
+    params:
+        file_url=lambda w: FILES[w.filename]
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

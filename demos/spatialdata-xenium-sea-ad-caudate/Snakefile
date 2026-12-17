@@ -1,0 +1,87 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# 10x Genomics Xenium (464-gene human brain panel) section of the caudate nucleus from SEA-AD donor
+# H19.33.004 (no dementia, Braak IV, not AD; section 1417642340; 35,928 cells, ~22 million transcripts),
+# with MapMyCells cell type mappings at three levels (neighborhood, subclass, supertype).
+# Source: Seattle Alzheimer's Disease Brain Cell Atlas (SEA-AD), Registry of Open Data on AWS:
+#   https://registry.opendata.aws/allen-sea-ad-atlas/
+#   s3://sea-ad-spatial-transcriptomics/caudate_nucleus/<donor>/<section>/combined_spatialdata_zarr
+#   (a SpatialData store per section; 30 distinct caudate sections from 10 donors grouped by ADNC).
+#   Change DONOR and SECTION below to process another section.
+# Publication: Gabitto MI et al. (2024) "Integrated multimodal cell atlas of Alzheimer's disease",
+#   Nature Neuroscience 27:2366-2383. https://doi.org/10.1038/s41593-024-01774-5
+# License: Allen Institute Terms of Use (https://alleninstitute.org/terms-of-use/).
+#
+# Only the elements this demo uses are downloaded (the label rasters, cell_circles, and
+# nucleus_boundaries are skipped), with the AWS CLI (run via uvx, anonymous access).
+DONOR = "H19.33.004"
+SECTION = "1417642340"
+STORE_URI = f"s3://sea-ad-spatial-transcriptomics/caudate_nucleus/{DONOR}/{SECTION}/combined_spatialdata_zarr"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+rule process_spatialdata:
+    input:
+        (RAW_DIR / f"sea_ad_caudate_{DONOR}_{SECTION}.spatialdata.zarr")
+    output:
+        directory(PROCESSED_DIR / f"xenium_sea_ad_caudate_{DONOR}_{SECTION}.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "process_spatialdata.py")
+    resources:
+        slurm_partition="short",
+        runtime=60*6, # max is 12h
+        mem_mb=64_000, # max is 240GiB per job
+        cpus_per_task=4 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} -i {input} -o {output}
+        '''
+
+rule download_store:
+    output:
+        directory(RAW_DIR / f"sea_ad_caudate_{DONOR}_{SECTION}.spatialdata.zarr")
+    params:
+        store_uri=STORE_URI
+    resources:
+        slurm_partition="short",
+        runtime=60*6, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
+    shell:
+        '''
+        uvx --from awscli aws s3 sync --no-sign-request "{params.store_uri}" {output} \
+            --exclude "labels/*" \
+            --exclude "shapes/cell_circles/*" \
+            --exclude "shapes/nucleus_boundaries/*"
+        # Drop the consolidated metadata, which lists the skipped elements.
+        rm -f {output}/zmetadata
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

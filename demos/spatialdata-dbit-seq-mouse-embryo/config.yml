@@ -1,0 +1,2 @@
+output:
+- dbit_seq_mouse_embryo_e10.spatialdata.zarr

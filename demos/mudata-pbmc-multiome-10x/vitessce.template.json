@@ -1,0 +1,240 @@
+{
+  "version": "1.0.18",
+  "name": "10x Multiome PBMC (granulocytes removed, 10k)",
+  "description": "10x Genomics Single Cell Multiome ATAC + Gene Expression of human PBMCs (Cell Ranger ARC 2.0.0); RNA expression, ATAC gene activity, and pseudobulk ATAC profiles per cell type",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "10x Multiome",
+      "files": [
+        {
+          "fileType": "anndata.zarr",
+          "url": "{{ base_url }}/pbmc_multiome_10x.h5mu.zarr/mod/rna",
+          "options": {
+            "obsEmbedding": [
+              {
+                "path": "obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "RNA UMAP"
+              }
+            ],
+            "obsSets": [
+              {
+                "name": "Cell Type",
+                "path": "obs/cell_type"
+              },
+              {
+                "name": "RNA Leiden",
+                "path": "obs/leiden"
+              },
+              {
+                "name": "ATAC Leiden",
+                "path": "obs/leiden_atac"
+              }
+            ],
+            "obsFeatureMatrix": {
+              "path": "X"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "cell",
+            "featureType": "gene",
+            "featureValueType": "expression"
+          }
+        },
+        {
+          "fileType": "anndata.zarr",
+          "url": "{{ base_url }}/pbmc_multiome_10x.h5mu.zarr/mod/atac",
+          "options": {
+            "obsEmbedding": [
+              {
+                "path": "obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "ATAC UMAP"
+              }
+            ],
+            "obsFeatureMatrix": {
+              "path": "X"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "cell",
+            "featureType": "gene activity",
+            "featureValueType": "accessibility"
+          }
+        },
+        {
+          "fileType": "genomic-profiles.zarr",
+          "url": "{{ base_url }}/pbmc_multiome_10x.genomic-profiles.zarr"
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "obsType": {
+      "A": "cell"
+    },
+    "obsColorEncoding": {
+      "A": "cellSetSelection"
+    },
+    "obsSetSelection": {
+      "A": null
+    },
+    "featureType": {
+      "A": "gene",
+      "B": "gene activity"
+    },
+    "featureValueType": {
+      "A": "expression",
+      "B": "accessibility"
+    },
+    "featureSelection": {
+      "A": null,
+      "B": null
+    },
+    "embeddingType": {
+      "A": "RNA UMAP",
+      "B": "ATAC UMAP"
+    }
+  },
+  "layout": [
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "obsColorEncoding": "A",
+        "obsSetSelection": "A",
+        "featureType": "A",
+        "featureValueType": "A",
+        "featureSelection": "A",
+        "embeddingType": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 4,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "obsColorEncoding": "A",
+        "obsSetSelection": "A",
+        "featureType": "B",
+        "featureValueType": "B",
+        "featureSelection": "B",
+        "embeddingType": "B"
+      },
+      "x": 6,
+      "y": 0,
+      "w": 6,
+      "h": 4,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "obsColorEncoding": "A",
+        "obsSetSelection": "A"
+      },
+      "x": 0,
+      "y": 4,
+      "w": 4,
+      "h": 4,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "obsColorEncoding": "A",
+        "obsSetSelection": "A",
+        "featureType": "A",
+        "featureValueType": "A",
+        "featureSelection": "A"
+      },
+      "x": 4,
+      "y": 4,
+      "w": 4,
+      "h": 4,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "obsColorEncoding": "A",
+        "obsSetSelection": "A",
+        "featureType": "B",
+        "featureValueType": "B",
+        "featureSelection": "B"
+      },
+      "x": 8,
+      "y": 4,
+      "w": 4,
+      "h": 4,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "genomicProfiles",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsColorEncoding": "A",
+        "obsSetSelection": "A"
+      },
+      "x": 0,
+      "y": 8,
+      "w": 8,
+      "h": 4,
+      "props": {
+        "assembly": "hg38"
+      },
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "obsSetSizes",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "obsColorEncoding": "A",
+        "obsSetSelection": "A"
+      },
+      "x": 8,
+      "y": 8,
+      "w": 4,
+      "h": 3,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 8,
+      "y": 11,
+      "w": 4,
+      "h": 1,
+      "props": {
+        "description": "This dataset contains joint chromatin accessibility and gene expression of human peripheral blood mononuclear cells (PBMCs) from a healthy donor, profiled with 10x Genomics Single Cell Multiome ATAC + Gene Expression.",
+        "descriptionType": "markdown"
+      }
+    }
+  ],
+  "initStrategy": "auto"
+}

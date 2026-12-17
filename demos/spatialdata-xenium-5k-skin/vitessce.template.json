@@ -1,0 +1,367 @@
+{
+  "version": "1.0.18",
+  "name": "Xenium 5K human skin, atopic dermatitis lesion (S-BIAD4382)",
+  "description": "Akbarnejad, Steele et al. 2025 (MintFlow): pre-dupilumab lesion biopsy on the Xenium Human 5K panel, with Xenium Onboard Analysis clusters",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "Xenium 5K human skin, atopic dermatitis lesion (S-BIAD4382)",
+      "files": [
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/xenium_5k_skin_atopic_dermatitis.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/table/X"
+            },
+            "obsSets": {
+              "obsSets": [
+                {
+                  "name": "Graph-based clusters (Xenium Onboard Analysis)",
+                  "path": "tables/table/obs/gene_expression_graphclust"
+                },
+                {
+                  "name": "K-means, 10 clusters (Xenium Onboard Analysis)",
+                  "path": "tables/table/obs/gene_expression_kmeans_10_clusters"
+                }
+              ],
+              "tablePath": "tables/table"
+            },
+            "image": {
+              "path": "images/morphology_focus",
+              "coordinateSystem": "global"
+            },
+            "obsSegmentations": {
+              "path": "shapes/cell_boundaries",
+              "tablePath": "tables/table",
+              "coordinateSystem": "global"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "cell",
+            "fileUid": "cells"
+          }
+        },
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/xenium_5k_skin_atopic_dermatitis.spatialdata.zarr",
+          "options": {
+            "obsPoints": {
+              "path": "points/transcripts_with_morton_codes",
+              "tablePath": "tables/table",
+              "coordinateSystem": "global"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "point",
+            "featureType": "gene",
+            "fileUid": "points"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "imageLayer": {
+      "init_A_image_0": "__dummy__"
+    },
+    "fileUid": {
+      "init_A_image_0": "cells",
+      "init_A_obsSegmentations_0": "cells",
+      "init_A_obsPoints_0": "points"
+    },
+    "photometricInterpretation": {
+      "init_A_image_0": "BlackIsZero"
+    },
+    "spatialLayerOpacity": {
+      "init_A_image_0": 1.0,
+      "init_A_obsSegmentations_0": 1.0
+    },
+    "spatialLayerVisible": {
+      "init_A_image_0": true,
+      "init_A_obsSegmentations_0": true,
+      "init_A_obsPoints_0": false
+    },
+    "imageChannel": {
+      "init_A_image_0": "__dummy__",
+      "init_A_image_1": "__dummy__",
+      "init_A_image_2": "__dummy__",
+      "init_A_image_3": "__dummy__"
+    },
+    "spatialTargetC": {
+      "init_A_image_0": 0,
+      "init_A_image_1": 1,
+      "init_A_image_2": 2,
+      "init_A_image_3": 3
+    },
+    "spatialChannelColor": {
+      "init_A_image_0": [
+        0,
+        0,
+        255
+      ],
+      "init_A_image_1": [
+        0,
+        255,
+        0
+      ],
+      "init_A_image_2": [
+        255,
+        255,
+        0
+      ],
+      "init_A_image_3": [
+        255,
+        0,
+        0
+      ]
+    },
+    "spatialChannelVisible": {
+      "init_A_image_0": true,
+      "init_A_image_1": true,
+      "init_A_image_2": true,
+      "init_A_image_3": true,
+      "init_A_obsSegmentations_0": true
+    },
+    "spatialChannelOpacity": {
+      "init_A_image_0": 1.0,
+      "init_A_image_1": 1.0,
+      "init_A_image_2": 1.0,
+      "init_A_image_3": 1.0,
+      "init_A_obsSegmentations_0": 0.75
+    },
+    "metaCoordinationScopes": {
+      "init_A_image_0": {
+        "imageLayer": [
+          "init_A_image_0"
+        ]
+      },
+      "init_A_obsSegmentations_0": {
+        "segmentationLayer": [
+          "init_A_obsSegmentations_0"
+        ]
+      },
+      "init_A_obsPoints_0": {
+        "pointLayer": [
+          "init_A_obsPoints_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_A_image_0": {
+        "imageLayer": {
+          "fileUid": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "photometricInterpretation": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "spatialLayerOpacity": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "spatialLayerVisible": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "imageChannel": {
+            "init_A_image_0": [
+              "init_A_image_0",
+              "init_A_image_1",
+              "init_A_image_2",
+              "init_A_image_3"
+            ]
+          }
+        },
+        "imageChannel": {
+          "spatialTargetC": {
+            "init_A_image_0": "init_A_image_0",
+            "init_A_image_1": "init_A_image_1",
+            "init_A_image_2": "init_A_image_2",
+            "init_A_image_3": "init_A_image_3"
+          },
+          "spatialChannelColor": {
+            "init_A_image_0": "init_A_image_0",
+            "init_A_image_1": "init_A_image_1",
+            "init_A_image_2": "init_A_image_2",
+            "init_A_image_3": "init_A_image_3"
+          },
+          "spatialChannelVisible": {
+            "init_A_image_0": "init_A_image_0",
+            "init_A_image_1": "init_A_image_1",
+            "init_A_image_2": "init_A_image_2",
+            "init_A_image_3": "init_A_image_3"
+          },
+          "spatialChannelOpacity": {
+            "init_A_image_0": "init_A_image_0",
+            "init_A_image_1": "init_A_image_1",
+            "init_A_image_2": "init_A_image_2",
+            "init_A_image_3": "init_A_image_3"
+          }
+        }
+      },
+      "init_A_obsSegmentations_0": {
+        "segmentationLayer": {
+          "fileUid": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "spatialLayerOpacity": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "spatialLayerVisible": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "segmentationChannel": {
+            "init_A_obsSegmentations_0": [
+              "init_A_obsSegmentations_0"
+            ]
+          }
+        },
+        "segmentationChannel": {
+          "obsType": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "spatialChannelVisible": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "spatialChannelOpacity": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "obsColorEncoding": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "spatialSegmentationFilled": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          }
+        }
+      },
+      "init_A_obsPoints_0": {
+        "pointLayer": {
+          "fileUid": {
+            "init_A_obsPoints_0": "init_A_obsPoints_0"
+          },
+          "obsType": {
+            "init_A_obsPoints_0": "init_A_obsPoints_0"
+          },
+          "spatialLayerVisible": {
+            "init_A_obsPoints_0": "init_A_obsPoints_0"
+          },
+          "obsColorEncoding": {
+            "init_A_obsPoints_0": "init_A_obsPoints_0"
+          }
+        }
+      }
+    },
+    "segmentationLayer": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "segmentationChannel": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "obsType": {
+      "init_A_obsSegmentations_0": "cell",
+      "init_A_obsPoints_0": "point",
+      "A": "cell"
+    },
+    "obsColorEncoding": {
+      "init_A_obsSegmentations_0": "cellSetSelection",
+      "init_A_obsPoints_0": "geneSelection"
+    },
+    "spatialSegmentationFilled": {
+      "init_A_obsSegmentations_0": true
+    },
+    "pointLayer": {
+      "init_A_obsPoints_0": "__dummy__"
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0",
+          "init_A_obsPoints_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0",
+          "init_A_obsPoints_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 12,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0",
+          "init_A_obsPoints_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0",
+          "init_A_obsPoints_0"
+        ],
+        "obsType": "A"
+      },
+      "x": 6,
+      "y": 0,
+      "w": 3,
+      "h": 6,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A"
+      },
+      "x": 9,
+      "y": 0,
+      "w": 3,
+      "h": 12,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A"
+      },
+      "x": 6,
+      "y": 6,
+      "w": 3,
+      "h": 5,
+      "props": {
+        "enableMultiSelect": true,
+        "requireShiftForMultiSelect": false
+      },
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 6,
+      "y": 11,
+      "w": 3,
+      "h": 1,
+      "props": {
+        "description": "This dataset contains in situ gene expression (Xenium Human 5K panel) of a fresh-frozen atopic dermatitis lesion biopsy, profiled with 10x Genomics Xenium. The data are described in [Akbarnejad, Steele et al., bioRxiv 2025](https://doi.org/10.1101/2025.06.24.661094) and were obtained from the BioImage Archive ([S-BIAD4382](https://www.ebi.ac.uk/biostudies/BioImages/studies/S-BIAD4382)).",
+        "descriptionType": "markdown"
+      }
+    }
+  ],
+  "initStrategy": "auto"
+}

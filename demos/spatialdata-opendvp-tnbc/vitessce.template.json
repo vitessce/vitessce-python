@@ -1,0 +1,597 @@
+{
+  "version": "1.0.18",
+  "name": "openDVP tutorial dataset (TNBC, Deep Visual Proteomics)",
+  "description": "Multiplexed immunofluorescence image of a triple-negative breast cancer subset with cell segmentation, openDVP gating-based phenotypes, and laser microdissection regions with their DIA-NN proteomics (Zenodo 10.5281/zenodo.15830141)",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "openDVP tutorial dataset (TNBC, Deep Visual Proteomics)",
+      "files": [
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/opendvp_tnbc.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/table/X",
+              "region": "cell_labels"
+            },
+            "obsSets": {
+              "obsSets": [
+                {
+                  "name": "Phenotype (openDVP gating)",
+                  "path": "tables/table/obs/phenotype"
+                },
+                {
+                  "name": "Leiden",
+                  "path": "tables/table/obs/leiden"
+                }
+              ],
+              "tablePath": "tables/table",
+              "region": "cell_labels"
+            },
+            "image": {
+              "path": "images/image",
+              "coordinateSystem": "global"
+            },
+            "obsSegmentations": {
+              "path": "labels/cell_labels",
+              "tablePath": "tables/table",
+              "coordinateSystem": "global"
+            },
+            "obsEmbedding": [
+              {
+                "path": "tables/table/obsm/X_umap",
+                "dims": [
+                  0,
+                  1
+                ],
+                "embeddingType": "UMAP"
+              }
+            ]
+          },
+          "coordinationValues": {
+            "obsType": "cell",
+            "featureType": "marker",
+            "fileUid": "cells"
+          }
+        },
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/opendvp_tnbc.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/proteomics/X",
+              "region": "lmd_regions"
+            },
+            "obsSets": {
+              "obsSets": [
+                {
+                  "name": "Recurrent cellular neighborhood",
+                  "path": "tables/proteomics/obs/recurrent_cellular_neighborhood"
+                },
+                {
+                  "name": "Proteomics sample",
+                  "path": "tables/proteomics/obs/sample"
+                }
+              ],
+              "tablePath": "tables/proteomics",
+              "region": "lmd_regions"
+            },
+            "obsSegmentations": {
+              "path": "shapes/lmd_regions",
+              "tablePath": "tables/proteomics",
+              "coordinateSystem": "global"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "LMD region",
+            "featureType": "protein",
+            "fileUid": "lmd_regions"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "embeddingType": {
+      "A": "UMAP"
+    },
+    "obsType": {
+      "A": "cell",
+      "B": "LMD region"
+    },
+    "featureType": {
+      "A": "marker",
+      "B": "protein"
+    },
+    "featureSelection": {
+      "A": null,
+      "B": null
+    },
+    "obsColorEncoding": {
+      "A": "cellSetSelection",
+      "B": "cellSetSelection"
+    },
+    "obsSetSelection": {
+      "A": [
+        [
+          "Recurrent cellular neighborhood",
+          "Tumor enriched"
+        ],
+        [
+          "Recurrent cellular neighborhood",
+          "Immune enriched"
+        ]
+      ]
+    },
+    "obsSetColor": {
+      "A": [
+        {
+          "path": [
+            "Recurrent cellular neighborhood",
+            "Tumor enriched"
+          ],
+          "color": [
+            255,
+            0,
+            0
+          ]
+        },
+        {
+          "path": [
+            "Recurrent cellular neighborhood",
+            "Immune enriched"
+          ],
+          "color": [
+            0,
+            255,
+            255
+          ]
+        }
+      ]
+    },
+    "imageLayer": {
+      "init_A_image_0": "__dummy__"
+    },
+    "fileUid": {
+      "init_A_image_0": "cells",
+      "init_A_obsSegmentations_0": "cells",
+      "init_A_obsSegmentations_1": "lmd_regions"
+    },
+    "photometricInterpretation": {
+      "init_A_image_0": "BlackIsZero"
+    },
+    "spatialLayerOpacity": {
+      "init_A_image_0": 1.0,
+      "init_A_obsSegmentations_0": 1.0,
+      "init_A_obsSegmentations_1": 1.0
+    },
+    "spatialLayerVisible": {
+      "init_A_image_0": true,
+      "init_A_obsSegmentations_0": true,
+      "init_A_obsSegmentations_1": true
+    },
+    "imageChannel": {
+      "init_A_image_0": "__dummy__",
+      "init_A_image_1": "__dummy__",
+      "init_A_image_2": "__dummy__",
+      "init_A_image_3": "__dummy__",
+      "init_A_image_4": "__dummy__"
+    },
+    "spatialTargetC": {
+      "init_A_image_0": 9,
+      "init_A_image_1": 7,
+      "init_A_image_2": 6,
+      "init_A_image_3": 10,
+      "init_A_image_4": 11
+    },
+    "spatialChannelColor": {
+      "init_A_image_0": [
+        0,
+        0,
+        255
+      ],
+      "init_A_image_1": [
+        255,
+        255,
+        0
+      ],
+      "init_A_image_2": [
+        255,
+        0,
+        0
+      ],
+      "init_A_image_3": [
+        0,
+        255,
+        0
+      ],
+      "init_A_image_4": [
+        255,
+        0,
+        255
+      ]
+    },
+    "spatialChannelWindow": {
+      "init_A_image_0": [
+        0,
+        60
+      ],
+      "init_A_image_1": [
+        0,
+        70
+      ],
+      "init_A_image_2": [
+        0,
+        30
+      ],
+      "init_A_image_3": [
+        10,
+        50
+      ],
+      "init_A_image_4": [
+        0,
+        40
+      ]
+    },
+    "spatialChannelVisible": {
+      "init_A_image_0": true,
+      "init_A_image_1": true,
+      "init_A_image_2": true,
+      "init_A_image_3": true,
+      "init_A_image_4": true,
+      "init_A_obsSegmentations_0": true,
+      "init_A_obsSegmentations_1": true
+    },
+    "spatialChannelOpacity": {
+      "init_A_image_0": 1.0,
+      "init_A_image_1": 1.0,
+      "init_A_image_2": 1.0,
+      "init_A_image_3": 1.0,
+      "init_A_image_4": 1.0,
+      "init_A_obsSegmentations_0": 1.0,
+      "init_A_obsSegmentations_1": 0.5
+    },
+    "metaCoordinationScopes": {
+      "init_A_image_0": {
+        "imageLayer": [
+          "init_A_image_0"
+        ]
+      },
+      "init_A_obsSegmentations_0": {
+        "segmentationLayer": [
+          "init_A_obsSegmentations_0",
+          "init_A_obsSegmentations_1"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_A_image_0": {
+        "imageLayer": {
+          "fileUid": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "photometricInterpretation": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "spatialLayerOpacity": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "spatialLayerVisible": {
+            "init_A_image_0": "init_A_image_0"
+          },
+          "imageChannel": {
+            "init_A_image_0": [
+              "init_A_image_0",
+              "init_A_image_1",
+              "init_A_image_2",
+              "init_A_image_3",
+              "init_A_image_4"
+            ]
+          }
+        },
+        "imageChannel": {
+          "spatialTargetC": {
+            "init_A_image_0": "init_A_image_0",
+            "init_A_image_1": "init_A_image_1",
+            "init_A_image_2": "init_A_image_2",
+            "init_A_image_3": "init_A_image_3",
+            "init_A_image_4": "init_A_image_4"
+          },
+          "spatialChannelColor": {
+            "init_A_image_0": "init_A_image_0",
+            "init_A_image_1": "init_A_image_1",
+            "init_A_image_2": "init_A_image_2",
+            "init_A_image_3": "init_A_image_3",
+            "init_A_image_4": "init_A_image_4"
+          },
+          "spatialChannelWindow": {
+            "init_A_image_0": "init_A_image_0",
+            "init_A_image_1": "init_A_image_1",
+            "init_A_image_2": "init_A_image_2",
+            "init_A_image_3": "init_A_image_3",
+            "init_A_image_4": "init_A_image_4"
+          },
+          "spatialChannelVisible": {
+            "init_A_image_0": "init_A_image_0",
+            "init_A_image_1": "init_A_image_1",
+            "init_A_image_2": "init_A_image_2",
+            "init_A_image_3": "init_A_image_3",
+            "init_A_image_4": "init_A_image_4"
+          },
+          "spatialChannelOpacity": {
+            "init_A_image_0": "init_A_image_0",
+            "init_A_image_1": "init_A_image_1",
+            "init_A_image_2": "init_A_image_2",
+            "init_A_image_3": "init_A_image_3",
+            "init_A_image_4": "init_A_image_4"
+          }
+        }
+      },
+      "init_A_obsSegmentations_0": {
+        "segmentationLayer": {
+          "fileUid": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0",
+            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1"
+          },
+          "spatialLayerVisible": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0",
+            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1"
+          },
+          "spatialLayerOpacity": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0",
+            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1"
+          },
+          "segmentationChannel": {
+            "init_A_obsSegmentations_0": [
+              "init_A_obsSegmentations_0"
+            ],
+            "init_A_obsSegmentations_1": [
+              "init_A_obsSegmentations_1"
+            ]
+          }
+        },
+        "segmentationChannel": {
+          "obsType": {
+            "init_A_obsSegmentations_0": "A",
+            "init_A_obsSegmentations_1": "B"
+          },
+          "featureType": {
+            "init_A_obsSegmentations_0": "A",
+            "init_A_obsSegmentations_1": "B"
+          },
+          "featureSelection": {
+            "init_A_obsSegmentations_0": "A",
+            "init_A_obsSegmentations_1": "B"
+          },
+          "obsColorEncoding": {
+            "init_A_obsSegmentations_0": "A",
+            "init_A_obsSegmentations_1": "B"
+          },
+          "spatialChannelVisible": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0",
+            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1"
+          },
+          "spatialChannelOpacity": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0",
+            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1"
+          },
+          "spatialSegmentationFilled": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0",
+            "init_A_obsSegmentations_1": "init_A_obsSegmentations_1"
+          },
+          "spatialSegmentationStrokeWidth": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "obsSetSelection": {
+            "init_A_obsSegmentations_1": "A"
+          },
+          "obsSetColor": {
+            "init_A_obsSegmentations_1": "A"
+          }
+        }
+      }
+    },
+    "segmentationLayer": {
+      "init_A_obsSegmentations_0": "__dummy__",
+      "init_A_obsSegmentations_1": "__dummy__"
+    },
+    "segmentationChannel": {
+      "init_A_obsSegmentations_0": "__dummy__",
+      "init_A_obsSegmentations_1": "__dummy__"
+    },
+    "spatialSegmentationFilled": {
+      "init_A_obsSegmentations_0": false,
+      "init_A_obsSegmentations_1": true
+    },
+    "spatialSegmentationStrokeWidth": {
+      "init_A_obsSegmentations_0": 1.0
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ]
+      },
+      "x": 0,
+      "y": 0,
+      "w": 7,
+      "h": 8
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ]
+      },
+      "x": 7,
+      "y": 0,
+      "w": 2,
+      "h": 6
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureSelection": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 9,
+      "y": 0,
+      "w": 3,
+      "h": 3,
+      "props": {
+        "title": "Markers"
+      },
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureSelection": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 9,
+      "y": 3,
+      "w": 3,
+      "h": 3,
+      "props": {
+        "title": "Cell sets"
+      },
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "scatterplot",
+      "coordinationScopes": {
+        "dataset": "A",
+        "embeddingType": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureSelection": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 7,
+      "y": 6,
+      "w": 3,
+      "h": 6,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "heatmap",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureSelection": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 0,
+      "y": 8,
+      "w": 4,
+      "h": 4,
+      "props": {
+        "title": "Cells (gate-rescaled marker intensity)"
+      },
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "B",
+        "featureType": "B",
+        "featureSelection": "B",
+        "obsColorEncoding": "B",
+        "obsSetSelection": "A",
+        "obsSetColor": "A"
+      },
+      "x": 10,
+      "y": 6,
+      "w": 2,
+      "h": 3,
+      "props": {
+        "title": "Proteins"
+      },
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "B",
+        "featureType": "B",
+        "featureSelection": "B",
+        "obsColorEncoding": "B",
+        "obsSetSelection": "A",
+        "obsSetColor": "A"
+      },
+      "x": 10,
+      "y": 9,
+      "w": 2,
+      "h": 2,
+      "props": {
+        "title": "LMD regions"
+      },
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "heatmap",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "B",
+        "featureType": "B",
+        "featureSelection": "B",
+        "obsColorEncoding": "B",
+        "obsSetSelection": "A",
+        "obsSetColor": "A"
+      },
+      "x": 4,
+      "y": 8,
+      "w": 3,
+      "h": 4,
+      "props": {
+        "title": "LMD regions (log2 protein intensity)"
+      },
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 10,
+      "y": 11,
+      "w": 2,
+      "h": 1,
+      "props": {
+        "description": "This dataset contains Deep Visual Proteomics (multiplexed immunofluorescence, laser microdissection, and mass spectrometry proteomics) of human triple-negative breast cancer, processed with openDVP. The method is described in [Mund et al., Nature Biotechnology 2022](https://doi.org/10.1038/s41587-022-01302-5).",
+        "descriptionType": "markdown"
+      }
+    }
+  ],
+  "initStrategy": "auto"
+}

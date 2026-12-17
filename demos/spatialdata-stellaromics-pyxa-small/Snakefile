@@ -1,0 +1,95 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# Stellaromics Pyxa (3D in situ spatial transcriptomics) demo dataset.
+# - Source: Stellaromics/demo on Hugging Face (official Stellaromics release, not gated).
+#   https://huggingface.co/datasets/Stellaromics/demo
+#   We use the `small/` folder (~1310 x 443 x 130 um, 4,372 cells, 395,667 transcripts, ~290 MB),
+#   the "full demo region". The `colon/` folder (~30 GB) is the whole Glasgow colon H1K region.
+# - License: BSD 3-Clause (per the dataset card).
+# - Reader: the experimental `spatialdata_io.experimental.pyxa` reader, which is pending review in
+#   https://github.com/scverse/spatialdata-io/pull/425 (pinned to a commit in src/convert_to_spatialdata.py).
+# - Related: https://github.com/stellaromics/pyxa_scverse_demo
+#   and the spatialdata-sandbox conversion https://github.com/giovp/spatialdata-sandbox/pull/65 (pyxa_v1_io).
+HF_BASE_URL = "https://huggingface.co/datasets/Stellaromics/demo/resolve/main/small"
+PYXA_FILES = [
+    "cell_assigned_gene_v1.csv",
+    "cell_by_gene_v1.csv",
+    "cell_metadata_v1.csv",
+    "segmentation_geometries_v1.parquet",
+    # Multiscale 3D DAPI mosaic (OME-Zarr v0.5, zipped). The reader reads it in place.
+    "mosaic_3d.ome.zarr.zip",
+]
+PYXA_RAW_DIR = RAW_DIR / "pyxa_small"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+# Read the Pyxa output files into a SpatialData object (3D image, 3D transcripts,
+# 2D cell footprints and per-z-plane cell polygons, and the cell x gene table),
+# add Leiden clusters and a UMAP to the table (using all cells),
+# subset every element to the middle-most z-plane of the image (2D image, 2D transcripts,
+# the cell polygons in that z-plane, and the table rows of those cells),
+# write the SpatialData store, and add a morton-sorted copy of the transcripts Points element for tiled access.
+rule convert_to_spatialdata:
+    input:
+        [ (PYXA_RAW_DIR / f) for f in PYXA_FILES ]
+    output:
+        directory(PROCESSED_DIR / "stellaromics_pyxa_small.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "convert_to_spatialdata.py")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=16_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} \
+            -i "$(dirname {input[0]})" \
+            -o {output}
+        '''
+
+rule download_data:
+    output:
+        (PYXA_RAW_DIR / "{filename}")
+    params:
+        file_url=lambda wildcards: f"{HF_BASE_URL}/{wildcards.filename}"
+    wildcard_constraints:
+        filename="|".join([f.replace(".", r"\.") for f in PYXA_FILES])
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

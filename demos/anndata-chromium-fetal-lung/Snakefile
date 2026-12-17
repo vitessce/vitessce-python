@@ -1,0 +1,77 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# 10x Chromium (Single Cell 5' v1) scRNA-seq of T, NK and innate lymphoid cells (4,778 cells)
+# from human fetal lung, with 16 annotated cell types and a UMAP.
+# Publication: He P et al. (2022) "A human fetal lung cell atlas uncovers proximal-distal gradients
+#   of differentiation and key regulators of epithelial fates", Cell 185(25):4841-4860.
+#   https://doi.org/10.1016/j.cell.2022.11.005
+# Source: CELLxGENE Discover, dataset 62315937-e268-4fa5-a032-8f7d776f3a3f
+#   (collection https://cellxgene.cziscience.com/collections/2d2e2acd-dade-489f-a2da-6c11aa654028),
+#   downloaded from the public CELLxGENE Census bucket (census release 2025-11-08; no login).
+# License: CC BY 4.0.
+DATASET_ID = "62315937-e268-4fa5-a032-8f7d776f3a3f"
+H5AD_URL = f"https://cellxgene-census-public-us-west-2.s3.us-west-2.amazonaws.com/cell-census/2025-11-08/h5ads/{DATASET_ID}.h5ad"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+# Use gene symbols, compute marker genes per cell type, and write AnnData-Zarr.
+rule process:
+    input:
+        (RAW_DIR / f"{DATASET_ID}.h5ad")
+    output:
+        directory(PROCESSED_DIR / "chromium_fetal_lung_t_nk_ilc.h5ad.zarr")
+    params:
+        script=(SRC_DIR / "process_h5ad.py")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=16_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} -i {input} -o {output}
+        '''
+
+rule download_data:
+    output:
+        (RAW_DIR / f"{DATASET_ID}.h5ad")
+    params:
+        file_url=H5AD_URL
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

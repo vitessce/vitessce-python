@@ -29,7 +29,7 @@ uv run marimo export html docs/notebooks/marimo.py -o docs/notebooks/marimo.html
 cd tests-widget && pnpm install && pnpm exec playwright test
 ```
 
-Demo pipelines: `cd demos && uv run snakemake -j 1 --dry-run` (needs `--extra demos`).
+Demo pipelines: `cd demos && uv run snakemake -j 1 --dry-run` (needs `--extra demos`). Each demo is a Snakemake module of `demos/Snakefile`; its `src/` scripts declare dependencies with PEP 723 inline metadata and run via `uv run --script`.
 
 ## Architecture
 

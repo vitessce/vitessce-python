@@ -1,0 +1,75 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# Visium HD (Space Ranger 3.0.0) mouse small intestine dataset from the SpatialData sandbox.
+# Reference: https://spatialdata.scverse.org/en/stable/tutorials/notebooks/datasets/README.html
+ZIP_URL = f"{SPATIALDATA_SANDBOX_URL}/visium_hd_3.0.0_io_spatialdata_0.7.1.zip"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+# Unzip the SpatialData store (the zip file contains a single
+# top-level data.zarr directory) and then, in place, rasterize the bins
+# (Visium HD squares) to Labels elements.
+rule rasterize_bins:
+    input:
+        (RAW_DIR / "visium_hd_3.0.0_io_spatialdata_0.7.1.zip")
+    output:
+        directory(PROCESSED_DIR / "visium_hd_3.0.0_io.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "rasterize_bins.py")
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=64_000, # max is 240GiB per job
+        cpus_per_task=4 # max is 20 per job
+    shell:
+        '''
+        rm -rf {output} {output}.tmp
+        unzip -q {input} -d {output}.tmp
+        mv {output}.tmp/data.zarr {output}
+        rm -rf {output}.tmp
+        uv run --script {params.script} -s {output}
+        '''
+
+rule download_data:
+    output:
+        (RAW_DIR / "visium_hd_3.0.0_io_spatialdata_0.7.1.zip")
+    params:
+        file_url=ZIP_URL
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

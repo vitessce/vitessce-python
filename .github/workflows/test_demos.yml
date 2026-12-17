@@ -4,15 +4,14 @@ on: [push, pull_request]
 
 jobs:
   test_demos:
-    # Pinned: the datrie sdist (via snakemake 7) does not compile with the GCC on ubuntu-26.04.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v2
       - uses: astral-sh/setup-uv@v3
         with:
           version: "latest"
       - name: Install vitessce
-        run: uv sync --extra dev --extra all --extra demos
+        run: uv sync --extra demos
       - name: Run tests
         working-directory: ./demos
         run: uv run snakemake -j 1 --dry-run

@@ -1,0 +1,95 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# Bruker (NanoString) CosMx SMI of synovial tissue biopsies on a 960-gene panel
+# (run Run5654_399G0_32G77: 19 FOVs, 13 from a patient with active rheumatoid arthritis (32G77)
+# and 6 from a patient in sustained remission (399G0)). Legacy flat-file export without images.
+# Publication: MacDonald L et al. (2024) "Synovial tissue myeloid dendritic cell subsets exhibit distinct
+#   tissue-niche localization and function in health and rheumatoid arthritis", Immunity 57:2843-2862.
+#   https://doi.org/10.1016/j.immuni.2024.11.004
+# Source: EMBL-EBI BioStudies S-BSST1483 (no login):
+#   https://www.ebi.ac.uk/biostudies/studies/S-BSST1483
+#   https://ftp.ebi.ac.uk/biostudies/fire/S-BSST/483/S-BSST1483/Files/
+#   The deposit has two more runs (Run5666_G7G72_G22G5, Run5666_G2697_G1532), which can be
+#   processed by changing RUN below.
+# License: CC0 1.0.
+# The deposit has no cell type annotations, so the script computes Leiden clusters.
+RUN = "Run5654_399G0_32G77"
+FILES_URL = "ftp://ftp.ebi.ac.uk/biostudies/fire/S-BSST/483/S-BSST1483/Files"
+RUN_FILES = [
+    f"{RUN}_exprMat_file.csv",
+    f"{RUN}_metadata_file.csv",
+    f"{RUN}_fov_positions_file.csv",
+    f"{RUN}_tx_file.csv",
+    f"{RUN}-polygons.csv",
+]
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+# Build the cell outlines, the cell-by-gene table (with Leiden clusters),
+# and the morton-sorted transcripts.
+rule convert_to_spatialdata:
+    input:
+        run_files=[ (RAW_DIR / f) for f in RUN_FILES ],
+        conditions=(RAW_DIR / "SampleFOV-condition.csv")
+    output:
+        directory(PROCESSED_DIR / "cosmx_synovium_run5654.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "convert_to_spatialdata.py"),
+        run=RUN
+    resources:
+        slurm_partition="short",
+        runtime=60*2, # max is 12h
+        mem_mb=32_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} \
+            -i "$(dirname {input.conditions})" \
+            -r {params.run} \
+            -c {input.conditions} \
+            -o {output}
+        '''
+
+rule download_file:
+    output:
+        (RAW_DIR / "{name}.csv")
+    params:
+        file_url=lambda w: f"{FILES_URL}/{w.name}.csv"
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

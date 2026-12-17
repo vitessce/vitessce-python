@@ -1,0 +1,206 @@
+{
+  "version": "1.0.18",
+  "name": "MALDI-MSI sagittal mouse brain (Bruker timsTOF)",
+  "description": "MALDI mass spectrometry imaging from Zenodo 10.5281/zenodo.18326569, converted with Thyra, with the 100 most intense peaks of the average spectrum and k-means clusters of pixels",
+  "datasets": [
+    {
+      "uid": "A",
+      "name": "MALDI-MSI",
+      "files": [
+        {
+          "fileType": "spatialdata.zarr",
+          "url": "{{ base_url }}/maldi_msi_mouse_brain.spatialdata.zarr",
+          "options": {
+            "obsFeatureMatrix": {
+              "path": "tables/msi_peaks/X"
+            },
+            "obsSets": {
+              "obsSets": [
+                {
+                  "name": "K-means clusters",
+                  "path": "tables/msi_peaks/obs/kmeans"
+                }
+              ],
+              "tablePath": "tables/msi_peaks"
+            },
+            "image": {
+              "path": "images/background_image",
+              "coordinateSystem": "global"
+            },
+            "obsSegmentations": {
+              "path": "labels/pixel_labels",
+              "tablePath": "tables/msi_peaks",
+              "coordinateSystem": "global"
+            }
+          },
+          "coordinationValues": {
+            "obsType": "pixel",
+            "featureType": "peak",
+            "featureValueType": "intensity"
+          }
+        }
+      ]
+    }
+  ],
+  "coordinationSpace": {
+    "dataset": {
+      "A": "A"
+    },
+    "obsType": {
+      "A": "pixel"
+    },
+    "featureType": {
+      "A": "peak"
+    },
+    "featureValueType": {
+      "A": "intensity"
+    },
+    "obsColorEncoding": {
+      "A": "cellSetSelection"
+    },
+    "imageLayer": {
+      "init_A_image_0": "__dummy__"
+    },
+    "metaCoordinationScopes": {
+      "init_A_image_0": {
+        "imageLayer": [
+          "init_A_image_0"
+        ]
+      },
+      "init_A_obsSegmentations_0": {
+        "segmentationLayer": [
+          "init_A_obsSegmentations_0"
+        ]
+      }
+    },
+    "metaCoordinationScopesBy": {
+      "init_A_image_0": {},
+      "init_A_obsSegmentations_0": {
+        "segmentationLayer": {
+          "segmentationChannel": {
+            "init_A_obsSegmentations_0": [
+              "init_A_obsSegmentations_0"
+            ]
+          }
+        },
+        "segmentationChannel": {
+          "obsType": {
+            "init_A_obsSegmentations_0": "A"
+          },
+          "featureType": {
+            "init_A_obsSegmentations_0": "A"
+          },
+          "featureValueType": {
+            "init_A_obsSegmentations_0": "A"
+          },
+          "spatialChannelOpacity": {
+            "init_A_obsSegmentations_0": "init_A_obsSegmentations_0"
+          },
+          "obsColorEncoding": {
+            "init_A_obsSegmentations_0": "A"
+          }
+        }
+      }
+    },
+    "segmentationLayer": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "segmentationChannel": {
+      "init_A_obsSegmentations_0": "__dummy__"
+    },
+    "spatialChannelOpacity": {
+      "init_A_obsSegmentations_0": 0.75
+    }
+  },
+  "layout": [
+    {
+      "component": "spatialBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ]
+      },
+      "x": 0,
+      "y": 0,
+      "w": 8,
+      "h": 12,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "layerControllerBeta",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A",
+        "metaCoordinationScopes": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ],
+        "metaCoordinationScopesBy": [
+          "init_A_image_0",
+          "init_A_obsSegmentations_0"
+        ]
+      },
+      "x": 8,
+      "y": 0,
+      "w": 4,
+      "h": 3,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "featureList",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 8,
+      "y": 3,
+      "w": 4,
+      "h": 3,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "obsSets",
+      "coordinationScopes": {
+        "dataset": "A",
+        "obsType": "A",
+        "featureType": "A",
+        "featureValueType": "A",
+        "obsColorEncoding": "A"
+      },
+      "x": 8,
+      "y": 6,
+      "w": 4,
+      "h": 5,
+      "coordinationScopesBy": {}
+    },
+    {
+      "component": "description",
+      "coordinationScopes": {
+        "dataset": "A"
+      },
+      "x": 8,
+      "y": 11,
+      "w": 4,
+      "h": 1,
+      "props": {
+        "description": "This dataset contains MALDI mass spectrometry imaging of a sagittal mouse brain section, acquired on a Bruker timsTOF fleX. The data are described in [Visvikis et al., bioRxiv 2026](https://doi.org/10.64898/2026.01.26.700792).",
+        "descriptionType": "markdown"
+      }
+    }
+  ],
+  "initStrategy": "auto"
+}

@@ -1,0 +1,98 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# 10x Genomics Atera: whole-transcriptome (WTA) in situ, fresh-frozen human infiltrating ductal carcinoma
+# (breast cancer). 485,985 cells over 18,049 genes; Atera Onboard Analysis v1.1.1, with a UMAP and
+# Azimuth cell type annotations.
+# Dataset page (10x Genomics): https://www.10xgenomics.com/datasets/atera-wta-ff-human-breast-cancer
+# Citation: "Fresh Frozen Human Breast Cancer, Atera In Situ Gene Expression Dataset by Atera Onboard
+#   Analysis v1.1.1, 10x Genomics, (2026, November 5)."
+# License: CC BY 4.0.
+# Downloaded from: the 10x Genomics S3 bucket (the unchanged output zip).
+#
+# Download size: 89.3 GB (zip), plus about the same again once unzipped.
+#
+# The Atera output bundle format is read with the (not yet released) spatialdata-io Atera reader;
+# see the PEP 723 dependencies in src/to_spatialdata.py and ../spatialdata-atera-kidney.
+BUNDLE = "Atera_v1_WTA_S4C_Breast_Cancer_FF"
+BUNDLE_URL = f"https://s3-us-west-2.amazonaws.com/10x.files/samples/atera/1.1.1/{BUNDLE}/{BUNDLE}_outs.zip"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+# Convert the output bundle to SpatialData, and add a morton-sorted copy of the
+# transcripts (with quality value >= 20) for tiled access in Vitessce.
+rule to_spatialdata:
+    input:
+        (RAW_DIR / f"{BUNDLE}_outs")
+    output:
+        directory(PROCESSED_DIR / f"{BUNDLE}.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "to_spatialdata.py")
+    resources:
+        slurm_partition="medium",
+        runtime=60*24*2, # max is 5 days
+        mem_mb=230_000, # max is 240GiB per job
+        cpus_per_task=8 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} -i {input} -o {output}
+        '''
+
+rule unzip_bundle:
+    input:
+        (RAW_DIR / f"{BUNDLE}_outs.zip")
+    output:
+        directory(RAW_DIR / f"{BUNDLE}_outs")
+    resources:
+        slurm_partition="short",
+        runtime=60*6, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        rm -rf {output}
+        unzip -q {input} -d {output}
+        '''
+
+rule download_bundle:
+    output:
+        (RAW_DIR / f"{BUNDLE}_outs.zip")
+    params:
+        file_url=BUNDLE_URL
+    resources:
+        slurm_partition="medium",
+        runtime=60*24*2, # max is 5 days
+        mem_mb=8_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

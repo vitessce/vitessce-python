@@ -1,0 +1,96 @@
+include: "../common.smk"
+
+# Absolute paths, so that this Snakefile works both standalone
+# (from within this directory) and as a module of ../Snakefile.
+DEMO_DIR = Path(workflow.current_basedir)
+SRC_DIR = DEMO_DIR / "src"
+OUTPUTS = load_demo_outputs(DEMO_DIR)
+DATA_DIR, RAW_DIR, PROCESSED_DIR = get_data_dirs(DEMO_DIR)
+
+# 10x Genomics Visium CytAssist section of FFPE human breast cancer ("CytAssist FFPE Human Breast Cancer",
+# 4,992 spots, 18,085 genes, with the full-resolution H&E image), from the study that pairs
+# Visium, Xenium, and single-cell data on serial sections.
+# Publication: Janesick A et al. (2023) "High resolution mapping of the tumor microenvironment using
+#   integrated single-cell, spatial and in situ analysis", Nature Communications 14, 8353.
+#   https://doi.org/10.1038/s41467-023-43458-x
+# Original data: 10x Genomics, https://www.10xgenomics.com/products/xenium-in-situ/preview-dataset-human-breast
+# Source used here: the scverse SpatialData sandbox (dataset visium_associated_xenium_io).
+#   Reference: https://spatialdata.scverse.org/en/stable/tutorials/notebooks/datasets/README.html
+# License: CC BY 4.0.
+ZIP_URL = f"{SPATIALDATA_SANDBOX_URL}/visium_associated_xenium_io_spatialdata_0.7.1.zip"
+
+rule all:
+    input:
+        [ (PROCESSED_DIR / f) for f in OUTPUTS ],
+        "vitessce.template.json"
+
+# Log-normalize, and compute the highly variable genes, Leiden clusters, and a UMAP.
+rule process_table:
+    input:
+        (RAW_DIR / "visium_associated_xenium_io.spatialdata.zarr")
+    output:
+        directory(PROCESSED_DIR / "visium_cytassist_breast_cancer.spatialdata.zarr")
+    params:
+        script=(SRC_DIR / "process_table.py")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=16_000, # max is 240GiB per job
+        cpus_per_task=2 # max is 20 per job
+    shell:
+        '''
+        uv run --script {params.script} -i {input} -o {output}
+        '''
+
+# The zip file contains a single top-level data.zarr directory.
+rule unzip_data:
+    input:
+        (RAW_DIR / "visium_associated_xenium_io_spatialdata_0.7.1.zip")
+    output:
+        directory(RAW_DIR / "visium_associated_xenium_io.spatialdata.zarr")
+    resources:
+        slurm_partition="short",
+        runtime=60, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        rm -rf {output}.tmp
+        unzip -q {input} -d {output}.tmp
+        mv {output}.tmp/data.zarr {output}
+        rm -rf {output}.tmp
+        '''
+
+rule download_data:
+    output:
+        (RAW_DIR / "visium_associated_xenium_io_spatialdata_0.7.1.zip")
+    params:
+        file_url=ZIP_URL
+    resources:
+        slurm_partition="short",
+        runtime=60*4, # max is 12h
+        mem_mb=2_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        curl -L --retry 999 --retry-delay 3 -C - -o {output} "{params.file_url}"
+        '''
+
+# Generate the Vitessce configuration template from src/vitessce_config.py,
+# which builds the configuration with the VitessceConfig and wrapper class APIs.
+# File URLs in the template contain the `{{ base_url }}` placeholder
+# (rendered by the top-level `fill_templates` rule).
+rule vitessce_config:
+    input:
+        (SRC_DIR / "vitessce_config.py")
+    output:
+        "vitessce.template.json"
+    resources:
+        slurm_partition="short",
+        runtime=30, # max is 12h
+        mem_mb=4_000, # max is 240GiB per job
+        cpus_per_task=1 # max is 20 per job
+    shell:
+        '''
+        uv run --script {input} -o {output}
+        '''

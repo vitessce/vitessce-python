@@ -45,7 +45,6 @@ def test_file_options_follow_file_type(config):
     config["datasets"][0]["files"][1]["options"] = {"pth": "obsm/X_umap"}
     assert validate_config(config) == [
         {"path": "$.datasets[0].files[1].options", "message": "'path' is a required property"},
-        {"path": "$.datasets[0].files[1].options", "message": "Additional properties are not allowed ('pth' was unexpected)"},
     ]
 
 

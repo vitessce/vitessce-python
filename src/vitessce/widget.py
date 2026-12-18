@@ -14,7 +14,7 @@ from .sync_store import SyncStoreWrapper
 
 MAX_PORT_TRIES = 1000
 DEFAULT_PORT = 8000
-DEFAULT_JS_PACKAGE_VERSION = '4.2.1'
+DEFAULT_JS_PACKAGE_VERSION = '5.1.0'
 
 
 class BackgroundServer:
@@ -411,9 +411,9 @@ async function render(view) {
     if (!hasCustomJsUrl) {
         fallbackImportMapToUse = fallbackImportMap;
         if (jsDevMode) {
-            fallbackImportMapToUse.imports["vitessce"] = `https://cdn.vitessce.io/vitessce@${jsPackageVersion}/dist/index.min.js`;
-        } else {
             fallbackImportMapToUse.imports["vitessce"] = `https://cdn.vitessce.io/@vitessce/dev@${jsPackageVersion}/dist/index.js`;
+        } else {
+            fallbackImportMapToUse.imports["vitessce"] = `https://cdn.vitessce.io/vitessce@${jsPackageVersion}/dist/index.min.js`;
         }
     }
 

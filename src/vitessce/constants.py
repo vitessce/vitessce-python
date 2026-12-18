@@ -134,6 +134,7 @@ class ViewType(DocEnum):
     CELL_SET_SIZES = "cellSetSizes", "Deprecated"
     CELL_SET_EXPRESSION = "cellSetExpression", "Deprecated"
     GENES = "genes", "Deprecated"
+    NEUROGLANCER = "neuroglancer", "The Neuroglancer component can be used for 3D visualization of OME-Zarr images and segmentations, and Neuroglancer precomputed meshes and annotations."
 
 
 class DataType(DocEnum):

@@ -411,9 +411,9 @@ async function render(view) {
     if (!hasCustomJsUrl) {
         fallbackImportMapToUse = fallbackImportMap;
         if (jsDevMode) {
-            fallbackImportMapToUse.imports["vitessce"] = `https://cdn.vitessce.io/vitessce@${jsPackageVersion}/dist/index.min.js`;
-        } else {
             fallbackImportMapToUse.imports["vitessce"] = `https://cdn.vitessce.io/@vitessce/dev@${jsPackageVersion}/dist/index.js`;
+        } else {
+            fallbackImportMapToUse.imports["vitessce"] = `https://cdn.vitessce.io/vitessce@${jsPackageVersion}/dist/index.min.js`;
         }
     }
 

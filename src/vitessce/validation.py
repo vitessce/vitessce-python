@@ -15,7 +15,7 @@ from jsonschema import Draft7Validator
 
 from .upgraders import VERSIONS, upgrade_config
 
-JSON_SCHEMA_VERSION = "4.2.1"
+JSON_SCHEMA_VERSION = "5.1.0"
 LATEST_VERSION = VERSIONS[-1]
 
 

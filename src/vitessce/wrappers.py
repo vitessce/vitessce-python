@@ -996,7 +996,7 @@ class OmeZarrWrapper(AbstractWrapper):
 class ImageOmeZarrWrapper(AbstractWrapper):
 
     """
-    Wrap an OME-NGFF Zarr store by creating an instance of the ``ImageOmeZarrWrapper`` class. Intended to be used with the spatialBeta and layerControllerBeta views.
+    Wrap an OME-NGFF Zarr store by creating an instance of the ``ImageOmeZarrWrapper`` class. Intended to be used with the spatialBeta, neuroglancer and layerControllerBeta views.
 
     :param str img_path: A local filepath to an OME-NGFF Zarr store.
     :param str img_url: A remote URL of an OME-NGFF Zarr store.
@@ -1078,7 +1078,7 @@ class ImageOmeZarrWrapper(AbstractWrapper):
 class ObsSegmentationsOmeZarrWrapper(AbstractWrapper):
 
     """
-    Wrap an OME-NGFF Zarr store by creating an instance of the ``ObsSegmentationsOmeZarrWrapper`` class. Intended to be used with the spatialBeta and layerControllerBeta views.
+    Wrap an OME-NGFF Zarr store by creating an instance of the ``ObsSegmentationsOmeZarrWrapper`` class. Intended to be used with the spatialBeta, neuroglancer and layerControllerBeta views.
 
     :param str img_path: A local filepath to an OME-NGFF Zarr store.
     :param str img_url: A remote URL of an OME-NGFF Zarr store.

@@ -54,6 +54,9 @@
                         },
                         "headers": {
                           "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
                           "additionalProperties": {}
                         },
                         "body": {
@@ -77,22 +80,19 @@
                         "integrity": {
                           "type": "string"
                         }
-                      },
-                      "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
                     "fileType"
-                  ],
-                  "additionalProperties": false
+                  ]
                 }
               }
             },
             "required": [
               "uid",
               "files"
-            ],
-            "additionalProperties": false
+            ]
           }
         },
         "coordinationSpace": {
@@ -100,6 +100,9 @@
           "properties": {},
           "additionalProperties": {
             "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
             "additionalProperties": {}
           }
         },
@@ -113,22 +116,36 @@
               },
               "props": {
                 "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
                 "additionalProperties": {}
               },
               "x": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
               },
               "y": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
               },
               "w": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
               },
               "h": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
               },
               "coordinationScopes": {
                 "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
                 "additionalProperties": {
                   "anyOf": [
                     {
@@ -142,6 +159,9 @@
                     },
                     {
                       "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
                       "additionalProperties": {
                         "type": "string"
                       }
@@ -154,8 +174,7 @@
               "component",
               "x",
               "y"
-            ],
-            "additionalProperties": false
+            ]
           }
         },
         "initStrategy": {
@@ -172,8 +191,7 @@
         "datasets",
         "layout",
         "initStrategy"
-      ],
-      "additionalProperties": false
+      ]
     }
   },
   "$schema": "http://json-schema.org/draft-07/schema#"
